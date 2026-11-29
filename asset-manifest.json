@@ -1,0 +1,22 @@
+{
+  "available": [
+    "/images/about-workspace.png",
+    "/images/compare-reading.png",
+    "/images/gallery-desk.png",
+    "/images/gallery-prints.png",
+    "/images/how-inpainting.png",
+    "/images/use-case-photo.png",
+    "/images/vision-manifest.json",
+    "/images/entities/own-tool.svg",
+    "/images/entities/watermarkremover-io.svg",
+    "/images/entities/dewatermark.svg",
+    "/images/entities/cleanup-pictures.svg",
+    "/images/entities/ezremove.svg",
+    "/images/entities/cmp-jobs.svg",
+    "/images/entities/cmp-batch.svg",
+    "/images/entities/cmp-device.svg",
+    "/images/entities/cmp-queue.svg",
+    "/images/entities/cmp-quality.svg"
+  ],
+  "missing": []
+}

@@ -1,0 +1,16 @@
+{
+  "name": "WatermarkRemover",
+  "short_name": "WatermarkRemover",
+  "description": "Remove watermarks from your own images right in your browser. No upload, no sign-up, full-resolution export. Cloud HD refining from $6 for your first month.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#14161a",
+  "theme_color": "#14161a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

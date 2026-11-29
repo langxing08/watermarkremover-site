@@ -1,0 +1,50 @@
+{
+  "title": "Your Account — WatermarkRemover",
+  "description": "Manage your WatermarkRemover plan: see your current tier, this month's remaining cloud refine jobs, and where to cancel. The free tool needs no account.",
+  "h1": "Your account",
+  "heroText": "Sign in after a purchase to see your plan, this month's remaining cloud refine jobs, and the cancel link. If you only use the free watermark remover, you have no account to manage: the tool works without one.",
+  "ctas": [
+    {
+      "label": "Open the tool",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Compare plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see",
+      "title": "What your account shows",
+      "body": "One screen: your current plan, the cloud refine jobs left this month, and the date the allowance resets. A job you ran appears with its result so you can download a clean export again."
+    },
+    {
+      "id": "when-free-is-enough",
+      "title": "When the free tool is enough",
+      "body": "Most marks come off in your browser at no cost: mask the watermark with the manual brush, let a model on your device rebuild the area, and remove watermark from image files without an upload. The paid plan matters only when a mark resists that result and you want a stronger cloud model's pass."
+    },
+    {
+      "id": "cancellation",
+      "title": "Cancelling and refunds",
+      "body": "Your account carries the cancel link for the plan; the refund and cancellation policy states the terms, and the pricing page states each plan's price and allowance, so this page repeats neither."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What happens to my results if I cancel?",
+      "answer": "Images you have already exported stay with you. How a plan ends, and when the monthly cloud refine allowance stops, is set by the refund and cancellation policy, which your account links to."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Your Account",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

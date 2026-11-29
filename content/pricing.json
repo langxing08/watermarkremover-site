@@ -1,0 +1,193 @@
+{
+  "title": "Watermark remover pricing — free browser tool, cloud from $6",
+  "description": "The erase tool is free in your browser with no sign-up. Pro adds cloud refining at $6 for the first month, then $12/mo. Studio gives 1000 cloud jobs a month.",
+  "h1": "WatermarkRemover pricing",
+  "heroText": "The free tool already erases watermarks in your browser, with no account and no daily count. These plans buy the stronger cloud model for marks the on-device repair cannot clean, in batches and at the quality a delivery needs. [What each path sends and keeps](/privacy/) is on the privacy page.",
+  "ctas": [
+    {
+      "label": "Start Pro",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Pro yearly",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio yearly",
+      "href": "/checkout/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Use the free tool",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Pick by how many photos you clear in a month.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. The erase tool on your own device plus the metadata report, no sign-up, exports at original resolution. Suited to occasional marks the on-device repair cleans well."
+        },
+        {
+          "title": "Pro",
+          "body": "$6 for your first month (new customers only), then $12/mo ($12 per month). 300 cloud refine jobs and batches of up to 10 images. Suited to a creator or seller clearing photos every week."
+        },
+        {
+          "title": "Pro yearly",
+          "body": "Yearly Pro: $120 billed once a year, which works out to $10/mo — 17% below monthly."
+        },
+        {
+          "title": "Studio",
+          "body": "$29/mo ($29 per month) for 1000 cloud refine jobs, with a priority queue and batches of 50. Suited to a store or studio with a backlog of images."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "Yearly Studio: one $290 payment covers the year, about $24/mo — 17% off the monthly rate."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "Secure checkout by Stripe, cancel anytime. Refund terms are in the questions below.",
+      "table": {
+        "caption": "Free versus Pro versus Studio",
+        "columns": [
+          "Free",
+          "Pro",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Cloud refine jobs a month",
+              "None",
+              "300"
+            ],
+            "status": "working",
+            "recordKey": "cmp-jobs",
+            "observedAt": "2026-11-28"
+          },
+          {
+            "cells": [
+              "Batch size",
+              "1 image",
+              "10 images"
+            ],
+            "status": "working",
+            "recordKey": "cmp-batch",
+            "observedAt": "2026-11-28"
+          },
+          {
+            "cells": [
+              "On-device erase and metadata report",
+              "Included",
+              "Included"
+            ],
+            "status": "working",
+            "recordKey": "cmp-device",
+            "observedAt": "2026-11-28"
+          },
+          {
+            "cells": [
+              "Priority cloud queue",
+              "Not applicable",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "cmp-queue",
+            "observedAt": "2026-11-28"
+          },
+          {
+            "cells": [
+              "Repair quality",
+              "On-device model",
+              "Stronger cloud model"
+            ],
+            "status": "working",
+            "recordKey": "cmp-quality",
+            "observedAt": "2026-11-28"
+          }
+        ],
+        "lastCheckedAt": "2026-11-28"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Money questions, answered as the terms state them."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What counts as a cloud refine job?",
+      "answer": "One image sent to the cloud model and returned refined. A plan's allowance resets at the start of each billing month, and unused jobs do not carry over. The [service terms](/terms/) set out the billing period in full."
+    },
+    {
+      "question": "Do free users get any cloud refining?",
+      "answer": "No. Cloud refining is what the paid plans sell, and there is no free trial or credit for it. The free tier is the full on-device tool, which costs nothing because it runs on your device."
+    },
+    {
+      "question": "What happens when my monthly jobs run out?",
+      "answer": "The page tells you that this month's cloud refining allowance is used and points you to the free on-device path, which keeps working. Jobs come back when your next billing month starts, or you can move to Studio for a larger allowance."
+    },
+    {
+      "question": "How do cancellations and refunds work?",
+      "answer": "You can cancel a subscription at any time and keep access to the end of the paid period. The full terms are on the [refund and cancellation policy](/refund-policy/) page, linked from every checkout."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "WatermarkRemover plans",
+    "description": "Free browser-based watermark removal; paid plans add cloud refining from $6 for the first month.",
+    "brand": {
+      "@type": "Brand",
+      "name": "WatermarkRemover"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro",
+        "price": "12",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Studio",
+        "price": "29",
+        "priceCurrency": "USD"
+      }
+    ]
+  }
+}

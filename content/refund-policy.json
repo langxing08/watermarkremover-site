@@ -1,0 +1,33 @@
+{
+  "title": "Refund & Cancellation Policy | WatermarkRemover",
+  "description": "How to cancel a WatermarkRemover plan, when the cancellation takes effect, and when we refund a charge.",
+  "h1": "Refund & Cancellation Policy",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancelling",
+      "title": "Cancelling",
+      "body": "You can cancel any time; there is no minimum term. Cancelling stops the next renewal charge, and the month (or year) you have already paid stays active until it ends, so you keep your remaining cloud refinings. You can also manage the subscription from your account page or through the payment provider."
+    },
+    {
+      "id": "refunds",
+      "title": "When we refund",
+      "body": "If a cloud refine fails on your image, or you were charged after you cancelled, or you were charged in error, write to us through the contact form within 30 days of the charge with the date and amount, and we refund it in full. A plan you used and simply no longer want is not refunded for the days already available; cancel instead and the plan runs to the end of the period you paid for. The $6 first month is a real charge like any other; cancelling before it ends stops the $12 renewals."
+    },
+    {
+      "id": "how-to-ask",
+      "title": "How to ask",
+      "body": "Send the request through the contact form with the email you paid under, the date of the charge and what went wrong. We answer within a few business days, and refunds go back to the original card through the payment provider."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund & Cancellation Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

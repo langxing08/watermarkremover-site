@@ -1,0 +1,38 @@
+{
+  "title": "Terms of Service | WatermarkRemover",
+  "description": "The terms for using WatermarkRemover: what the tool may be used for, your content, paid plans, and the limits of our responsibility.",
+  "h1": "Terms of Service",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "using-the-site",
+      "title": "Using the site",
+      "body": "WatermarkRemover is an independent tool for removing visible marks from images and for reading and clearing image metadata. You may use it only on images you own or have the right to edit. Removing a watermark, logo or credit information from an image you do not hold rights to can be illegal — in the United States, 17 U.S.C. § 1202 prohibits removing copyright management information without the copyright owner's authority. We cannot advise on your specific legal situation."
+    },
+    {
+      "id": "your-content",
+      "title": "Your content",
+      "body": "Your images stay yours. The free version processes them on your device and we never receive them. For a cloud refine you send us the image for that job only; we do not store, train on, publish or share it. You keep full responsibility for having the rights to whatever you process."
+    },
+    {
+      "id": "payments",
+      "title": "Payments and plans",
+      "body": "Paid plans are billed through Stripe. Pro is $12 a month for 300 cloud refinings, Studio is $29 a month for 1,000, and yearly versions of both are billed once a year. New customers' first Pro month is $6, then $12 a month. Plans renew until cancelled; cancellation terms and refunds are on our refund policy page. Prices may change with notice before your next renewal."
+    },
+    {
+      "id": "no-warranty",
+      "title": "No warranty",
+      "body": "The tool is provided as is. Inpainting rebuilds pixels automatically and results vary by image; check the result before you rely on it. To the extent the law allows, we are not liable for indirect or consequential loss arising from use of the site."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms of Service",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

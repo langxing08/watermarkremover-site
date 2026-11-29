@@ -1,0 +1,1438 @@
+{
+  "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
+  "description": "Remove watermarks from your own images right in your browser. No upload, no sign-up, full-resolution export. Cloud HD refining from $6 for your first month.",
+  "brandName": "WatermarkRemover",
+  "domain": "watermarkremover.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
+    "description": "Remove an AI watermark from a photo you own, free and without sign-up. Auto-detect or brush masking and export at original resolution.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Watermark Remover",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "764fe42970e026de1767f3cb6b45ce8d0c2eb00250ac871ee39d3ba482140d39",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:5eb5bcb785539ce304e06569f3df2db8895911d27a563b28320484225e4e298c",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/synthid-remover/",
+    "contentKey": "synthid-remover",
+    "title": "SynthID Watermarks: What Can and Cannot Be Removed",
+    "description": "What Google's SynthID mark is, why it survives edits, how to check an image for it, and what a browser inpainting tool can honestly do about AI traces.",
+    "index": false,
+    "canonical": "/synthid-remover/",
+    "navLabel": "SynthID",
+    "role": "tool_variant",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/synthid-remover/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "1add9290746df317e4ea069ead274847fa86376d1b91e4d87bfac7bbe5d93dd6",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:d07df323e8e897b55d2d5d84b461165a8027be76fb8c49fbe3a3a89028ab8115",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/alternatives/",
+    "contentKey": "alternatives",
+    "title": "Watermark Remover Alternatives Compared | WatermarkRemover",
+    "description": "WatermarkRemover compared with WatermarkRemover.io, DeWatermark, Cleanup.pictures and EzRemove: free limits, price per job, where your photo goes.",
+    "index": false,
+    "canonical": "/alternatives/",
+    "navLabel": "Alternatives",
+    "role": "compare",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/alternatives/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "03babbd920a9d9c031fc2719e46af102a19d3e67e9cf7d6a2f045ab4f781e7e2",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:faf7f3bcd6b78e862fdfaa033e5ab722deef9931fc0046213745c8be8271ee69",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Watermark remover pricing — free browser tool, cloud from $6",
+    "description": "The erase tool is free in your browser with no sign-up. Pro adds cloud refining at $6 for the first month, then $12/mo. Studio gives 1000 cloud jobs a month.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "b0dd9b2bb61e5ade8ad1a7bc1703132e568b16a377ffab75f99775e0cf6d166b",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:a7148cfcb2d6e5abe48c3bf8929e6ae53a825fae30062ac9bb22019bbfeea914",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy Policy | WatermarkRemover",
+    "description": "How WatermarkRemover handles your images and data: the free removal runs in your browser and your file never leaves it; cloud refinings are sent to our server.",
+    "index": true,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:c8548922e8493f5699bea11a6d45122949b52ac9046b437548255b3423eb4a2c",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms of Service | WatermarkRemover",
+    "description": "The terms for using WatermarkRemover: what the tool may be used for, your content, paid plans, and the limits of our responsibility.",
+    "index": true,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:3d6e2e12cfc0793ef7351177bf5e3a4491d6287ece6f7dfaee43271df29f280e",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/refund-policy/",
+    "contentKey": "refund-policy",
+    "title": "Refund & Cancellation Policy | WatermarkRemover",
+    "description": "How to cancel a WatermarkRemover plan, when the cancellation takes effect, and when we refund a charge.",
+    "index": true,
+    "canonical": "/refund-policy/",
+    "navLabel": "Refunds",
+    "role": "legal",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:ed71164e4e836bb843720963582e3f0956b6927229e587edc823e4d49a1ab23e",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/cookie-policy/",
+    "contentKey": "cookie-policy",
+    "title": "Cookie Policy | WatermarkRemover",
+    "description": "Which cookies and browser storage WatermarkRemover uses: a small set of essentials, session data for paid features, and no advertising trackers.",
+    "index": true,
+    "canonical": "/cookie-policy/",
+    "navLabel": "Cookies",
+    "role": "legal",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:5c07aa10f8deea647a3d708745945e4e8a00f8d5a70145ab55a25dfe60ef1586",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Us | WatermarkRemover",
+    "description": "Reach WatermarkRemover through our message form: a result that looks wrong, a feature suggestion, a billing or refund question, or a privacy request.",
+    "index": true,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "ae71e127776003ecd3d4a64f8c0244cead98320e17f3728d5488f956f8126588",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:f9b1f80427bc525415207518ba9d88492ef7d99566dc50f58c6fd71a80ff493a",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/checkout/",
+    "contentKey": "checkout",
+    "title": "Checkout — WatermarkRemover",
+    "description": "Complete your WatermarkRemover plan purchase. Buy a cloud-refine plan, keep the free browser tool, and export clean images at original resolution.",
+    "index": false,
+    "canonical": "/checkout/",
+    "navLabel": "Checkout",
+    "role": "detail",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/checkout/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "31f7206b97629829c8f4b6bee1bc2094618333d65ba49cbd52eb5f7e873b289e",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:23f3e8744b22fef7330c62cad3f90b3200afded63c7b334e0fe24ccfe04fe366",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  },
+  {
+    "path": "/account/",
+    "contentKey": "account",
+    "title": "Your Account — WatermarkRemover",
+    "description": "Manage your WatermarkRemover plan: see your current tier, this month's remaining cloud refine jobs, and where to cancel. The free tool needs no account.",
+    "index": false,
+    "canonical": "/account/",
+    "navLabel": "Account",
+    "role": "detail",
+    "routeArchetype": "account",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/account/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "4bf301b4a8d79f4124adbf46d55d3bc94d3c8a420c6cacf68704a0b05e93eafc",
+    "requiredStates": [
+      "unauthenticated_redirect",
+      "loading",
+      "ready",
+      "error",
+      "session_expired"
+    ],
+    "requiredActions": [
+      "load_session_identity",
+      "navigate_account_sections",
+      "logout"
+    ],
+    "copyContractRef": "copy:6e8c7c3bea5bb88ac79dfe1883c0482e90a8cd232f9fe4f7b3505ed5185ce0fd",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-11-29"
+  }
+],
+  "nav": [
+  {
+    "label": "Watermark Remover",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [
+  {
+    "label": "Guides",
+    "items": [
+      {
+        "label": "SynthID",
+        "href": "/synthid-remover/"
+      },
+      {
+        "label": "Alternatives",
+        "href": "/alternatives/"
+      }
+    ]
+  }
+],
+  "navMore": [],
+  "design": {
+  "background": "#14161a",
+  "surface": "#1e222a",
+  "text": "#f1f3f6",
+  "accent": "#f0b429",
+  "font": "system-ui, sans-serif"
+},
+  "visual": {
+  "layoutArchetype": "One bounded tool stage on a dark ground; every page is a wor",
+  "navigationModel": "Five header entries grouped left, the primary action (Pricin",
+  "heroComposition": "Compact headline block left (H1, one lede, one free-path lin",
+  "radiusFamily": "One family: 10px on controls, 14px on large surfaces (tool c",
+  "buttonGeometry": "Filled accent primary with dark ink label, 44px min height,",
+  "surfaceTreatment": "Surfaces are fills, one tone step from the graphite ground;",
+  "backgroundTexture": "None — the ground stays flat graphite; the picture that fill",
+  "dataDisplay": "Real tables with ruled rows for comparisons and metadata rep",
+  "iconLanguage": "No icon tiles; the only recurring glyph is the mask stroke i",
+  "sectionSequence": [
+    "tool-stage",
+    "how-it-works",
+    "use-cases",
+    "questions"
+  ],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "The mask stroke: the amber safelight stroke draws itself onc",
+    "The result arrives: the clean image fades in over the canvas",
+    "Progress, not spinners: one bar with the stage named in word"
+  ],
+  "typeScale": 1.4,
+  "headingWeight": 700,
+  "headingCase": "none",
+  "contentMeasure": 72,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#14161a",
+    "surface": "#1e222a",
+    "text": "#f1f3f6",
+    "accent": "#f0b429",
+    "secondary": "#9aa6b2",
+    "gradient": {
+      "angle": 150,
+      "from": "#2e291c",
+      "to": "#56451f"
+    },
+    "font": "'Instrument Sans','Segoe UI',sans-serif",
+    "headingFont": "'Instrument Sans','Segoe UI',sans-serif"
+  },
+  "variantDefaults": {
+    "hero": "Compact left-aligned headline block, never a centred display"
+  },
+  "aestheticDirection": "darkroom safelight",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1.2,
+      "section": 1.3
+    },
+    "displayFloorBoost": 1.1,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.8,
+      "distance": 1,
+      "ease": "cubic-bezier(0.3,0,0.2,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Your photo never leaves the tab.",
+    "lede": "Erase a watermark from a photo you own in your browser and download the clean copy at original resolution — free, no sign-up."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "hero",
+                "variant": "compact darkroom headline: H1, one lede sentence, one quiet",
+                "emphasis": "lead"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "tool",
+                "variant": "one bounded darkroom canvas card: dropzone with dashed amber",
+                "capability": "erase-watermark"
+              },
+              {
+                "type": "tool",
+                "variant": "a slim strip at the card's foot: Read metadata report as a q",
+                "capability": "metadata-report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "steps",
+        "variant": "four numbered workbench steps, plain sequence numbers at tex",
+        "source": "how-it-works"
+      },
+      {
+        "type": "cards",
+        "variant": "four situation cards, each headed by the mark being cleared,",
+        "source": "use-cases"
+      },
+      {
+        "type": "faq",
+        "variant": "single-column question list, one style site-wide",
+        "source": "faq"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "compact darkroom headline: H1, one lede sentence, one quiet",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "tool",
+                  "variant": "one bounded darkroom canvas card: dropzone with dashed amber",
+                  "capability": "erase-watermark"
+                },
+                {
+                  "type": "tool",
+                  "variant": "a slim strip at the card's foot: Read metadata report as a q",
+                  "capability": "metadata-report"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "variant": "four numbered workbench steps, plain sequence numbers at tex",
+          "source": "how-it-works"
+        },
+        {
+          "type": "cards",
+          "variant": "four situation cards, no icon tiles",
+          "source": "use-cases"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "one-line pricing lede naming the free path first",
+          "emphasis": "lead"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "cards",
+              "variant": "three plan cards side by side at 1440 (Free, Pro recommended",
+              "source": "plans",
+              "span": 12
+            }
+          ]
+        },
+        {
+          "type": "dataGrid",
+          "variant": "one feature comparison table including the Free column, mobi",
+          "source": "comparison",
+          "span": 12
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/alternatives/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "the short answer as the opening statement",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "dataGrid",
+                  "variant": "five-column comparison table with source links, mobilePresen",
+                  "source": "table"
+                }
+              ]
+            },
+            {
+              "type": "aside",
+              "span": 5,
+              "sticky": true,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "profiles"
+                },
+                {
+                  "type": "actions",
+                  "variant": "Try the free browser tool as the primary action",
+                  "source": "answer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/synthid-remover/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "what SynthID is, stated plainly",
+          "emphasis": "lead"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "tool",
+              "variant": "the site's real tool embedded, this page's examples and plac",
+              "span": 7,
+              "capability": "erase-watermark"
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "sticky": true,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "what-works"
+                },
+                {
+                  "type": "prose",
+                  "source": "what-does-not",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "variant": "how to check a file, plain numbered steps",
+          "source": "how-to-check"
+        },
+        {
+          "type": "prose",
+          "source": "what-synthid-is"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/checkout/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "hero",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "dataGrid",
+                  "variant": "the plan's facts as a labelled data list",
+                  "source": "what-checkout-covers"
+                },
+                {
+                  "type": "prose",
+                  "source": "before-after-export"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "cards",
+                  "variant": "the plan summary card with price, what it adds, and the chec",
+                  "source": "plan-choices"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/account/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "hero",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "dataGrid",
+                  "variant": "plan, jobs left this month and reset date as a labelled data",
+                  "source": "what-you-see"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "when-free-is-enough"
+                },
+                {
+                  "type": "prose",
+                  "source": "cancellation",
+                  "emphasis": "quiet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "hero",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "prose",
+                  "source": "what-we-cannot-help-with",
+                  "emphasis": "quiet"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "cards",
+                  "variant": "four kinds of message, each naming what to include",
+                  "source": "what-to-write-about"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [
+  {
+    "id": "contact-message",
+    "title": "Send a message to the owner",
+    "summary": "The contact page's message form: the visitor writes a message and it reaches the owner's monitored inbox through the platform's contact channel.",
+    "operation": "text-transform",
+    "params": {
+      "pipeline": [
+        "trim",
+        "collapse-whitespace"
+      ],
+      "sourceInput": "message"
+    },
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Messages reach the owner only; nothing is published.",
+    "inputs": [
+      {
+        "id": "name",
+        "kind": "text",
+        "label": "Your name"
+      },
+      {
+        "id": "email",
+        "kind": "text",
+        "label": "Your email",
+        "required": true
+      },
+      {
+        "id": "kind",
+        "kind": "select",
+        "label": "What is this about",
+        "required": true,
+        "options": [
+          {
+            "value": "result",
+            "label": "A result that looks wrong"
+          },
+          {
+            "value": "billing",
+            "label": "Billing or refunds"
+          },
+          {
+            "value": "feature",
+            "label": "A missing feature"
+          },
+          {
+            "value": "privacy",
+            "label": "Privacy or deletion"
+          }
+        ]
+      },
+      {
+        "id": "message",
+        "kind": "text",
+        "label": "Your message",
+        "required": true,
+        "multiline": true
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "value",
+        "label": "Confirmation that the message was sent"
+      }
+    ],
+    "states": {
+      "idle": "The form waits, fields empty, the send button labelled Write the message",
+      "working": "Send shows a quiet working state while the message goes out",
+      "success": "A status line confirms the message was sent",
+      "error": "A status line names what to fix or asks to try again",
+      "empty": "Not applicable — the form accepts an empty visit"
+    },
+    "validation": [
+      {
+        "id": "email-shape",
+        "rule": "email contains @",
+        "message": "Add the email you want the reply at"
+      },
+      {
+        "id": "message-length",
+        "rule": "message length at least 10 characters",
+        "message": "Tell us a little more about what happened"
+      }
+    ],
+    "limits": {
+      "maxInputBytes": 20000,
+      "notes": "Attachments are described, not uploaded, on the contact form."
+    },
+    "telemetry": [
+      "contact-message-run"
+    ]
+  }
+],
+  "toolSpecs": [
+  {
+    "id": "erase-watermark",
+    "title": "Watermark eraser",
+    "jtbd": "Erase a visible watermark from a photo in the visitor's browser: mask the mark by auto-detect or brush, an on-device open-source inpainting model rebuilds it, and the clean image exports at original resolution with no upload.",
+    "inputs": [
+      {
+        "id": "source",
+        "kind": "file",
+        "label": "Choose a photo",
+        "required": true,
+        "typical": {
+          "kind": "photo",
+          "profile": "a JPEG or PNG the visitor owns, up to a few thousand pixels wide, up to 25 MB"
+        }
+      }
+    ],
+    "output": {
+      "label": "Clean copy at original resolution"
+    },
+    "acceptance": [
+      {
+        "id": "inpaint-brush",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Clean copy"
+          }
+        ],
+        "files": {
+          "source": {
+            "name": "watermarked-photo.png",
+            "mimeType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+          }
+        }
+      },
+      {
+        "id": "unsupported-file",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "PNG, JPEG, WebP or BMP"
+          }
+        ],
+        "files": {
+          "source": {
+            "name": "animation.gif",
+            "mimeType": "image/gif",
+            "base64": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          }
+        },
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Stated beside the dropzone in one line: the free erase runs on your device and never uploads."
+  },
+  {
+    "id": "metadata-report",
+    "title": "Photo metadata reader and cleaner",
+    "jtbd": "Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload.",
+    "inputs": [
+      {
+        "id": "source",
+        "kind": "file",
+        "label": "Choose a photo to inspect",
+        "required": true,
+        "typical": {
+          "kind": "photo",
+          "profile": "a camera or phone JPEG carrying EXIF and GPS, or an AI-exported PNG/WebP carrying tool tags"
+        }
+      }
+    ],
+    "output": {
+      "label": "Metadata report and clean export"
+    },
+    "acceptance": [
+      {
+        "id": "exif-report",
+        "given": {},
+        "expect": [
+          {
+            "kind": "non-empty"
+          }
+        ],
+        "files": {
+          "source": {
+            "name": "photo.png",
+            "mimeType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+          }
+        }
+      },
+      {
+        "id": "clean-export",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "metadata removed"
+          }
+        ],
+        "files": {
+          "source": {
+            "name": "photo.png",
+            "mimeType": "image/png",
+            "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+          }
+        }
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Stated in the tool card: the report runs on your device."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Erase a visible watermark from a photo in the visitor's browser: mask the mark by auto-detect or brush, an on-device open-source inpainting model rebuilds it, and the clean image exports at original resolution with no upload.","Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "b9f1f3455864d4a5c80c870b200c8543cc6b560bd5fa2fbdd902ceb8b91552fb",
+  "assetPlan": [
+  {
+    "path": "/images/how-inpainting.png",
+    "subject": "Hands on a laptop keyboard at a wooden desk; the screen shows a photo being edited",
+    "purpose": "",
+    "alt": "Hands at a laptop at a wooden desk while a photo is edited on the screen",
+    "source": "https://images.pexels.com/photos/17744140/pexels-photo-17744140.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/man-working-on-laptop-17744140/",
+    "license": "pexels-license",
+    "attribution": "iam hogir via Pexels",
+    "kind": "decorative",
+    "role": "hero-subject",
+    "route": "/",
+    "sectionId": null,
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set in the how-it-works band as a workbench print: a framed photograph on the dark graphite ground with the amber mask-stroke corner glyph overlapping its frame",
+    "shape": "wide landscape crop with the site's 14px corner radius",
+    "caption": "The repair happens on your machine — the photo open in your own browser is the whole workshop."
+  },
+  {
+    "path": "/images/about-workspace.png",
+    "subject": "An open laptop on a wooden desk by a large window, glasses and a carafe beside it",
+    "purpose": "",
+    "alt": "An open laptop on a wooden desk beside a window in daylight",
+    "source": "https://images.pexels.com/photos/1128207/pexels-photo-1128207.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/turned-on-silver-laptop-on-tabletop-1128207/",
+    "license": "pexels-license",
+    "attribution": "EVG Kowalievska via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "how-it-works",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "A daylight counterpoint inside the dark page: set beside the four steps as one calm wide photograph with a thin amber corner stroke",
+    "caption": "Step one happens wherever you work: the photo opens in your own browser."
+  },
+  {
+    "path": "/images/gallery-prints.png",
+    "subject": "Flat lay of a vintage film camera, film strips and 35mm canisters on a light wood table",
+    "purpose": "",
+    "alt": "A film camera, film strips and canisters laid out on a light wood table",
+    "source": "https://images.pexels.com/photos/3953354/pexels-photo-3953354.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/camera-and-roll-films-3953354/",
+    "license": "pexels-license",
+    "attribution": "Viktoria Alipatova via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "use-cases",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set beside the date-stamp and product-photo use-case cards as a flat-lay artefact shot, cropped square, like a print on a workbench"
+  },
+  {
+    "path": "/images/use-case-photo.png",
+    "subject": "A camera body and two lenses on a dark reflective table beside a softbox light tent",
+    "purpose": "",
+    "alt": "A camera and lenses on a dark table beside a softbox light tent",
+    "source": "https://images.pexels.com/photos/18880006/pexels-photo-18880006.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/cameras-and-lenses-on-table-18880006/",
+    "license": "pexels-license",
+    "attribution": "Amar Preciado via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "use-cases",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Paired with the product-photo use-case card as a dark tableau already at home on the graphite ground, one amber corner stroke as the only colour"
+  },
+  {
+    "path": "/images/compare-reading.png",
+    "subject": "A laptop seen from a low side angle on a wooden desk, screen open",
+    "purpose": "",
+    "alt": "A laptop open on a wooden desk, seen from a low side angle",
+    "source": "https://images.pexels.com/photos/3747070/pexels-photo-3747070.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/black-laptop-computer-on-table-3747070/",
+    "license": "pexels-license",
+    "attribution": "Polina Zimmerman via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/alternatives/",
+    "sectionId": "table",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "A quiet anchor beside the comparison table: one dark-treated photograph with an amber corner stroke"
+  },
+  {
+    "path": "/images/gallery-desk.png",
+    "subject": "Two people examining the screen of a vintage camera together in a dim room",
+    "purpose": "",
+    "alt": "Two people looking closely at a camera's screen in a dim room",
+    "source": "https://images.pexels.com/photos/7778895/pexels-photo-7778895.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/women-looking-at-a-camera-7778895/",
+    "license": "pexels-license",
+    "attribution": "Ron Lach via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/synthid-remover/",
+    "sectionId": "what-synthid-is",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set inside the what-synthid-is section as a dim amber-leaning photograph, framed like a darkroom inspection print"
+  },
+  {
+    "path": "/images/entities/own-tool.svg",
+    "subject": "WatermarkRemover",
+    "purpose": "",
+    "alt": "WatermarkRemover",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "own-tool",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/watermarkremover-io.svg",
+    "subject": "WatermarkRemover.io",
+    "purpose": "",
+    "alt": "WatermarkRemover.io",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "watermarkremover-io",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/dewatermark.svg",
+    "subject": "DeWatermark.ai",
+    "purpose": "",
+    "alt": "DeWatermark.ai",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "dewatermark",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cleanup-pictures.svg",
+    "subject": "Cleanup.pictures",
+    "purpose": "",
+    "alt": "Cleanup.pictures",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cleanup-pictures",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/ezremove.svg",
+    "subject": "EzRemove",
+    "purpose": "",
+    "alt": "EzRemove",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "ezremove",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-jobs.svg",
+    "subject": "Cloud refine jobs a month",
+    "purpose": "",
+    "alt": "Cloud refine jobs a month",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-jobs",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-batch.svg",
+    "subject": "Batch size",
+    "purpose": "",
+    "alt": "Batch size",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-batch",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-device.svg",
+    "subject": "On-device erase and metadata report",
+    "purpose": "",
+    "alt": "On-device erase and metadata report",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-device",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-queue.svg",
+    "subject": "Priority cloud queue",
+    "purpose": "",
+    "alt": "Priority cloud queue",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-queue",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/cmp-quality.svg",
+    "subject": "Repair quality",
+    "purpose": "",
+    "alt": "Repair quality",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "cmp-quality",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#14161a;--surface:#1e222a;--surface-2:#262b34;--text:#f1f3f6;--text-quiet:#9aa6b2;--accent:#f0b429;--accent-ink:#14161a;--line:#3a4150;--radius:10px;--radius-lg:14px;--container:1200px;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:40px;--space-5:64px;--font-display:'Instrument Sans','Segoe UI',sans-serif;--font-body:'Instrument Sans','Segoe UI',sans-serif}html{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6}body{margin:0;max-width:var(--container);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-0.015em;line-height:1.15;text-wrap:balance}p,li,figcaption{text-wrap:pretty}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[role=slider]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.btn-primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--radius);font-weight:600;padding:12px 22px;min-height:44px;cursor:pointer}.btn-primary:hover{background:#f6c453}.btn-primary:active{background:#d99e1f}.btn-primary[aria-disabled=true]{opacity:.45;cursor:not-allowed}.btn-quiet{background:transparent;color:var(--text);border:1.5px solid var(--line);border-radius:var(--radius);padding:12px 20px;min-height:44px;cursor:pointer;font-size:15px}.btn-quiet:hover{border-width:2.5px;color:#d7dde4;border-color:#d7dde4;padding:11px 19px}.btn-quiet:active{background:#191c22}.btn-quiet[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.dropzone{border:2px dashed var(--accent);border-radius:var(--radius-lg);background:var(--surface-2)}.dropzone:hover{background:#2d333e}.dropzone.dragover,.dropzone:focus-visible{border-style:solid}input[type=text],input[type=email],textarea,select{background:var(--surface);color:var(--text);border:1.5px solid var(--line);border-radius:var(--radius);padding:10px 14px;min-height:44px}select{appearance:none}input[type=range]{accent-color:var(--accent)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left}canvas.tool-canvas{display:block;background:var(--surface-2);border-radius:var(--radius)}@keyframes result-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.result[data-arrived]{animation:result-in .2s ease-out both}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}@media (max-width:900px){.cols-2,.cols-3{display:block}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "contact-message",
+    "erase-watermark",
+    "metadata-report"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&display=swap"],
+  "ogImage": "/images/how-inpainting.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Product",
+    "links": [
+      {
+        "label": "Watermark Remover",
+        "href": "/"
+      },
+      {
+        "label": "SynthID remover",
+        "href": "/synthid-remover/"
+      },
+      {
+        "label": "Alternatives",
+        "href": "/alternatives/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      }
+    ]
+  },
+  {
+    "title": "Account",
+    "links": [
+      {
+        "label": "Checkout",
+        "href": "/checkout/"
+      },
+      {
+        "label": "Your account",
+        "href": "/account/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Legal",
+    "links": [
+      {
+        "label": "Privacy policy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms of service",
+        "href": "/terms/"
+      },
+      {
+        "label": "Refund & cancellation",
+        "href": "/refund-policy/"
+      },
+      {
+        "label": "Cookie policy",
+        "href": "/cookie-policy/"
+      }
+    ]
+  }
+],
+  "footerNote": "An independent site run by its owner. Use it only on images you own or have the right to edit; removing a watermark you have no rights to may be unlawful. Paid plans renew until cancelled — refunds follow the refund policy."
+}

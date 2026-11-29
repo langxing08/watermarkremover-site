@@ -1,0 +1,38 @@
+{
+  "title": "Privacy Policy | WatermarkRemover",
+  "description": "How WatermarkRemover handles your images and data: the free removal runs in your browser and your file never leaves it; cloud refinings are sent to our server.",
+  "h1": "Privacy Policy",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "images",
+      "title": "Your images",
+      "body": "The free removal and the metadata report run entirely in your browser: your file is read and edited on your own device and is never uploaded. When you buy a cloud refine, the image you send is processed on our server to produce the higher-quality result. Cloud jobs are the only step that ever sends an image anywhere."
+    },
+    {
+      "id": "what-we-collect",
+      "title": "What we collect",
+      "body": "Nothing is required to use the free tool: no account, no email, no tracking cookies. If you buy a plan, our payment provider handles your card details and shares with us only what billing needs: your email address, the plan, and the payment status. We keep no copy of your images."
+    },
+    {
+      "id": "contact-messages",
+      "title": "Messages you send",
+      "body": "The contact form saves your message and the email address you give so we can reply, and nothing else. We use it only to answer you and never add you to a mailing list. Say in your message if you want a past message deleted and we will remove it."
+    },
+    {
+      "id": "third-parties",
+      "title": "Third parties",
+      "body": "Payments run through Stripe under its own privacy terms. The cloud refine runs on a third-party AI service that processes the image you send for that one job. We do not sell, share or analyse your data for advertising. Questions about any of this go through the contact form."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Checkout — WatermarkRemover",
+  "description": "Complete your WatermarkRemover plan purchase. Buy a cloud-refine plan, keep the free browser tool, and export clean images at original resolution.",
+  "h1": "Checkout",
+  "heroText": "This page opens when you choose a paid plan. Your purchase covers the paid cloud-refine plan only; the free watermark remover in your browser needs no account and no payment, before or after you buy.",
+  "ctas": [
+    {
+      "label": "See plans and prices",
+      "href": "/pricing/",
+      "primary": true
+    },
+    {
+      "label": "Back to the tool",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-checkout-covers",
+      "title": "What your purchase covers",
+      "body": "One checkout opens your plan and starts its monthly allowance of cloud refine jobs. Nothing else changes: the same browser tool, the same images you own, the same exports."
+    },
+    {
+      "id": "before-after-export",
+      "title": "What paying adds",
+      "body": "The free tool runs in your browser: you mask the mark with the manual brush or auto-detect, a model on your device rebuilds the area, and the file never leaves your browser. A paid cloud refine job sends the photo to the site's server, where a stronger cloud model handles the hardest marks, and returns the clean picture at original resolution, ready to judge on a before and after view before you export."
+    },
+    {
+      "id": "plan-choices",
+      "title": "Choosing a plan",
+      "body": "Plan names, prices and monthly job counts live on the pricing page, so every figure is stated once, where you pick. If you change your mind after paying, the refund and cancellation policy sets the terms and the checkout step links to it before you confirm."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What if a cloud refine job fails?",
+      "answer": "If a job fails, run it again from your account or the tool page. If it keeps failing, write through the form on the contact page with what you uploaded and what you expected, so the problem can be traced."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "Refunds and cancellations follow the refund and cancellation policy, which the checkout step links beside the payment button before you confirm."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Checkout",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

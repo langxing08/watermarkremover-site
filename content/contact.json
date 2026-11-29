@@ -1,0 +1,52 @@
+{
+  "title": "Contact Us | WatermarkRemover",
+  "description": "Reach WatermarkRemover through our message form: a result that looks wrong, a feature suggestion, a billing or refund question, or a privacy request.",
+  "h1": "Contact Us",
+  "heroText": "Write to us through the form on this page — it is the fastest way to reach the person who runs this site. Tell us what you were doing, what you expected, and what you got.",
+  "ctas": [
+    {
+      "label": "Write us a message",
+      "href": "/contact/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "Every message reaches the owner. Pick the kind that fits yours and include what it needs:",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Attach or describe the image type, the mark you removed, and what the result should have looked like. Wrong results are how the inpainting gets fixed."
+        },
+        {
+          "title": "Billing or refunds",
+          "body": "The email you paid under, the charge date and amount, and what happened. Cancellation and refund terms are on the refund policy page."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Tell us the job you could not finish and the tool or format you expected to work."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Ask for a message or billing record to be deleted; name the email it is tied to."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help-with",
+      "title": "What we cannot help with",
+      "body": "We cannot recover an image you never exported, give legal advice on a specific watermark dispute, or help remove rights from images you do not own. We also cannot strip marks embedded in AI-generated pixels — see our page on SynthID for what that means. For anything else, the form above is the way in; we reply within a few business days."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Contact Us",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

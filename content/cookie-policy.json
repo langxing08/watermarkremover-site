@@ -1,0 +1,28 @@
+{
+  "title": "Cookie Policy | WatermarkRemover",
+  "description": "Which cookies and browser storage WatermarkRemover uses: a small set of essentials, session data for paid features, and no advertising trackers.",
+  "h1": "Cookies",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-we-use",
+      "title": "What we store in your browser",
+      "body": "The free tool needs no cookies at all: it runs in your browser and keeps nothing once you close the tab. Where storage is used, it is the minimum the feature needs: a session cookie when you sign in or check out, so the paid steps know who you are while you use them, and the payment provider's own checkout cookies during payment. No advertising or cross-site tracking cookies are set."
+    },
+    {
+      "id": "managing",
+      "title": "Managing and clearing",
+      "body": "You can clear or block storage in your browser settings at any time; the free removal keeps working without it. Only sign-in and checkout need the session data, and blocking it just means signing in again on your next visit. Questions about this page go through the contact form. Our broader data practices are in the privacy policy."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "WatermarkRemover"
+    }
+  }
+}

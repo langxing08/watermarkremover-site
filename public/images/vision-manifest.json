@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-28T13:42:02.592Z",
+  "assets": {
+    "/images/about-workspace.png": {
+      "path": "/images/about-workspace.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "An open laptop on a wooden desk by a large window, with glasses, a water carafe, a small plant, and a wallet nearby; a building is visible outside.",
+      "subjectTags": [
+        "laptop",
+        "desk",
+        "workspace",
+        "window",
+        "office",
+        "interior"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T13:42:02.592Z",
+      "sourceEtag": "750e0b23bb8871a5dc0c1656bc355651"
+    },
+    "/images/compare-reading.png": {
+      "path": "/images/compare-reading.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A laptop viewed from a low side angle on a wooden desk, screen open with blurred content, in front of large windows with a brick building outside.",
+      "subjectTags": [
+        "laptop",
+        "desk",
+        "workspace",
+        "window",
+        "office",
+        "close-up"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T13:42:02.592Z",
+      "sourceEtag": "79cecac18ded8bea5320d511aa3e8c19"
+    },
+    "/images/gallery-desk.png": {
+      "path": "/images/gallery-desk.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Two women looking at the screen of a vintage camera held between them in a dim indoor setting.",
+      "subjectTags": [
+        "people",
+        "camera",
+        "reviewing-photos",
+        "portrait",
+        "indoors"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 90,
+      "suitableRoles": [
+        "hero-subject",
+        "gallery-media",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T13:42:02.592Z",
+      "sourceEtag": "1272b4cee8549056e968921f47662316"
+    },
+    "/images/gallery-prints.png": {
+      "path": "/images/gallery-prints.png",
+      "width": 975,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Flat lay on a light wood table with a vintage film camera, exposed film strips, 35mm canisters, printed photographs, an open book, and a film box.",
+      "subjectTags": [
+        "flat-lay",
+        "film-camera",
+        "film-strip",
+        "prints",
+        "table",
+        "analog"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "gallery-media",
+        "section-media",
+        "hero-subject"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T13:42:02.592Z",
+      "sourceEtag": "edac9428771a5d22f434c95b0aabeba7"
+    },
+    "/images/how-inpainting.png": {
+      "path": "/images/how-inpainting.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Hands on a laptop keyboard at a wooden desk; the screen shows a photo editing application with color grading panels and an edited photograph. A plant sits behind the laptop.",
+      "subjectTags": [
+        "laptop",
+        "photo-editing",
+        "desk",
+        "hands",
+        "software"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T13:42:02.592Z",
+      "sourceEtag": "b704326871c046c24b3c8f5a3560dc7c"
+    },
+    "/images/use-case-photo.png": {
+      "path": "/images/use-case-photo.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A camera body and two lenses on a dark reflective table beside a softbox light tent; a second camera on a tripod is positioned toward the light tent in a studio setup.",
+      "subjectTags": [
+        "camera",
+        "lenses",
+        "studio",
+        "softbox",
+        "product-photography",
+        "tripod"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-28T13:42:02.592Z",
+      "sourceEtag": "6e251328b4a1788d4ab47f4a3eaedbcd"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-11-28T13:42:02.592Z"
+  }
+}

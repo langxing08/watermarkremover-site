@@ -1,0 +1,90 @@
+name = "shipsite-site-prj-5b5219ab0a0138730e4436e1-wat"
+main = "worker.mjs"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+# An address the site does not have gets the built 404.html with status 404,
+# not an empty body (Mashup Maker's blank 404, 2026-11-24).
+not_found_handling = "404-page"
+
+[observability]
+enabled = true
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "production"
+
+[env.preview]
+name = "shipsite-site-prj-5b5219ab0a0138730e4436e1-wat-preview"
+workers_dev = true
+
+[env.preview.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[env.preview.observability]
+enabled = true
+
+[env.preview.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.preview.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "preview"
+
+# Sessions, plans, contact messages, events. The D1 databases still have to be
+# created in the owner's account (`npx wrangler d1 create watermarkremover-preview`
+# + `npx wrangler d1 migrations apply DB --env preview --remote`): until their
+# real id replaces PENDING_CREATE, a deploy fails loudly rather than dropping
+# the binding every /api route depends on.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "watermarkremover-preview"
+database_id = "PENDING_CREATE_PREVIEW"
+
+# Secrets (wrangler secret put --name <preview worker>): GOOGLE_CLIENT_ID,
+# GOOGLE_CLIENT_SECRET, PAYMENT_TEST_MERCHANT_ID, PAYMENT_TEST_PRIVATE_KEY,
+# REPLICATE_API_TOKEN. None is connected yet: sign-in, checkout and cloud
+# refine answer their honest not-connected states.
+
+[env.production]
+name = "shipsite-site-prj-5b5219ab0a0138730e4436e1-wat"
+workers_dev = true
+
+[env.production.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[env.production.observability]
+enabled = true
+
+[env.production.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.production.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "production"
+
+# Same database work for production (separate database, so QA's test rows
+# never reach visitors' data), created and migrated before go-live:
+# `npx wrangler d1 create watermarkremover-production` + d1 migrations apply
+# with --env production. Secrets for production: GOOGLE_CLIENT_ID,
+# GOOGLE_CLIENT_SECRET, PAYMENT_MERCHANT_ID, PAYMENT_PRIVATE_KEY,
+# REPLICATE_API_TOKEN (+ WAFFO_WEBHOOK_PROD_PUBLIC_KEY when the owner
+# connects Waffo).
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "watermarkremover-production"
+database_id = "PENDING_CREATE_PRODUCTION"
