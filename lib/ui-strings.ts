@@ -1,54 +1,375 @@
-// The words the site's own code writes, in every language the site serves.
+// Every visitor-facing word the site's own code writes (tool labels, states,
+// errors, aria-labels, chrome words) lives here by key. Pages pass
+// uiStringsFor(language) to client tools as props; client components never
+// hard-code copy and never import lib/site-config.
 //
-// Page copy lives in content/*.json. Everything else a visitor reads comes
-// from here: a tool's labels, buttons, placeholders, progress and result
-// states, error messages and their fixes, aria-labels, the header's and the
-// footer's own words. A component never writes a sentence inline.
-//
-// How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// Strings that need a value interpolated are static templates with {0}, {1}
+// placeholders — filled with fmt() — because the strings object crosses the
+// server → client boundary, where functions cannot be passed. Byte counts are
+// formatted with the exported bytesShort() before being handed to a template.
 
-/** Every string the site's code uses, in the primary language. */
-const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
-} satisfies Record<string, string>;
+export type UiStrings = {
+  // -- chrome -------------------------------------------------------------
+  skipToContent: string;
+  menuOpen: string;
+  menuClose: string;
+  signIn: string;
+  yourAccount: string;
 
-export type UiStringKey = keyof typeof primary;
-export type UiStrings = Record<UiStringKey, string>;
+  // -- erase tool: give ---------------------------------------------------
+  toolTitle: string;
+  choosePhoto: string;
+  choosePhotoFirst: string;
+  dropNote: string;
+  clearMask: string;
+  readReportLink: string;
+  changePhoto: string;
+  dropHere: string;
+  formatsLine: string;
+  privacyLine: string;
+  faqTitle: string;
+  contactNextTitle: string;
+  contactNextBody: string;
+  contactNextCta: string;
+  modelNote: string;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
+  // -- erase tool: mask ---------------------------------------------------
+  maskHint: string;
+  autoDetect: string;
+  autoDetectWorking: string;
+  brush: string;
+  rect: string;
+  eraser: string;
+  undo: string;
+  brushSize: string;
+  brushSizeValue: string;
+  nothingMarked: string;
+
+  // -- erase tool: run ----------------------------------------------------
+  startReady: string;
+  startNotReady: string;
+  primaryWorking: string;
+  resultUnchanged: string;
+  working: string;
+  workingElapsed: string;
+  stagePrepare: string;
+  stageDetect: string;
+  stageModel: string;
+  stageModelCached: string;
+  stageInpaint: string;
+  stageInpaintOne: string;
+  stageExport: string;
+  eta: string;
+
+  // -- erase tool: answer -------------------------------------------------
+  resultTitle: string;
+  compareHint: string;
+  compareShowOriginal: string;
+  compareShowClean: string;
+  download: string;
+  exportJpg: string;
+  fixMore: string;
+  startOver: string;
+  resultMeta: string;
+  metadataCleared: string;
+
+  // -- erase tool: errors -------------------------------------------------
+  errUnsupported: string;
+  errDecode: string;
+  errMemory: string;
+  errInpaint: string;
+  errModel: string;
+  retryHint: string;
+
+  // -- metadata report ----------------------------------------------------
+  reportTitle: string;
+  reportRead: string;
+  reportWorking: string;
+  reportClean: string;
+  reportNone: string;
+  reportFileRow: string;
+  reportFormatRow: string;
+  reportSizeRow: string;
+  reportModifiedRow: string;
+  reportCameraRow: string;
+  reportSoftwareRow: string;
+  reportTakenRow: string;
+  reportGpsRow: string;
+  reportGpsPresent: string;
+  reportGpsAbsent: string;
+  reportCredentialsRow: string;
+  reportCredentialsPresent: string;
+  reportCredentialsAbsent: string;
+  reportAiRow: string;
+  reportAiPresent: string;
+  reportAiAbsent: string;
+  reportExportClean: string;
+  reportExportWorking: string;
+  reportExportDone: string;
+  reportExportMeta: string;
+  reportErrDecode: string;
+  reportDownload: string;
+  reportPrimary: string;
+  reportAnother: string;
+  reportChangePhoto: string;
+  reportResultLine: string;
+
+  // -- mask editor controls and result labels -------------------------------
+  stageSession: string;
+  stageDone: string;
+  segBrush: string;
+  segRect: string;
+  segErase: string;
+  sizeLabel: string;
+  beforeLabel: string;
+  afterLabel: string;
+  providerWebgpu: string;
+  providerWasm: string;
+
+  // -- examples row ---------------------------------------------------------
+  examplesLine: string;
+  exampleDeskAlt: string;
+  examplePrintsAlt: string;
+
+  // -- cloud refine (the paid lane, one line) ------------------------------
+  cloudRefineLine: string;
+  cloudRefineCta: string;
+  cloudRefineNotConnected: string;
+  cloudRefineSignIn: string;
+
+  // -- pricing page ----------------------------------------------------------
+  billingMonthly: string;
+  billingYearly: string;
+  planPopular: string;
+  perMonth: string;
+  priceThen: string;
+  priceBilledYearly: string;
+  firstMonthNote: string;
+  saveLine: string;
+  tableChecked: string;
+
+  // -- contact form ----------------------------------------------------------
+  contactFormTitle: string;
+  contactEmailLabel: string;
+  contactEmailPlaceholder: string;
+  contactMessageLabel: string;
+  contactMessagePlaceholder: string;
+  contactSend: string;
+  contactSending: string;
+  contactSent: string;
+  contactFailed: string;
+  contactPrivacyNote: string;
+
+  // -- checkout panel --------------------------------------------------------
+  checkoutPanelTitle: string;
+  checkoutPickLine: string;
+  checkoutContinue: string;
+  checkoutRefundLink: string;
+  checkoutOtherPlans: string;
+  checkoutSignInNote: string;
+
+  // -- account panel ---------------------------------------------------------
+  accountPanelTitle: string;
+  accountLoading: string;
+  accountSignedOutTitle: string;
+  accountSignedOutNote: string;
+  accountSignIn: string;
+  accountSigninError: string;
+  accountEmailLabel: string;
+  accountPlanLabel: string;
+  accountPlanFree: string;
+  accountJobsLabel: string;
+  accountResetsLabel: string;
+  accountRenewsLabel: string;
+  accountPeriodMonth: string;
+  accountPeriodYear: string;
+  accountCancelLink: string;
+  accountSignOut: string;
+  accountPanelError: string;
 };
 
-/** The strings of one language, the primary text filling any key it lacks. */
-export function uiStringsFor(language: string): UiStrings {
-  const code = (language || "").trim().toLowerCase();
-  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
-  return { ...primary, ...own } as UiStrings;
+export const enUS: UiStrings = {
+  skipToContent: "Skip to the tool",
+  menuOpen: "Menu",
+  menuClose: "Close",
+  signIn: "Sign in",
+  yourAccount: "Your account",
+
+  toolTitle: "Watermark eraser",
+  choosePhoto: "Choose a photo",
+  choosePhotoFirst: "Choose a photo first",
+  dropNote: "PNG, JPEG, WebP or BMP, up to 40 MP.",
+  clearMask: "Clear mask",
+  readReportLink: "Read metadata report",
+  changePhoto: "Choose a different photo",
+  dropHere: "Drop a photo here",
+  formatsLine: "PNG, JPEG, WebP, BMP or HEIC",
+  privacyLine: "Runs entirely in your browser — the photo never leaves your device.",
+  faqTitle: "Questions about SynthID",
+  contactNextTitle: "While you are here",
+  contactNextBody: "The eraser runs in your browser: drop in a photo, mark the watermark, download the clean copy. No account, nothing uploaded.",
+  contactNextCta: "Erase a watermark now",
+  modelNote:
+    "First run loads the repair model once (103 MB, from this site) and keeps it on your device. After that it works offline.",
+
+  maskHint: "Paint over the watermark to erase",
+  autoDetect: "Auto-detect",
+  autoDetectWorking: "Looking…",
+  brush: "Brush",
+  rect: "Rectangle",
+  eraser: "Eraser",
+  undo: "Undo",
+  brushSize: "Brush size",
+  brushSizeValue: "{0} px",
+  nothingMarked: "Mark the watermark first — paint over it, or run Auto-detect.",
+
+  startReady: "Remove the watermark",
+  startNotReady: "Mark the watermark first",
+  primaryWorking: "Removing the watermark…",
+  resultUnchanged: "Nothing was marked — the copy matches the original.",
+  working: "Removing…",
+  workingElapsed: "{0}s so far",
+  stagePrepare: "Reading the photo",
+  stageDetect: "Looking for marks",
+  stageModel: "Loading the repair model — {0} of {1} MB",
+  stageModelCached: "Loading the repair model from your device",
+  stageInpaint: "Rebuilding area {0} of {1}",
+  stageInpaintOne: "Rebuilding the marked area",
+  stageExport: "Preparing your clean copy",
+  eta: "About {0}s left",
+
+  resultTitle: "Clean copy at {0}×{1}",
+  compareHint: "Hold to see the original",
+  compareShowOriginal: "Show original",
+  compareShowClean: "Show clean copy",
+  download: "Download result",
+  exportJpg: "Export clean copy",
+  fixMore: "Fix more areas",
+  startOver: "Start over",
+  resultMeta: "{0} before, {1} after — rebuilt in your browser, nothing uploaded.",
+  metadataCleared: "Metadata removed by the export — pixels untouched.",
+
+  errUnsupported: "This file can't be read as an image here — use PNG, JPEG, WebP or BMP.",
+  errDecode: "This file can't be opened as an image. Try exporting it as PNG or JPEG and choosing it again.",
+  errMemory: "This photo is larger than this device can handle. Try a smaller copy.",
+  errInpaint: "The repair step failed on this photo. Try marking a smaller area and running it again.",
+  errModel: "The repair model failed to load. Check your connection and run it again — it loads once.",
+  retryHint: "Run it again",
+
+  reportTitle: "Metadata report",
+  reportPrimary: "Read metadata & remove it",
+  reportAnother: "Check another photo",
+  reportChangePhoto: "Choose another photo",
+  reportResultLine: "Clean copy built in your browser — metadata removed, pixels untouched.",
+  reportRead: "Read the metadata report",
+  reportWorking: "Reading the file…",
+  reportClean: "What this file carries, read in your browser — nothing uploaded.",
+  reportNone: "No metadata found — this file is already clean.",
+  reportFileRow: "File",
+  reportFormatRow: "Format",
+  reportSizeRow: "Size",
+  reportModifiedRow: "Edited with",
+  reportCameraRow: "Camera",
+  reportSoftwareRow: "Software",
+  reportTakenRow: "Taken",
+  reportGpsRow: "Location (GPS)",
+  reportGpsPresent: "Present — {0}",
+  reportGpsAbsent: "Not present",
+  reportCredentialsRow: "Content credentials (C2PA)",
+  reportCredentialsPresent: "Present — see row below",
+  reportCredentialsAbsent: "Not present",
+  reportAiRow: "AI generator traces",
+  reportAiPresent: "Found — {0}",
+  reportAiAbsent: "None found",
+  reportExportClean: "Export clean copy (pixels untouched)",
+  reportExportWorking: "Exporting…",
+  reportExportDone: "Clean copy exported — metadata removed, pixels untouched.",
+  reportExportMeta: "Metadata removed on export — the picture is re-encoded without EXIF, GPS, XMP or C2PA data.",
+  reportErrDecode: "This file can't be read as an image here.",
+  reportDownload: "Download clean copy",
+
+  stageSession: "Starting the repair engine",
+  stageDone: "Done in {0}s — everything ran on this device",
+  segBrush: "Brush",
+  segRect: "Rectangle",
+  segErase: "Eraser",
+  sizeLabel: "Size",
+  beforeLabel: "Original",
+  afterLabel: "Clean copy · original resolution · metadata removed",
+  providerWebgpu: "GPU-accelerated",
+  providerWasm: "CPU engine",
+
+  examplesLine: "No image? Try one:",
+  exampleDeskAlt: "Sample photo with a date stamp",
+  examplePrintsAlt: "Sample photo with a corner logo",
+
+  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
+  cloudRefineCta: "Learn about cloud refine",
+  cloudRefineNotConnected: "Cloud refine is being connected — it will switch on here once the owner adds the service key.",
+  cloudRefineSignIn: "Sign in to use cloud refine",
+
+  billingMonthly: "Monthly",
+  billingYearly: "Yearly",
+  planPopular: "Recommended",
+  perMonth: "/mo",
+  priceThen: "then {0}/mo",
+  priceBilledYearly: "billed {0} yearly",
+  firstMonthNote: "first month, new customers only",
+  saveLine: "save {0}%",
+  tableChecked: "Figures checked {0} against the billing system.",
+
+  contactFormTitle: "Write to the owner",
+  contactEmailLabel: "Your email",
+  contactEmailPlaceholder: "you@example.com",
+  contactMessageLabel: "Your message",
+  contactMessagePlaceholder: "What you were doing, what you expected, and what you got.",
+  contactSend: "Send the message",
+  contactSending: "Sending…",
+  contactSent: "Message received — we reply within a few business days.",
+  contactFailed: "The message was not stored: {0}",
+  contactPrivacyNote: "Stored only to answer you; ask and it is deleted.",
+
+  checkoutPanelTitle: "Your plan",
+  checkoutPickLine: "Choose a plan below — its button opens the payment step.",
+  checkoutContinue: "Continue to payment — {0}",
+  checkoutRefundLink: "Refund and cancellation policy",
+  checkoutOtherPlans: "Other plans",
+  checkoutSignInNote: "Not signed in yet? Google sign-in opens first; your plan choice waits on the other side.",
+
+  accountPanelTitle: "Your plan",
+  accountLoading: "Checking your session…",
+  accountSignedOutTitle: "No account yet",
+  accountSignedOutNote: "The free tool needs no account. Sign in only to manage a purchased plan.",
+  accountSignIn: "Sign in with Google",
+  accountSigninError: "Sign-in did not complete. Try again, or write to us through the contact page.",
+  accountEmailLabel: "Signed in as",
+  accountPlanLabel: "Plan",
+  accountPlanFree: "Free — the on-device tool, no billing",
+  accountJobsLabel: "{0} of {1} cloud refine jobs left this month",
+  accountResetsLabel: "Allowance resets {0}",
+  accountRenewsLabel: "Renews {0}",
+  accountPeriodMonth: "monthly",
+  accountPeriodYear: "yearly",
+  accountCancelLink: "Manage or cancel the plan",
+  accountSignOut: "Sign out",
+  accountPanelError: "The account service did not answer. Try again in a moment.",
+};
+
+/** Fill a template's {0}, {1}… placeholders. */
+export function fmt(template: string, ...args: Array<string | number>): string {
+  return template.replace(/\{(\d+)\}/g, (m, i) => {
+    const v = args[Number(i)];
+    return v === undefined ? m : String(v);
+  });
 }
 
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
-export function formatMessage(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
+/** Human-readable byte count, e.g. "1.2 MB". */
+export function bytesShort(b: number): string {
+  if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+  if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+  return `${b} B`;
 }
 
-/** A number as this language writes it (1,234.5 or 1.234,5). */
-export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(language || "en", options).format(value);
-}
-
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
-export function formatPrice(amount: number, currency: string, language: string): string {
-  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
+export function uiStringsFor(_language: string): UiStrings {
+  return enUS;
 }

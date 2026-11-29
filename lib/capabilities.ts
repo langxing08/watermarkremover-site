@@ -94,6 +94,53 @@ export const capabilityContracts: CapabilityContract[] = [
     "telemetry": [
       "contact-message-run"
     ]
+  },
+  {
+    "id": "erase-watermark",
+    "title": "Watermark eraser",
+    "summary": "The eraser tool: the visitor marks a watermark on a photo they own and an on-device open-source inpainting model rebuilds the area at original resolution.",
+    "operation": "device-inpaint",
+    "params": {},
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The photo never leaves the visitor's device; nothing is uploaded.",
+    "inputs": [{ "id": "photo", "kind": "file", "label": "Photo with the watermark", "required": true }],
+    "outputs": [{ "kind": "file", "label": "The repaired photo at original resolution" }],
+    "states": {
+      "idle": "The dropzone waits; the primary button reads Mark the watermark first until a photo is in and a mark is drawn",
+      "working": "A stage-named progress bar runs with an estimate of the time left",
+      "success": "The result shows hold-to-compare, the PNG download and the metadata-free JPG export",
+      "error": "A message names the problem: unsupported format, photo too large, or the model could not load",
+      "empty": "The dropzone with the Choose a photo button and the format note"
+    },
+    "validation": [
+      { "id": "format", "rule": "png, jpeg, webp or bmp (heic where the browser decodes it)", "message": "That format isn't supported. Choose a PNG, JPEG, WebP or BMP photo (HEIC works too)." },
+      { "id": "pixels", "rule": "at most 40 megapixels", "message": "This photo is larger than the browser can hold. Try a version under 40 MP." }
+    ],
+    "limits": { "maxInputBytes": 40000000, "notes": "Up to 40 MP stated in the dropzone; the export keeps the input's full resolution." },
+    "telemetry": ["erase-watermark-run"]
+  },
+  {
+    "id": "metadata-report",
+    "title": "Metadata report",
+    "summary": "The report tool: reads a photo's EXIF, GPS, XMP and C2PA content credentials in the browser and exports a clean copy with the metadata stripped and pixels untouched.",
+    "operation": "device-read",
+    "params": {},
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The photo never leaves the visitor's device; nothing is uploaded.",
+    "inputs": [{ "id": "photo", "kind": "file", "label": "Photo to inspect", "required": true }],
+    "outputs": [{ "kind": "file", "label": "Clean copy without metadata" }, { "kind": "value", "label": "The report rows" }],
+    "states": {
+      "idle": "The small dropzone waits with its Choose a photo button",
+      "working": "A short reading state while the file is parsed on device",
+      "success": "Rows show format, camera, software, capture time, GPS presence, content credentials and generator traces",
+      "error": "A message names the problem: unreadable file or unsupported format",
+      "empty": "Not applicable - the tool waits for a photo"
+    },
+    "validation": [{ "id": "readable", "rule": "the browser can decode the file", "message": "That file could not be read. Try a PNG or JPEG copy." }],
+    "limits": { "notes": "Reading and stripping happen on device; the clean export removes metadata only." },
+    "telemetry": ["metadata-report-run"]
   }
 ];
 

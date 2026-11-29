@@ -86,7 +86,8 @@
             "cells": [
               "Cloud refine jobs a month",
               "None",
-              "300"
+              "300",
+              "1,000"
             ],
             "status": "working",
             "recordKey": "cmp-jobs",
@@ -96,7 +97,8 @@
             "cells": [
               "Batch size",
               "1 image",
-              "10 images"
+              "10 images",
+              "50 images"
             ],
             "status": "working",
             "recordKey": "cmp-batch",
@@ -105,6 +107,7 @@
           {
             "cells": [
               "On-device erase and metadata report",
+              "Included",
               "Included",
               "Included"
             ],
@@ -116,6 +119,7 @@
             "cells": [
               "Priority cloud queue",
               "Not applicable",
+              "Yes",
               "Yes"
             ],
             "status": "working",
@@ -126,14 +130,14 @@
             "cells": [
               "Repair quality",
               "On-device model",
-              "Stronger cloud model"
+              "Stronger cloud model",
+              "Strongest cloud model, 24MP"
             ],
             "status": "working",
             "recordKey": "cmp-quality",
             "observedAt": "2026-11-28"
           }
-        ],
-        "lastCheckedAt": "2026-11-28"
+        ]
       }
     },
     {

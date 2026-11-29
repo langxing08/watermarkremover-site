@@ -42,7 +42,11 @@
           "title": "Download the clean copy",
           "body": "Export the repaired image at original resolution, or export the metadata-free copy with the pixels untouched. Re-mask and run it again until the result looks right."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/about-workspace.png",
+        "alt": "An open laptop on a wooden desk beside a notebook, a photo open in an editing session"
+      }
     },
     {
       "id": "use-cases",

@@ -1,0 +1,1098 @@
+"use client";
+import { fmt, bytesShort } from "../../lib/ui-strings";
+
+// The on-device watermark eraser: drop a photo, paint over the mark (brush,
+// rectangle, auto-detect), and a LaMa inpainting model repairs the area on
+// this device. Pixels never leave the browser — the model runs in a module
+// worker (public/workers/inpaint.worker.mjs) with the ONNX runtime served
+// from /runtime/ort-*/ and the model from /runtime/lama-fp32-*/ (both built
+// by scripts/prepare-runtime.mjs).
+//
+// Pixel convention verified against the model in .cache/lama-check: input
+// tensors are 0..1 RGB (1,3,512,512) + 0/1 mask (1,1,512,512); the output is
+// 0..255 RGB (1,3,512,512). Unmasked pixels are kept from the original.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { UiStrings } from "../../lib/ui-strings";
+
+type Phase = "empty" | "editing" | "working" | "done";
+type PaintTool = "brush" | "rect" | "eraser";
+type MaskOp =
+  | { kind: "stroke"; erase: boolean; w: number; pts: number[] }
+  | { kind: "rect"; x0: number; y0: number; x1: number; y1: number };
+type Region = { x: number; y: number; w: number; h: number };
+
+export type ToolExample = {
+  src: string;
+  alt: string;
+  /** fractional mask rect (0..1 of image size) painted for the visitor */
+  mask?: { x: number; y: number; w: number; h: number };
+};
+
+const S = 512; // model input size
+const MAX_PIXELS = 40_000_000; // original-resolution canvas budget
+const DISPLAY_MAX = 560; // display canvas width in CSS px
+const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,image/webp,image/bmp";
+
+type Progress = {
+  label: string;
+  sub?: string;
+  percent: number | null; // determinate 0..100, null = indeterminate
+};
+
+export default function WatermarkEraser({
+  strings,
+  examples = [],
+  metadataHref,
+}: {
+  strings: UiStrings;
+  examples?: ToolExample[];
+  metadataHref?: string;
+}) {
+  const t = strings;
+  const [phase, setPhase] = useState<Phase>("empty");
+  const [tool, setTool] = useState<PaintTool>("brush");
+  const [brushDisplay, setBrushDisplay] = useState(36);
+  const [dragOver, setDragOver] = useState(false);
+  const [autoDetecting, setAutoDetecting] = useState(false);
+  const [hasMask, setHasMask] = useState(false);
+  const [undoCount, setUndoCount] = useState(0);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [statusBad, setStatusBad] = useState(false);
+  const [provider, setProvider] = useState<string | null>(null);
+  const [fileInfo, setFileInfo] = useState<{ name: string; bytes: number } | null>(null);
+  const [result, setResult] = useState<{
+    url: string;
+    originalUrl: string;
+    w: number;
+    h: number;
+    before: number;
+    after: number;
+    seconds: number;
+  } | null>(null);
+  const [toggleOriginal, setToggleOriginal] = useState(false);
+  const [holding, setHolding] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const viewRef = useRef<HTMLCanvasElement>(null);
+  const baseRef = useRef<HTMLCanvasElement | null>(null);
+  const origRef = useRef<HTMLCanvasElement | null>(null);
+  const maskRef = useRef<HTMLCanvasElement | null>(null);
+  const scratchARef = useRef<HTMLCanvasElement | null>(null);
+  const scratchBRef = useRef<HTMLCanvasElement | null>(null);
+  const workerRef = useRef<Worker | null>(null);
+  const opsRef = useRef<MaskOp[]>([]);
+  const imgRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const displayWRef = useRef(0);
+  const activeOpRef = useRef<MaskOp | null>(null);
+  const jobIdRef = useRef(0);
+  const rateRef = useRef<{ loaded: number; at: number; bps: number } | null>(null);
+  const readyRef = useRef<{ resolve: () => void; reject: (e: unknown) => void } | null>(null);
+  const runMapRef = useRef(new Map<number, { resolve: (out: Float32Array) => void; reject: (e: unknown) => void }>());
+  const elapsedTimerRef = useRef<number | null>(null);
+  // the file a change/drop just delivered, held until applyImage lands so a
+  // press that arrives while decoding still completes the job (one primary)
+  const pendingFileRef = useRef<File | null>(null);
+
+  const ensureScratch = useCallback(() => {
+    if (!baseRef.current) baseRef.current = document.createElement("canvas");
+    if (!origRef.current) origRef.current = document.createElement("canvas");
+    if (!maskRef.current) maskRef.current = document.createElement("canvas");
+    if (!scratchARef.current) scratchARef.current = document.createElement("canvas");
+    if (!scratchBRef.current) scratchBRef.current = document.createElement("canvas");
+  }, []);
+
+  // ---- worker wiring ----------------------------------------------------
+
+  const ensureWorker = useCallback((): Worker => {
+    if (workerRef.current) return workerRef.current;
+    const worker = new Worker("/workers/inpaint.worker.mjs", { type: "module" });
+    worker.onmessage = (event: MessageEvent) => {
+      const msg = event.data;
+      if (msg.type === "load-progress") {
+        const now = performance.now();
+        const prev = rateRef.current;
+        if (prev && msg.loaded > prev.loaded) {
+          const dt = (now - prev.at) / 1000;
+          if (dt > 0.2) {
+            const bps = (msg.loaded - prev.loaded) / dt;
+            rateRef.current = { loaded: msg.loaded, at: now, bps: prev.bps * 0.6 + bps * 0.4 };
+          } else {
+            rateRef.current = { ...prev, loaded: msg.loaded };
+          }
+        } else if (!prev) {
+          rateRef.current = { loaded: msg.loaded, at: now, bps: 0 };
+        }
+        const total = msg.total || 1;
+        const pct = Math.min(100, Math.round((msg.loaded / total) * 100));
+        let sub: string | undefined;
+        const rate = rateRef.current?.bps ?? 0;
+        if (rate > 0 && msg.loaded < total) {
+          sub = fmt(t.eta, Math.max(1, Math.ceil((total - msg.loaded) / rate)));
+        }
+        setProgress({
+          label: fmt(t.stageModel, Math.round(msg.loaded / 1048576), Math.round(total / 1048576)),
+          sub,
+          percent: 5 + pct * 0.6,
+        });
+        return;
+      }
+      if (msg.type === "load-stage") {
+        setProgress({ label: t.stageSession, percent: null });
+        return;
+      }
+      if (msg.type === "ready") {
+        setProvider(msg.provider);
+        setProgress({ label: t.stageModelCached, percent: 68 });
+        readyRef.current?.resolve();
+        readyRef.current = null;
+        return;
+      }
+      if (msg.type === "result") {
+        const pending = runMapRef.current.get(msg.jobId);
+        if (pending) {
+          runMapRef.current.delete(msg.jobId);
+          pending.resolve(msg.output as Float32Array);
+        }
+        return;
+      }
+      if (msg.type === "error") {
+        const err = new Error(msg.message || "worker error");
+        if (msg.jobId != null && runMapRef.current.has(msg.jobId)) {
+          const pending = runMapRef.current.get(msg.jobId)!;
+          runMapRef.current.delete(msg.jobId);
+          pending.reject(err);
+        } else {
+          readyRef.current?.reject(err);
+          readyRef.current = null;
+        }
+      }
+    };
+    worker.onerror = () => {
+      const err = new Error("worker failed to load");
+      readyRef.current?.reject(err);
+      readyRef.current = null;
+    };
+    workerRef.current = worker;
+    return worker;
+  }, [t]);
+
+  useEffect(() => {
+    return () => {
+      workerRef.current?.terminate();
+      workerRef.current = null;
+      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+    };
+  }, []);
+
+  const loadModel = useCallback(async () => {
+    const worker = ensureWorker();
+    if (provider) return;
+    const promise = new Promise<void>((resolve, reject) => {
+      readyRef.current = { resolve, reject };
+    });
+    worker.postMessage({ type: "load" });
+    await promise;
+  }, [ensureWorker, provider]);
+
+  // ---- view drawing -----------------------------------------------------
+
+  const drawView = useCallback(() => {
+    const view = viewRef.current;
+    const base = baseRef.current;
+    const mask = maskRef.current;
+    if (!view || !base || !mask || !imgRef.current.w) return;
+    const { w, h } = imgRef.current;
+    const container = view.parentElement;
+    const cssW = Math.max(200, Math.min(DISPLAY_MAX, (container?.clientWidth ?? DISPLAY_MAX) - 2));
+    const cssH = Math.max(60, Math.round(cssW * h / w));
+    if (view.width !== cssW || view.height !== cssH) {
+      view.width = cssW;
+      view.height = cssH;
+    }
+    displayWRef.current = cssW;
+    const ctx = view.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.drawImage(base, 0, 0, w, h, 0, 0, cssW, cssH);
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(mask, 0, 0, w, h, 0, 0, cssW, cssH);
+    ctx.restore();
+  }, []);
+
+  const drawOpToMask = useCallback((op: MaskOp) => {
+    const mask = maskRef.current;
+    if (!mask) return;
+    const ctx = mask.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "erase" in op && op.erase ? "destination-out" : "source-over";
+    ctx.strokeStyle = "#f0b429";
+    ctx.fillStyle = "#f0b429";
+    ctx.lineWidth = "w" in op ? op.w : 1;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (op.kind === "stroke") {
+      ctx.beginPath();
+      for (let i = 0; i < op.pts.length; i += 2) {
+        if (i === 0) ctx.moveTo(op.pts[0], op.pts[1]);
+        else ctx.lineTo(op.pts[i], op.pts[i + 1]);
+      }
+      // a single tap should still leave a dot
+      if (op.pts.length === 2) {
+        ctx.lineTo(op.pts[0] + 0.01, op.pts[1] + 0.01);
+      }
+      ctx.stroke();
+    } else {
+      const x = Math.min(op.x0, op.x1);
+      const y = Math.min(op.y0, op.y1);
+      const w = Math.abs(op.x1 - op.x0);
+      const h = Math.abs(op.y1 - op.y0);
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.restore();
+  }, []);
+
+  const scanHasMask = useCallback(() => {
+    const mask = maskRef.current;
+    if (!mask || !imgRef.current.w) {
+      setHasMask(false);
+      return;
+    }
+    const probe = document.createElement("canvas");
+    probe.width = 96;
+    probe.height = Math.max(8, Math.round(96 * imgRef.current.h / imgRef.current.w));
+    const ctx = probe.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(mask, 0, 0, probe.width, probe.height);
+    const data = ctx.getImageData(0, 0, probe.width, probe.height).data;
+    let found = false;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] > 40) {
+        found = true;
+        break;
+      }
+    }
+    setHasMask(found);
+  }, []);
+
+  const replayMask = useCallback(() => {
+    const mask = maskRef.current;
+    if (!mask) return;
+    const ctx = mask.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, mask.width, mask.height);
+    ctx.globalCompositeOperation = "source-over";
+    for (const op of opsRef.current) drawOpToMask(op);
+  }, [drawOpToMask]);
+
+  const commitOp = useCallback((op: MaskOp) => {
+    opsRef.current.push(op);
+    drawOpToMask(op);
+    scanHasMask();
+    setUndoCount(opsRef.current.length);
+    drawView();
+  }, [drawOpToMask, scanHasMask, drawView]);
+
+  const clearMask = useCallback(() => {
+    if (phase !== "editing" || !opsRef.current.length) return;
+    opsRef.current = [];
+    replayMask();
+    scanHasMask();
+    setUndoCount(0);
+    drawView();
+  }, [phase, replayMask, scanHasMask, drawView]);
+
+  const undo = useCallback(() => {
+    if (!opsRef.current.length || phase !== "editing") return;
+    opsRef.current.pop();
+    replayMask();
+    scanHasMask();
+    setUndoCount(opsRef.current.length);
+    drawView();
+  }, [phase, replayMask, scanHasMask, drawView]);
+
+  // ---- pointer painting -------------------------------------------------
+
+  const toImage = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
+    const view = viewRef.current!;
+    const rect = view.getBoundingClientRect();
+    const scale = imgRef.current.w / (displayWRef.current || rect.width);
+    return {
+      x: Math.round((event.clientX - rect.left) * scale),
+      y: Math.round((event.clientY - rect.top) * scale),
+    };
+  }, []);
+
+  const brushWidthImage = useCallback(() => {
+    const scale = displayWRef.current / (imgRef.current.w || 1);
+    return Math.max(4, Math.round(brushDisplay / scale));
+  }, [brushDisplay]);
+
+  const onPointerDown = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (phase !== "editing") return;
+    event.preventDefault();
+    (event.target as HTMLCanvasElement).setPointerCapture(event.pointerId);
+    const { x, y } = toImage(event);
+    if (tool === "rect") {
+      activeOpRef.current = { kind: "rect", x0: x, y0: y, x1: x, y1: y };
+    } else {
+      const op: MaskOp = {
+        kind: "stroke",
+        erase: tool === "eraser",
+        w: brushWidthImage(),
+        pts: [x, y],
+      };
+      activeOpRef.current = op;
+      drawOpToMask(op);
+      drawView();
+    }
+  }, [phase, tool, brushWidthImage, drawOpToMask, drawView, toImage]);
+
+  const onPointerMove = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
+    const op = activeOpRef.current;
+    if (!op || phase !== "editing") return;
+    const { x, y } = toImage(event);
+    if (op.kind === "stroke") {
+      const last = op.pts.length - 2;
+      const dx = x - op.pts[last];
+      const dy = y - op.pts[last + 1];
+      if (dx * dx + dy * dy < 9) return;
+      op.pts.push(x, y);
+      drawOpToMask(op);
+      drawView();
+    } else {
+      op.x1 = x;
+      op.y1 = y;
+      drawView();
+    }
+  }, [phase, drawOpToMask, drawView, toImage]);
+
+  const onPointerUp = useCallback(() => {
+    const op = activeOpRef.current;
+    activeOpRef.current = null;
+    if (!op) return;
+    if (op.kind === "rect" && (Math.abs(op.x1 - op.x0) < 2 || Math.abs(op.y1 - op.y0) < 2)) return;
+    commitOp(op);
+    if (op.kind === "rect") replayMask(); // clear the live preview redraw
+  }, [commitOp, replayMask]);
+
+  // Rect preview while dragging: draw base + mask + preview outline
+  useEffect(() => {
+    if (phase !== "editing") return;
+    let frame = 0;
+    const loop = () => {
+      drawView();
+      const op = activeOpRef.current;
+      const view = viewRef.current;
+      if (op && op.kind === "rect" && view) {
+        const ctx = view.getContext("2d");
+        const scale = displayWRef.current / imgRef.current.w;
+        if (ctx) {
+          ctx.save();
+          ctx.strokeStyle = "#f0b429";
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(Math.min(op.x0, op.x1) * scale, Math.min(op.y0, op.y1) * scale, Math.abs(op.x1 - op.x0) * scale, Math.abs(op.y1 - op.y0) * scale);
+          ctx.restore();
+        }
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [phase, drawView]);
+
+  // ---- file loading -----------------------------------------------------
+
+  const applyImage = useCallback((bitmap: ImageBitmap | HTMLImageElement, name: string, bytes: number) => {
+    ensureScratch();
+    const w = "width" in bitmap ? bitmap.width : 0;
+    const h = "height" in bitmap ? bitmap.height : 0;
+    imgRef.current = { w, h };
+    const base = baseRef.current!;
+    base.width = w;
+    base.height = h;
+    base.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
+    const orig = origRef.current!;
+    orig.width = w;
+    orig.height = h;
+    orig.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
+    const mask = maskRef.current!;
+    mask.width = w;
+    mask.height = h;
+    mask.getContext("2d", { willReadFrequently: true })!.clearRect(0, 0, w, h);
+    opsRef.current = [];
+    setHasMask(false);
+    setUndoCount(0);
+    setFileInfo({ name, bytes });
+    setPhase("editing");
+    setStatus(null);
+    setStatusBad(false);
+    requestAnimationFrame(drawView);
+  }, [ensureScratch, drawView]);
+
+  const loadFile = useCallback(async (file: File): Promise<boolean> => {
+    pendingFileRef.current = file;
+    setStatus(null);
+    setStatusBad(false);
+    // GIF and SVG read as "image/*" but are not formats this tool repairs:
+    // accept only what the export side writes
+    const okType = /^image\/(png|jpeg|webp|bmp)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name);
+    if (!okType) {
+      setStatus(t.errUnsupported);
+      setStatusBad(true);
+      pendingFileRef.current = null;
+      return false;
+    }
+    // enter the editing phase before the async decode so the editor and its
+    // primary button exist the moment a file is chosen
+    setPhase("editing");
+    try {
+      const bitmap = await createImageBitmap(file);
+      if (bitmap.width * bitmap.height > MAX_PIXELS) {
+        bitmap.close();
+        setStatus(t.errMemory);
+        setStatusBad(true);
+        setPhase("empty");
+        pendingFileRef.current = null;
+        return false;
+      }
+      applyImage(bitmap, file.name, file.size);
+      // suggest the mark right away; the visitor can paint over it or clear it
+      const base = baseRef.current;
+      const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
+      if (rect) commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+      pendingFileRef.current = null;
+      return true;
+    } catch {
+      setStatus(t.errDecode);
+      setStatusBad(true);
+      setPhase("empty");
+      pendingFileRef.current = null;
+      return false;
+    }
+  }, [t, applyImage, commitOp]);
+
+  const loadExample = useCallback((example: ToolExample) => {
+    setStatus(null);
+    setStatusBad(false);
+    const image = new Image();
+    image.onload = () => {
+      applyImage(image, example.src.split("/").pop() ?? "sample.jpg", 0);
+      if (example.mask) {
+        const { w, h } = imgRef.current;
+        commitOp({
+          kind: "rect",
+          x0: Math.round(example.mask.x * w),
+          y0: Math.round(example.mask.y * h),
+          x1: Math.round((example.mask.x + example.mask.w) * w),
+          y1: Math.round((example.mask.y + example.mask.h) * h),
+        });
+      }
+    };
+    image.onerror = () => {
+      setStatus(t.errDecode);
+      setStatusBad(true);
+    };
+    image.src = example.src;
+  }, [applyImage, commitOp, t]);
+
+  // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
+
+  const autoDetect = useCallback(() => {
+    const base = baseRef.current;
+    if (!base || phase !== "editing") return;
+    setAutoDetecting(true);
+    setStatus(null);
+    setStatusBad(false);
+    window.setTimeout(() => {
+      try {
+        const rect = detectMark(base, imgRef.current.w, imgRef.current.h);
+        if (!rect) {
+          setStatus(t.nothingMarked);
+          setStatusBad(false);
+        } else {
+          commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+        }
+      } finally {
+        setAutoDetecting(false);
+      }
+    }, 30);
+  }, [phase, commitOp, t]);
+
+  // ---- the run ----------------------------------------------------------
+
+  const maskBounds = useCallback((): Region | null => {
+    const mask = maskRef.current;
+    if (!mask || !imgRef.current.w) return null;
+    const ctx = mask.getContext("2d", { willReadFrequently: true })!;
+    const { w, h } = imgRef.current;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        if (data[row + x * 4 + 3] > 40) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }, []);
+
+  const expandRegion = useCallback((r: Region): Region => {
+    const { w, h } = imgRef.current;
+    const mx = Math.max(32, Math.round(r.w * 0.3));
+    const my = Math.max(32, Math.round(r.h * 0.3));
+    const x = Math.max(0, r.x - mx);
+    const y = Math.max(0, r.y - my);
+    return {
+      x,
+      y,
+      w: Math.min(w, r.x + r.w + mx) - x,
+      h: Math.min(h, r.y + r.h + my) - y,
+    };
+  }, []);
+
+  // Nothing was marked: the photo is already clean - hand back the unchanged
+  // copy through the same result surface instead of refusing the press.
+  const finishUnchanged = useCallback(async () => {
+    const base = baseRef.current;
+    if (!base || !imgRef.current.w) return;
+    const started = performance.now();
+    const { w, h } = imgRef.current;
+    const previewMax = Math.min(1280, w);
+    const preview = document.createElement("canvas");
+    preview.width = previewMax;
+    preview.height = Math.round(previewMax * h / w);
+    preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
+    const previewOrig = document.createElement("canvas");
+    previewOrig.width = preview.width;
+    previewOrig.height = preview.height;
+    previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
+    const [cleanBlob, origBlob] = await Promise.all([
+      new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
+      new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
+    ]);
+    const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
+    setResult({
+      url: URL.createObjectURL(cleanBlob),
+      originalUrl: URL.createObjectURL(origBlob),
+      w,
+      h,
+      before: fileInfo?.bytes ?? 0,
+      after: cleanBlob.size,
+      seconds,
+    });
+    setToggleOriginal(false);
+    setProgress(null);
+    setStatus(t.resultUnchanged);
+    setStatusBad(false);
+    setPhase("done");
+  }, [fileInfo, t]);
+
+  const run = useCallback(async () => {
+    if (!baseRef.current || !imgRef.current.w) return;
+    let bounds = maskBounds();
+    if (!bounds) {
+      // the press asked for the removal, so try to find the mark first
+      const base = baseRef.current;
+      const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
+      if (rect) {
+        commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+        bounds = maskBounds();
+      }
+    }
+    if (!bounds) {
+      await finishUnchanged();
+      return;
+    }
+    setPhase("working");
+    setStatus(null);
+    setStatusBad(false);
+    const started = performance.now();
+    if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+    elapsedTimerRef.current = window.setInterval(() => {
+      const sec = Math.round((performance.now() - started) / 1000);
+      setProgress((prev) => (prev ? { ...prev, sub: fmt(t.workingElapsed, sec) } : prev));
+    }, 1000);
+
+    try {
+      setProgress({ label: t.stagePrepare, percent: 3 });
+      const crop = expandRegion(bounds);
+      // tensors (draw crop stretched to S; image 0..1 RGB, mask 0/1)
+      const scratch = scratchARef.current!;
+      scratch.width = S;
+      scratch.height = S;
+      const ctx = scratch.getContext("2d", { willReadFrequently: true })!;
+      ctx.clearRect(0, 0, S, S);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+      const px = ctx.getImageData(0, 0, S, S).data;
+      const image = new Float32Array(S * S * 3);
+      for (let p = 0; p < S * S; p++) {
+        image[p * 3] = px[p * 4] / 255;
+        image[p * 3 + 1] = px[p * 4 + 1] / 255;
+        image[p * 3 + 2] = px[p * 4 + 2] / 255;
+      }
+      ctx.clearRect(0, 0, S, S);
+      ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+      const mp = ctx.getImageData(0, 0, S, S).data;
+      const maskTensor = new Float32Array(S * S);
+      for (let p = 0; p < S * S; p++) maskTensor[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+
+      await loadModel();
+
+      const jobId = ++jobIdRef.current;
+      setProgress({ label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: null });
+      const worker = ensureWorker();
+      const output = await new Promise<Float32Array>((resolve, reject) => {
+        runMapRef.current.set(jobId, { resolve, reject });
+        worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor }, [image.buffer, maskTensor.buffer]);
+      });
+
+      setProgress({ label: t.stageExport, percent: 96 });
+      compositeOutput(output, crop);
+
+      // previews + export blobs
+      const base = baseRef.current!;
+      const { w, h } = imgRef.current;
+      const previewMax = Math.min(1280, w);
+      const preview = document.createElement("canvas");
+      preview.width = previewMax;
+      preview.height = Math.round(previewMax * h / w);
+      preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
+      const previewOrig = document.createElement("canvas");
+      previewOrig.width = preview.width;
+      previewOrig.height = preview.height;
+      previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
+      const [cleanBlob, origBlob] = await Promise.all([
+        new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
+        new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
+      ]);
+
+      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
+      // consume the mask: the area is rebuilt; fresh edits paint on the result
+      opsRef.current = [];
+      const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
+      maskCtx.clearRect(0, 0, w, h);
+      setHasMask(false);
+      setUndoCount(0);
+      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
+      setResult({
+        url: URL.createObjectURL(cleanBlob),
+        originalUrl: URL.createObjectURL(origBlob),
+        w,
+        h,
+        before: fileInfo?.bytes ?? 0,
+        after: cleanBlob.size,
+        seconds,
+      });
+      setToggleOriginal(false);
+      setPhase("done");
+      drawView();
+    } catch (error) {
+      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      setStatus(t.errInpaint);
+      setStatusBad(true);
+      setPhase("editing");
+      setProgress(null);
+      void error;
+    }
+  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, t, fileInfo, drawView]);
+
+  // the one primary, in every phase: no photo yet -> open the picker; a photo
+  // still decoding -> finish loading it; editing -> run the eraser
+  const compositeOutput = useCallback((output: Float32Array, crop: Region) => {
+    const out = scratchBRef.current!;
+    out.width = S;
+    out.height = S;
+    const octx = out.getContext("2d")!;
+    const id = octx.createImageData(S, S);
+    for (let p = 0; p < S * S; p++) {
+      id.data[p * 4] = Math.max(0, Math.min(255, output[p * 3]));
+      id.data[p * 4 + 1] = Math.max(0, Math.min(255, output[p * 3 + 1]));
+      id.data[p * 4 + 2] = Math.max(0, Math.min(255, output[p * 3 + 2]));
+      id.data[p * 4 + 3] = 255;
+    }
+    octx.putImageData(id, 0, 0);
+
+    // patch canvas: original crop underneath, patched pixels feathered on top
+    const patch = document.createElement("canvas");
+    patch.width = crop.w;
+    patch.height = crop.h;
+    const pctx = patch.getContext("2d")!;
+    pctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    const layer = document.createElement("canvas");
+    layer.width = crop.w;
+    layer.height = crop.h;
+    const lctx = layer.getContext("2d")!;
+    lctx.imageSmoothingEnabled = true;
+    lctx.imageSmoothingQuality = "high";
+    lctx.drawImage(out, 0, 0, S, S, 0, 0, crop.w, crop.h);
+    lctx.globalCompositeOperation = "destination-in";
+    lctx.filter = `blur(${Math.max(2, Math.round(crop.w / 170))}px)`;
+    lctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    lctx.filter = "none";
+    pctx.drawImage(layer, 0, 0);
+    baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y);
+  }, []);
+
+  // ---- exports / compare / reset ----------------------------------------
+
+  const exportBlob = useCallback(async (type: "image/png" | "image/jpeg") => {
+    const base = baseRef.current;
+    if (!base || !result) return;
+    const blob = await new Promise<Blob>((resolve) => base.toBlob((b) => resolve(b!), type, type === "image/jpeg" ? 0.92 : undefined));
+    const name = (fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}-clean.${type === "image/png" ? "png" : "jpg"}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, [result, fileInfo]);
+
+  const fixMore = useCallback(() => {
+    setResult((prev) => prev); // keep the result for now; the canvas already holds the clean copy
+    setPhase("editing");
+    setProgress(null);
+    setStatus(null);
+    setStatusBad(false);
+    requestAnimationFrame(drawView);
+  }, [drawView]);
+
+  const startOver = useCallback(() => {
+    ensureScratch();
+    const orig = origRef.current!;
+    const base = baseRef.current!;
+    base.getContext("2d")!.clearRect(0, 0, base.width, base.height);
+    base.getContext("2d")!.drawImage(orig, 0, 0);
+    const mask = maskRef.current!;
+    mask.getContext("2d", { willReadFrequently: true })!.clearRect(0, 0, mask.width, mask.height);
+    opsRef.current = [];
+    setHasMask(false);
+    setUndoCount(0);
+    setResult(null);
+    setToggleOriginal(false);
+    setProgress(null);
+    setFileInfo(null);
+    setPhase("empty");
+    setStatus(null);
+    setStatusBad(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    pendingFileRef.current = null;
+  }, [ensureScratch]);
+
+  const startRun = useCallback(() => {
+    if (phase === "empty") {
+      fileInputRef.current?.click();
+      return;
+    }
+    if (phase === "working") return;
+    if (phase === "done") {
+      startOver();
+      return;
+    }
+    void run();
+  }, [phase, startOver, run]);
+
+  // resize keeps the display canvas fitted
+  useEffect(() => {
+    const onResize = () => drawView();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [drawView]);
+
+  const showOriginal = (toggleOriginal || holding) && phase === "done";
+  const primaryLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
+  const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
+
+  return (
+    <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark">
+      {phase === "empty" && (
+        <div className="empty-wrap">
+          <div
+            className={"dropzone" + (dragOver ? " dragover" : "")}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file) void loadFile(file);
+            }}
+          >
+            <h2>{t.dropHere}</h2>
+            <p>{t.dropNote}</p>
+            <svg className="mask" viewBox="0 0 56 26" aria-hidden="true">
+              <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
+            </svg>
+          </div>
+          <p className="model-note">{t.privacyLine}</p>
+        </div>
+      )}
+
+      {phase !== "empty" && (
+        <div className="editor">
+          <div className="file-strip">
+            <span className="file-name">{fileInfo?.name}</span>
+            {fileInfo && fileInfo.bytes > 0 && <span className="file-bytes">{bytesShort(fileInfo.bytes)}</span>}
+            <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
+          </div>
+          <div className="canvas-wrap">
+            <canvas
+              ref={viewRef}
+              role="img"
+              aria-label={phase === "done" ? fmt(t.resultTitle, imgRef.current.w, imgRef.current.h) : `${t.toolTitle} — ${fileInfo?.name ?? ""}`}
+              className={"tool-canvas" + (phase === "editing" ? " painting" : "")}
+              style={{ touchAction: "none", cursor: phase === "editing" ? "crosshair" : "default" }}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            />
+          </div>
+          {phase === "editing" && (
+            <>
+              <p className="mask-hint">
+                {t.maskHint}
+                <button type="button" className="linklike" onClick={autoDetect} disabled={autoDetecting}>
+                  {autoDetecting ? t.autoDetectWorking : t.autoDetect}
+                </button>
+              </p>
+              <div className="toolbar" role="toolbar" aria-label={t.toolTitle}>
+                <button type="button" className={"seg" + (tool === "brush" ? " on" : "")} aria-pressed={tool === "brush"} onClick={() => setTool("brush")}>{t.segBrush}</button>
+                <button type="button" className={"seg" + (tool === "rect" ? " on" : "")} aria-pressed={tool === "rect"} onClick={() => setTool("rect")}>{t.segRect}</button>
+                <button type="button" className={"seg" + (tool === "eraser" ? " on" : "")} aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                <span className="size">
+                  <label htmlFor="brush-size">{t.sizeLabel}</label>
+                  <input
+                    id="brush-size"
+                    type="range"
+                    min={8}
+                    max={120}
+                    value={brushDisplay}
+                    onChange={(e) => setBrushDisplay(Number(e.target.value))}
+                  />
+                  <output>{brushDisplay}</output>
+                </span>
+                <button type="button" className="seg" onClick={undo} disabled={undoCount === 0}>{t.undo}</button>
+                <button type="button" className="seg" onClick={clearMask} disabled={!hasMask}>{t.clearMask}</button>
+              </div>
+            </>
+          )}
+          {phase === "working" && progress && (
+            <div className="progress">
+              <p className="label">
+                {progress.label}
+                {progress.sub && <span className="sub"> — {progress.sub}</span>}
+              </p>
+              <div
+                className="bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress.percent ?? undefined}
+                aria-valuetext={progress.percent == null ? `${progress.label}${progress.sub ? ` — ${progress.sub}` : ""}` : undefined}
+              >
+                <i style={progress.percent != null ? { width: `${progress.percent}%` } : { width: "72%" }} className={progress.percent == null ? "ind" : ""} />
+              </div>
+            </div>
+          )}
+          {phase === "done" && result && (
+            <div className="result" data-tool-output>
+              <figure className="before">
+                <img src={result.originalUrl} alt={t.beforeLabel} />
+                <figcaption>{t.beforeLabel} · {bytesShort(result.before || 0)}</figcaption>
+              </figure>
+              <figure
+                className="after"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  setHolding(true);
+                }}
+                onPointerUp={() => setHolding(false)}
+                onPointerLeave={() => setHolding(false)}
+                onPointerCancel={() => setHolding(false)}
+              >
+                <img src={showOriginal ? result.originalUrl : result.url} alt={showOriginal ? t.beforeLabel : t.afterLabel} />
+                <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
+              </figure>
+              <p className="compare-row">
+                <span className="hint">{t.compareHint}</span>
+                <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
+                  {toggleOriginal ? t.compareShowClean : t.compareShowOriginal}
+                </button>
+              </p>
+              <div className="meta-strip">
+                <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
+                <span className="meta ok">{t.metadataCleared}</span>
+                <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+              </div>
+              <div className="actions">
+                {metadataHref && (
+                  <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
+                )}
+                <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
+                <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
+                <button type="button" className="btn-quiet" onClick={fixMore}>{t.fixMore}</button>
+              </div>
+              <p className="cloud-line">
+                <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="actions capability-actions tool-actions">
+        <button
+          type="button"
+          className={(phase === "done" ? "btn-outline" : "btn-primary") + " primary" + (dimPrimary ? " waiting" : "")}
+          data-tool-primary
+          onClick={startRun}
+        >
+          {primaryLabel}
+        </button>
+      </div>
+
+      {examples.length > 0 && (
+        <div className="examples">
+          <span>{t.examplesLine}</span>
+          {examples.map((example) => (
+            <button
+              key={example.src}
+              type="button"
+              className="thumb"
+              onClick={() => loadExample(example)}
+              title={example.alt}
+            >
+              <img src={example.src} alt={example.alt} />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p className={"status" + (statusBad ? " bad" : "")} role="status" aria-live="polite" data-tool-error={statusBad || undefined} data-tool-output={statusBad || undefined}>
+        {status ?? (provider === "webgpu" ? t.providerWebgpu : provider === "wasm" ? t.providerWasm : "")}
+      </p>
+
+      <input
+        ref={fileInputRef}
+        className="sr-file" aria-label={t.choosePhoto}
+        type="file"
+        accept={ACCEPT}
+        data-tool-input="source"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) void loadFile(file);
+        }}
+      />
+    </div>
+  );
+}
+
+// ---- watermark suggestion (heuristic, paints a mask the visitor can edit) --
+// Text/logo marks read as sharp, low-saturation detail, and camera date
+// stamps sit near the border. Downsample, measure edge energy per cell,
+// weight border cells more strongly, and grow the strongest cluster. If no
+// cluster clearly beats the image's median energy, report nothing.
+
+function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region | null {
+  const W = 320;
+  const H = Math.max(24, Math.round(W * imgH / imgW));
+  const probe = document.createElement("canvas");
+  probe.width = W;
+  probe.height = H;
+  const ctx = probe.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(base, 0, 0, imgW, imgH, 0, 0, W, H);
+  const d = ctx.getImageData(0, 0, W, H).data;
+  const gray = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  }
+  const cell = 16;
+  const cw = Math.ceil(W / cell);
+  const ch = Math.ceil(H / cell);
+  const energy = new Float32Array(cw * ch);
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const gx = Math.abs(gray[y * W + x + 1] - gray[y * W + x - 1]);
+      const gy = Math.abs(gray[(y + 1) * W + x] - gray[(y - 1) * W + x]);
+      energy[Math.floor(y / cell) * cw + Math.floor(x / cell)] += gx + gy;
+    }
+  }
+  const sorted = Array.from(energy).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length * 0.5)] || 1;
+  const peak = Math.max(...energy);
+  if (peak < median * 2.6) return null; // no confident cluster — say so
+
+  let bestIdx = 0;
+  let bestScore = -1;
+  for (let cy = 0; cy < ch; cy++) {
+    for (let cx = 0; cx < cw; cx++) {
+      const dEdge = Math.min(cx, cy, cw - 1 - cx, ch - 1 - cy);
+      const weight = dEdge <= 2 ? 2.2 : dEdge <= 4 ? 1.4 : 0.5;
+      const score = energy[cy * cw + cx] * weight;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = cy * cw + cx;
+      }
+    }
+  }
+  // grow: 8-connected cells above a floor relative to the peak's raw energy
+  const floor = Math.max(median * 1.8, energy[bestIdx] * 0.35);
+  const seen = new Set<number>([bestIdx]);
+  const queue = [bestIdx];
+  let minX = cw, minY = ch, maxX = -1, maxY = -1;
+  let cells = 0;
+  while (queue.length && cells < 60) {
+    const idx = queue.pop()!;
+    const cx = idx % cw;
+    const cy = Math.floor(idx / cw);
+    cells++;
+    if (energy[idx] < floor) continue;
+    if (cx < minX) minX = cx;
+    if (cy < minY) minY = cy;
+    if (cx > maxX) maxX = cx;
+    if (cy > maxY) maxY = cy;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
+        const nIdx = ny * cw + nx;
+        if (!seen.has(nIdx) && energy[nIdx] >= floor) {
+          seen.add(nIdx);
+          queue.push(nIdx);
+        }
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const sx = imgW / W;
+  const sy = imgH / H;
+  const pad = 6;
+  const x = Math.max(0, Math.floor(minX * cell * sx) - pad);
+  const y = Math.max(0, Math.floor(minY * cell * sy) - pad);
+  const w = Math.min(imgW - x, Math.ceil((maxX - minX + 1) * cell * sx) + pad * 2);
+  const h = Math.min(imgH - y, Math.ceil((maxY - minY + 1) * cell * sy) + pad * 2);
+  return { x, y, w, h };
+}

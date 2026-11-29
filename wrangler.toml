@@ -49,8 +49,8 @@ SHIPSITE_ENVIRONMENT = "preview"
 # the binding every /api route depends on.
 [[env.preview.d1_databases]]
 binding = "DB"
-database_name = "watermarkremover-preview"
-database_id = "PENDING_CREATE_PREVIEW"
+database_name = "watermark-db-staging"
+database_id = "a453257a-06ba-4dbf-9ca1-1be73f2bd9d7"
 
 # Secrets (wrangler secret put --name <preview worker>): GOOGLE_CLIENT_ID,
 # GOOGLE_CLIENT_SECRET, PAYMENT_TEST_MERCHANT_ID, PAYMENT_TEST_PRIVATE_KEY,
@@ -86,5 +86,5 @@ SHIPSITE_ENVIRONMENT = "production"
 # connects Waffo).
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "watermarkremover-production"
-database_id = "PENDING_CREATE_PRODUCTION"
+database_name = "watermark-db-production"
+database_id = "4b8a0786-e652-4beb-9765-0e1569ba159b"
