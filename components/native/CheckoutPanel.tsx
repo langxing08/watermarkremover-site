@@ -1,11 +1,11 @@
 "use client";
 
-// The checkout step's executable surface: reads ?plan= from the address,
-// shows that plan's summary with its data-shipsite-checkout payment button
-// and the refund policy linked beside it (as the approved copy promises).
-// With no plan chosen, all four plans render, each with its own button.
+// The checkout step in its free-first state: the site launches with nothing
+// to buy, so the panel says payments are not open yet and keeps the plan
+// facts and the refund policy within reach. When the owner turns payments
+// on, the plan's payment button comes back here.
 import { useEffect, useState } from "react";
-import { uiStringsFor, fmt } from "../../lib/ui-strings";
+import { uiStringsFor } from "../../lib/ui-strings";
 
 // Plan facts, from the pricing contract the pricing page states once.
 const PLANS = [
@@ -49,6 +49,7 @@ export function CheckoutPanel({ language }: { language?: string | null }) {
   return (
     <div className="checkout-panel">
       <h2>{t.checkoutPanelTitle}</h2>
+      <p className="checkout-quiet">{t.checkoutComingSoon}</p>
       {plan ? (
         <>
           <div className="checkout-plan">
@@ -56,20 +57,6 @@ export function CheckoutPanel({ language }: { language?: string | null }) {
             <p className="checkout-price">{plan.price}</p>
             <p className="checkout-line">{plan.line}</p>
           </div>
-          <div className="checkout-actions">
-            <a
-              className="btn-primary"
-              data-shipsite-checkout
-              data-product={plan.id}
-              href={`/api/pay/checkout?plan=${plan.id}`}
-            >
-              {fmt(t.checkoutContinue, plan.name)}
-            </a>
-            <a className="linklike" href="/refund-policy/">
-              {t.checkoutRefundLink}
-            </a>
-          </div>
-          <p className="checkout-quiet">{t.checkoutSignInNote}</p>
           <p className="checkout-quiet">
             {t.checkoutOtherPlans}:{" "}
             {PLANS.filter((x) => x.id !== plan.id).map((x, i) => (
@@ -81,34 +68,24 @@ export function CheckoutPanel({ language }: { language?: string | null }) {
           </p>
         </>
       ) : (
-        <>
-          <p className="checkout-quiet">{t.checkoutPickLine}</p>
-          <div className="checkout-rows">
-            {PLANS.map((p) => (
-              <div className="checkout-row" key={p.id}>
-                <div className="info">
-                  <h3>{p.name}</h3>
-                  <p className="checkout-price">{p.price}</p>
-                  <p className="checkout-line">{p.line}</p>
-                </div>
-                <a
-                  className="btn-primary"
-                  data-shipsite-checkout
-                  data-product={p.id}
-                  href={`/api/pay/checkout?plan=${p.id}`}
-                >
-                  {fmt(t.checkoutContinue, p.name)}
-                </a>
+        <div className="checkout-rows">
+          {PLANS.map((p) => (
+            <div className="checkout-row" key={p.id}>
+              <div className="info">
+                <h3>{p.name}</h3>
+                <p className="checkout-price">{p.price}</p>
+                <p className="checkout-line">{p.line}</p>
               </div>
-            ))}
-          </div>
-          <p className="checkout-quiet">
-            <a className="linklike" href="/refund-policy/">
-              {t.checkoutRefundLink}
-            </a>
-          </p>
-        </>
+              <span className="plan-soon">{t.comingSoon}</span>
+            </div>
+          ))}
+        </div>
       )}
+      <p className="checkout-quiet">
+        <a className="linklike" href="/refund-policy/">
+          {t.checkoutRefundLink}
+        </a>
+      </p>
     </div>
   );
 }

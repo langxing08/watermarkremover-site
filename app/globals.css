@@ -320,6 +320,8 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .plan-sub s { color: var(--text-faint, var(--text-quiet)); }
 .plan-body { margin: 6px 0 0; font-size: 14px; color: var(--text-quiet); line-height: 1.55; }
 .plan .btn-primary, .plan .btn-outline { margin-top: auto; justify-self: start; }
+.plan-soon { display: inline-block; align-self: start; width: max-content; justify-self: start; margin-top: auto; padding: 8px 16px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; color: var(--text-quiet); font-size: 14px; }
+.checkout-row .plan-soon { margin-top: 0; }
 @media (max-width: 900px) { .plans-grid { grid-template-columns: 1fr; } }
 
 /* ---- data tables (pricing comparison, alternatives) ---- */
@@ -391,12 +393,7 @@ table.dtable { border-collapse: collapse; width: 100%; min-width: 720px; font-si
 .account-out-note { color: var(--text-quiet); font-size: 14px; line-height: 1.55; max-width: 46ch; }
 @media (max-width: 700px) { .account-grid { grid-template-columns: 1fr; } }
 
-/* ---- header account control ---- */
-.auth-nav { margin-left: 10px; color: var(--text); text-decoration: none; font-size: 15px; padding: 10px 2px; }
-.auth-nav:hover { color: var(--accent); }
-.mobile-auth { padding: 6px 12px 2px; }
-.mobile-auth .auth-nav { display: block; padding: 10px 2px; margin: 0; }
-@media (max-width: 640px) { .header-cta { display: none; } .auth-nav { margin-left: auto; } }
+@media (max-width: 640px) { .header-cta { display: none; } }
 
 /* ---- utility ---- */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -418,7 +415,6 @@ p { max-width: 72ch; }
 @media (max-width: 640px) {
   .site-header { gap: 14px; }
   .header-cta { display: none; }
-  .auth-nav { margin-left: auto; font-size: 14px; }
   .brand { font-size: 15px; }
   .brand svg, .brand img { width: 22px; height: 22px; }
 }

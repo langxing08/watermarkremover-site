@@ -13,8 +13,6 @@ export type UiStrings = {
   skipToContent: string;
   menuOpen: string;
   menuClose: string;
-  signIn: string;
-  yourAccount: string;
 
   // -- erase tool: give ---------------------------------------------------
   toolTitle: string;
@@ -134,8 +132,6 @@ export type UiStrings = {
   // -- cloud refine (the paid lane, one line) ------------------------------
   cloudRefineLine: string;
   cloudRefineCta: string;
-  cloudRefineNotConnected: string;
-  cloudRefineSignIn: string;
 
   // -- pricing page ----------------------------------------------------------
   billingMonthly: string;
@@ -146,6 +142,7 @@ export type UiStrings = {
   priceBilledYearly: string;
   firstMonthNote: string;
   saveLine: string;
+  comingSoon: string;
   tableChecked: string;
 
   // -- contact form ----------------------------------------------------------
@@ -162,18 +159,15 @@ export type UiStrings = {
 
   // -- checkout panel --------------------------------------------------------
   checkoutPanelTitle: string;
-  checkoutPickLine: string;
-  checkoutContinue: string;
+  checkoutComingSoon: string;
   checkoutRefundLink: string;
   checkoutOtherPlans: string;
-  checkoutSignInNote: string;
 
   // -- account panel ---------------------------------------------------------
   accountPanelTitle: string;
   accountLoading: string;
   accountSignedOutTitle: string;
   accountSignedOutNote: string;
-  accountSignIn: string;
   accountSigninError: string;
   accountEmailLabel: string;
   accountPlanLabel: string;
@@ -192,8 +186,6 @@ export const enUS: UiStrings = {
   skipToContent: "Skip to the tool",
   menuOpen: "Menu",
   menuClose: "Close",
-  signIn: "Sign in",
-  yourAccount: "Your account",
 
   toolTitle: "Watermark eraser",
   choosePhoto: "Choose a photo",
@@ -305,8 +297,6 @@ export const enUS: UiStrings = {
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
   cloudRefineCta: "Learn about cloud refine",
-  cloudRefineNotConnected: "Cloud refine is being connected — it will switch on here once the owner adds the service key.",
-  cloudRefineSignIn: "Sign in to use cloud refine",
 
   billingMonthly: "Monthly",
   billingYearly: "Yearly",
@@ -316,6 +306,7 @@ export const enUS: UiStrings = {
   priceBilledYearly: "billed {0} yearly",
   firstMonthNote: "first month, new customers only",
   saveLine: "save {0}%",
+  comingSoon: "Coming soon",
   tableChecked: "Figures checked {0} against the billing system.",
 
   contactFormTitle: "Write to the owner",
@@ -330,17 +321,14 @@ export const enUS: UiStrings = {
   contactPrivacyNote: "Stored only to answer you; ask and it is deleted.",
 
   checkoutPanelTitle: "Your plan",
-  checkoutPickLine: "Choose a plan below — its button opens the payment step.",
-  checkoutContinue: "Continue to payment — {0}",
+  checkoutComingSoon: "Payments aren't open yet — paid plans are coming soon. The free browser tool needs no account and no payment.",
   checkoutRefundLink: "Refund and cancellation policy",
   checkoutOtherPlans: "Other plans",
-  checkoutSignInNote: "Not signed in yet? Google sign-in opens first; your plan choice waits on the other side.",
 
   accountPanelTitle: "Your plan",
   accountLoading: "Checking your session…",
   accountSignedOutTitle: "No account yet",
-  accountSignedOutNote: "The free tool needs no account. Sign in only to manage a purchased plan.",
-  accountSignIn: "Sign in with Google",
+  accountSignedOutNote: "The free tool needs no account — your photos never leave your browser. Paid plans are coming soon.",
   accountSigninError: "Sign-in did not complete. Try again, or write to us through the contact page.",
   accountEmailLabel: "Signed in as",
   accountPlanLabel: "Plan",

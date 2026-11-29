@@ -1,6 +1,7 @@
 // Checkout — opens when a paid plan is chosen. The approved copy explains
 // what the purchase covers; the panel above it carries the executable
-// payment buttons (data-shipsite-checkout) and the refund link beside them.
+// payment buttons (the site launches free-first, so there is nothing to buy
+// yet) and the refund link beside them.
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
 import { CheckoutPanel } from "./CheckoutPanel";

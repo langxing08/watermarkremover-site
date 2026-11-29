@@ -1,8 +1,9 @@
 // Pricing — the conventional pricing page: plan cards under a billing toggle
 // (monthly opens, per the contract's price_display), the recommended tier
 // marked, one comparison table with its checked date, the billing FAQ. All
-// copy renders from content/pricing.json in its section order; the four
-// checkout ctas carry the platform's data-shipsite-checkout links.
+// copy renders from content/pricing.json in its section order. The site
+// launches free-first: paid plans stay on show with a Coming soon note and
+// nothing to buy today.
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
@@ -24,10 +25,6 @@ type Sec = {
   };
 };
 
-function checkoutHref(product: string) {
-  return `/api/pay/checkout?plan=${encodeURIComponent(product)}`;
-}
-
 function isoToShown(iso: string): string {
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
@@ -38,9 +35,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
   const t = uiStringsFor(config.language ?? "en");
   const ctas = (content.ctas ?? []) as Cta[];
   const freeCta = ctas.find((c) => c.action !== "checkout");
-  const startCtas = new Map(
-    ctas.filter((c) => c.action === "checkout" && c.product).map((c) => [c.product as string, c]),
-  );
   const sections = (content.sections ?? []) as unknown as Sec[];
   const faq = content.faq ?? [];
   const plans = sections.find((s) => s.id === "plans");
@@ -55,10 +49,10 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
     body?: string;
     popular?: boolean;
     cta?: Cta;
-    ctaClass: string;
+    ctaClass?: string;
+    soon?: boolean;
   }) {
     const cta = props.cta;
-    const isCheckout = cta?.action === "checkout" && !!cta.product;
     return (
       <article className={props.popular ? "plan popular" : "plan"}>
         {props.popular ? <span className="plan-flag">{t.planPopular}</span> : null}
@@ -74,13 +68,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           <Md className="plan-body" text={props.body} />
         ) : null}
         {cta ? (
-          <a
-            className={props.ctaClass}
-            href={isCheckout ? checkoutHref(cta.product as string) : cta.href}
-            {...(isCheckout ? { "data-shipsite-checkout": true, "data-product": cta.product } : {})}
-          >
+          <a className={props.ctaClass ?? "btn-primary"} href={cta.href}>
             {cta.label}
           </a>
+        ) : props.soon ? (
+          <span className="plan-soon">{t.comingSoon}</span>
         ) : null}
       </article>
     );
@@ -93,7 +85,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       sub={null}
       body={itemBody("Free")}
       cta={freeCta}
-      ctaClass="btn-outline"
+      ctaClass="btn-primary"
     />
   );
 
@@ -110,16 +102,14 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro")}
-        cta={startCtas.get("pro")}
-        ctaClass="btn-primary"
+        soon
       />
       <PlanCard
         name="Studio"
         big="$29"
         unit={t.perMonth}
         body={itemBody("Studio")}
-        cta={startCtas.get("studio")}
-        ctaClass="btn-outline"
+        soon
       />
     </div>
   );
@@ -137,8 +127,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro yearly")}
-        cta={startCtas.get("pro-annual")}
-        ctaClass="btn-outline"
+        soon
       />
       <PlanCard
         name="Studio"
@@ -150,8 +139,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Studio yearly")}
-        cta={startCtas.get("studio-annual")}
-        ctaClass="btn-outline"
+        soon
       />
     </div>
   );

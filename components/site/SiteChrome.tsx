@@ -7,8 +7,8 @@
 // never imports site-config itself.
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { uiStringsFor } from "../../lib/ui-strings";
-import { AuthNav } from "./AuthNav";
 
 export type ChromeLink = { label: string; href: string };
 export type ChromeRoute = { path: string; navLabel?: string | null };
@@ -35,12 +35,29 @@ export function MaskGlyph({ size = 26 }: { size?: number }) {
   );
 }
 
-function currentProps(href: string, route: string) {
-  return href === route ? ({ "aria-current": "page" } as const) : {};
+// aria-current compares with the trailing slash normalized away, so it holds
+// whether the router reports "/pricing" or "/pricing/".
+function currentProps(href: string, route: string | null | undefined) {
+  const norm = (p: string) => (p !== "/" && !p.endsWith("/") ? `${p}/` : p);
+  return route && norm(href) === norm(route) ? ({ "aria-current": "page" } as const) : {};
 }
 
-export function SiteHeader({ config, route: routeProp }: { config: ChromeConfig; route: string | { path: string } }) {
-  const route = typeof routeProp === "string" ? routeProp : routeProp.path;
+export function SiteHeader({
+  config,
+  currentPath,
+  route: routeProp,
+}: {
+  config: ChromeConfig;
+  // Optional override for a page that renders the header for a path the
+  // router does not report (frozen pages, native tool homes).
+  currentPath?: string;
+  // Legacy per-page hint. aria-current comes from usePathname, so pages pass
+  // nothing; this is only a fallback for when no pathname exists.
+  route?: string | { path: string };
+}) {
+  const pathname = usePathname();
+  const passed = typeof routeProp === "string" ? routeProp : routeProp?.path;
+  const route = currentPath ?? pathname ?? passed ?? "/";
   const t = uiStringsFor(config.language ?? "en");
   const [open, setOpen] = useState(false);
 
@@ -90,7 +107,6 @@ export function SiteHeader({ config, route: routeProp }: { config: ChromeConfig;
           {cta.label}
         </a>
       ) : null}
-      <AuthNav language={config.language} />
       <button
         className="menu-btn"
         type="button"
@@ -112,9 +128,6 @@ export function SiteHeader({ config, route: routeProp }: { config: ChromeConfig;
               {link.label}
             </a>
           ))}
-          <div className="mobile-auth">
-            <AuthNav language={config.language} />
-          </div>
         </div>
       ) : null}
     </header>

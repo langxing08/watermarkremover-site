@@ -2,7 +2,8 @@
 
 // The account screen: session, plan, this month's remaining cloud refine
 // jobs and the allowance reset — with the cancel link for a paid plan.
-// Signs in with Google through this site's own Worker.
+// The site launches free-first: the free tool needs no account, and sign-in
+// and plan management switch on when the owner connects them.
 import { useEffect, useState } from "react";
 import { uiStringsFor, fmt } from "../../lib/ui-strings";
 
@@ -120,13 +121,6 @@ export function AccountPanel({ language }: { language?: string | null }) {
         <>
           <h3>{t.accountSignedOutTitle}</h3>
           <p className="account-out-note">{t.accountSignedOutNote}</p>
-          <a
-            className="btn-primary"
-            data-shipsite-google-login
-            href="/api/auth/google/start?return_to=%2Faccount%2F"
-          >
-            {t.accountSignIn}
-          </a>
         </>
       ) : null}
     </div>
