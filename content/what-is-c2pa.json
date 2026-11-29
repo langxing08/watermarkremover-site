@@ -1,0 +1,64 @@
+{
+  "title": "What Is C2PA? — Content Credentials Explained",
+  "description": "C2PA and Content Credentials explained in plain language: the signed provenance standard behind AI labels, what a manifest records, how it survives edits, and how to inspect or strip it.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "What Is C2PA?",
+  "heroText": "C2PA is the Coalition for Content Provenance and Authenticity — the group behind Content Credentials, the signed records that say where a piece of media came from and what touched it. Here's how the standard works and what it means for your files.",
+  "ctas": [
+    { "label": "Inspect a file's metadata", "href": "/exif-viewer/", "primary": true }
+  ],
+  "sections": [
+    {
+      "id": "the-coalition",
+      "title": "The coalition and the credentials",
+      "body": "C2PA is an industry coalition — Adobe, Microsoft, Google, OpenAI, TikTok, the BBC and others — defining an open technical standard. Content Credentials are its product: a cryptographically signed manifest bound to the file that records the generator, the edits, and who asserts what."
+    },
+    {
+      "id": "what-it-records",
+      "title": "What a manifest records",
+      "items": [
+        { "title": "Birth", "body": "The tool that generated or captured the image." },
+        { "title": "Edits", "body": "Each recorded step, with the tool that did it." },
+        { "title": "Assertions", "body": "Claims such as “created with generative AI” and the Digital Source Type." },
+        { "title": "Binding", "body": "A hash tying the manifest to these exact pixels." }
+      ]
+    },
+    {
+      "id": "how-it-behaves",
+      "title": "How it survives — and breaks",
+      "body": "The manifest is signed, so a recorded edit keeps the chain valid: the next tool signs on top. But it is still file-level metadata — a re-encode that doesn't re-sign, like a clean export from a browser tool, drops it. Verification afterwards reports the credentials as missing rather than claiming the image is untouched."
+    },
+    {
+      "id": "verify-or-strip",
+      "title": "Verify or strip?",
+      "body": "To check an image's history, Adobe's free Content Credentials Verify reads the manifest; our [metadata report](/exif-viewer/) shows the file-level traces (XMP, software strings) without verifying signatures. To strip records from a file you own — for privacy, or before publishing a clean asset — the [clean export](/ai-metadata-remover/) re-encodes without them. On images you have the right to edit, that's your call; just know signed provenance stops verifying."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is C2PA a watermark?",
+      "answer": "No. Watermarks live in the pixels; C2PA records live in the file's metadata. Stripping pixels doesn't necessarily strip the manifest, and vice versa."
+    },
+    {
+      "question": "Do all AI images carry Content Credentials?",
+      "answer": "The big generators increasingly do — Adobe Firefly and OpenAI's image models attach them, while Google's Gemini applies SynthID, a pixel-level mark instead. Coverage is still uneven."
+    },
+    {
+      "question": "Can a stripped file be told apart?",
+      "answer": "Yes — verification reports credentials missing. That's a signal the file passed through a non-C2PA pipeline, not proof of innocence or guilt."
+    }
+  ],
+  "related": [
+    { "label": "C2PA Remover", "href": "/c2pa-remover/" },
+    { "label": "What is EXIF data?", "href": "/what-is-exif-data/" },
+    { "label": "AI Metadata Remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "What Is C2PA? — Content Credentials Explained",
+    "description": "C2PA and Content Credentials explained in plain language: the signed provenance standard behind AI labels, what a manifest records, how it survives edits.",
+    "author": { "@type": "Organization", "name": "AI Watermark Remover" },
+    "publisher": { "@type": "Organization", "name": "AI Watermark Remover" }
+  }
+}

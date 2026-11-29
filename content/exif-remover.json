@@ -1,0 +1,63 @@
+{
+  "title": "EXIF Remover — Strip EXIF Metadata Free, In Your Browser",
+  "description": "Remove EXIF metadata from a photo in your browser: camera, lens, GPS location and timestamps are read and cleared with a clean export at original resolution. No upload, no sign-up.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "EXIF Remover",
+  "heroText": "Drop in a photo to see every EXIF tag it carries, then export a clean copy with camera details, timestamps and GPS coordinates stripped — the file never leaves your browser.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "what-exif",
+      "title": "What EXIF data sits in your photos",
+      "body": "EXIF (Exchangeable Image File Format) is the metadata block cameras and phones write into every JPEG: make, model and lens, exposure settings, date and time, and often GPS coordinates of where you stood. Screenshots and files downloaded from social apps usually carry little or none, because the platform stripped it on the way out."
+    },
+    {
+      "id": "what-tool-does",
+      "title": "What this tool does",
+      "body": "The report reads EXIF, XMP and IPTC records directly in your browser and lists each one. **Export clean copy** re-encodes the image at its original resolution with the metadata gone — a photo that looks identical and carries none of the story."
+    },
+    {
+      "id": "how-to",
+      "title": "Three steps, one minute",
+      "steps": [
+        { "title": "Drop in a photo", "body": "Drag a JPEG, PNG or WebP onto the tool, or pick one from your device." },
+        { "title": "Read the report", "body": "Every record is listed: camera, lens, exposure, date, GPS if present, and the software that last saved the file." },
+        { "title": "Export clean copy", "body": "One click writes a metadata-free file at the original resolution — the before and after sizes show beside the result." }
+      ]
+    },
+    {
+      "id": "when-to-strip",
+      "title": "When to strip EXIF",
+      "body": "Before posting to marketplaces and portfolios, before sharing photos of your home or family with strangers, and any time a client asks for clean files. Some platforms strip EXIF on upload; some don't — stripping it yourself is the only way to be sure."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removing EXIF lower image quality?",
+      "answer": "The clean export re-encodes the image at its original resolution, so dimensions never change; there is only the small recompression any save involves."
+    },
+    {
+      "question": "Is my photo uploaded anywhere?",
+      "answer": "No. The free erase and the metadata report run entirely in your browser — files go to a server only for the paid cloud refine."
+    },
+    {
+      "question": "Can I stop my phone adding GPS in the first place?",
+      "answer": "Yes — iOS and Android both let you revoke the camera app's access to location, and new photos then carry no coordinates. Shots already taken keep theirs until you strip them."
+    }
+  ],
+  "related": [
+    { "label": "EXIF Viewer", "href": "/exif-viewer/" },
+    { "label": "Remove location from photos", "href": "/remove-location-from-photo/" },
+    { "label": "What is EXIF data?", "href": "/what-is-exif-data/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "EXIF Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Remove EXIF metadata from a photo in your browser: camera, lens, GPS location and timestamps are read and cleared with a clean export at original resolution."
+  }
+}

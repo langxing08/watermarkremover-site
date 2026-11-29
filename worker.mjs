@@ -126,12 +126,22 @@ export default {
       const apiHeaders = new Headers(apiResponse.headers);
       apiHeaders.set("X-Content-Type-Options", "nosniff");
       apiHeaders.set("Referrer-Policy", referrerPolicyFor(request.url));
+      apiHeaders.set("Cross-Origin-Opener-Policy", "same-origin");
+      apiHeaders.set("Cross-Origin-Embedder-Policy", "credentialless");
       apiHeaders.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
       if (env.SHIPSITE_ENVIRONMENT === "preview") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(apiResponse.body, { status: apiResponse.status, statusText: apiResponse.statusText, headers: apiHeaders });
     }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
+    // Cross-origin isolation for the on-device tools: the repair engine's
+    // threaded wasm wants SharedArrayBuffer, which needs COOP: same-origin +
+    // COEP on every document. credentialless keeps every same-origin asset
+    // working (model parts under /runtime/, fonts, images, the inpaint
+    // worker) and lets cross-origin no-cors loads through without
+    // credentials, so canvases stay untainted and downloads keep working.
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    headers.set("Cross-Origin-Embedder-Policy", "credentialless");
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
     // The assets layer answers a miss (404) with no Content-Type header at

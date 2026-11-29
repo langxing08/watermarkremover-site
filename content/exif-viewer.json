@@ -1,0 +1,58 @@
+{
+  "title": "EXIF Viewer — Read a Photo's Metadata In Your Browser",
+  "description": "View the EXIF data of any photo without uploading it: camera and lens, exposure settings, date taken, GPS coordinates and software, read locally and free.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "EXIF Viewer",
+  "heroText": "Load a photo and read its EXIF, XMP and IPTC records where they sit — in your browser. Nothing is uploaded, so checking a photo costs you nothing and reveals nothing about you.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "what-you-see",
+      "title": "What you'll see",
+      "body": "Camera make and model, lens, focal length, aperture, shutter speed and ISO, the capture date and time, GPS coordinates when the camera had a location lock, and the software that last touched the file — including AI tools, which stamp records like “Made with Google AI”."
+    },
+    {
+      "id": "why-check",
+      "title": "Why check before you share",
+      "body": "Your own photos: confirm what a file says about you before it goes out. Other people's photos: read whether a file's story holds up — the metadata shows what device and software produced it, which is often the quickest way to see if a “straight from my camera” shot was generated or edited instead."
+    },
+    {
+      "id": "how-to",
+      "title": "How to inspect a file",
+      "steps": [
+        { "title": "Drop in a photo", "body": "Any JPEG, PNG or WebP from your device — nothing leaves the browser window." },
+        { "title": "Read the records", "body": "The report lists every EXIF, XMP and IPTC record the file carries, grouped by kind." },
+        { "title": "Decide", "body": "Keep the file as is, or press Export clean copy to keep the image and lose the records." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What's the difference between the viewer and the remover?",
+      "answer": "Same tool, two jobs: the viewer reads and lists the metadata; Export clean copy writes a new file with those records stripped."
+    },
+    {
+      "question": "Do you upload the photo I inspect?",
+      "answer": "No. The file is read in your browser — files go to a server only for the paid cloud refine."
+    },
+    {
+      "question": "Does every photo carry EXIF?",
+      "answer": "No. Screenshots, platform re-uploads and already-cleaned files often have none — the report will tell you the file is already clean."
+    }
+  ],
+  "related": [
+    { "label": "EXIF Remover", "href": "/exif-remover/" },
+    { "label": "What is EXIF data?", "href": "/what-is-exif-data/" },
+    { "label": "Remove ChatGPT metadata", "href": "/remove-chatgpt-metadata/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "EXIF Viewer",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "View the EXIF data of any photo without uploading it: camera and lens, exposure settings, date taken, GPS coordinates and software, read locally and free."
+  }
+}

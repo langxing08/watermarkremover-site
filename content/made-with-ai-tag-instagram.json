@@ -1,0 +1,52 @@
+{
+  "title": "“Made with AI” Tag on Instagram — Why It Appears, What You Can Do",
+  "description": "Why Instagram labels images “Made with AI”: the metadata it reads, its classifiers and self-declaration, what the label changes, and the honest options for getting it reviewed or avoided.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "“Made with AI” Tag on Instagram",
+  "heroText": "Instagram's \"Made with AI\" label appears when Meta's systems judge an image to be AI-generated or AI-altered — from the file's AI markers, Meta's classifiers, your own declaration or member reports. Here is the mechanism, and what is actually yours to change.",
+  "ctas": [{ "label": "Check a file's AI metadata", "href": "/ai-metadata-remover/", "primary": true }],
+  "sections": [
+    {
+      "id": "when-it-appears",
+      "title": "When the tag appears",
+      "body": "Meta reads the records an AI tool wrote into the file — IPTC digital-source-type values and C2PA manifests are the standard ones — and runs its own detection on the pixels. Self-declaring with the AI-info toggle, or enough member reports, brings the label too. The tag can appear on images edited with generative AI tools, not only fully generated ones."
+    },
+    {
+      "id": "what-it-changes",
+      "title": "What the tag changes",
+      "body": "The label tells viewers the image may be AI-generated or altered. Meta has also said AI-labeled content may be surfaced differently in some recommendations. It does not take the post down, and it is attached to the post, not to your account."
+    },
+    {
+      "id": "options",
+      "title": "What you can do",
+      "body": "Labeled wrongly: use the post's appeal options — Meta reviews disputed labels. Re-posting your own image: upload a clean export, which strips the file's AI records (the report shows what they were); Meta's classifiers still look at the pixels themselves, so a clean file is a quieter start, not a guarantee. And for genuinely AI-made images, the label is the honest state."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removing EXIF remove the label?",
+      "answer": "EXIF alone rarely carries AI markers — the ones that matter are IPTC digital-source-type and C2PA records, plus Meta's own detection. A full clean export strips all of the file's records, but the label decision stays Meta's."
+    },
+    {
+      "question": "Can I ask Instagram to remove the tag?",
+      "answer": "Yes — the platform offers appeal/report flows for AI labels it applied. That is the only path that changes the label on an existing post."
+    },
+    {
+      "question": "Which file should I upload to keep the metadata channel quiet?",
+      "answer": "A clean export from the [AI metadata remover](/ai-metadata-remover/) — re-encoded in your browser, records stripped, original resolution kept."
+    }
+  ],
+  "related": [
+    { "label": "Remove the “Made with AI” label", "href": "/remove-made-with-ai-label/" },
+    { "label": "Pinterest “AI modified” label", "href": "/pinterest-ai-modified/" },
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "“Made with AI” Tag on Instagram — Why It Appears, What You Can Do",
+    "description": "Why Instagram labels images Made with AI, what the label changes, and the honest options for getting it reviewed or avoided.",
+    "author": { "@type": "Organization", "name": "AI Watermark Remover" },
+    "publisher": { "@type": "Organization", "name": "AI Watermark Remover" }
+  }
+}

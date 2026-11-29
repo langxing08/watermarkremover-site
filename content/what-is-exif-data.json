@@ -1,0 +1,65 @@
+{
+  "title": "What Is EXIF Data? — A Plain-Language Guide",
+  "description": "EXIF data explained: what the metadata block in your photos records, who can read it, what it reveals about you, and how to view or remove it in your browser, free.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "What Is EXIF Data?",
+  "heroText": "EXIF is the block of records a camera writes beside the pixels: what shot it, when, with which settings — and often where. Here's what's inside, who reads it, and how to see or strip it yourself.",
+  "ctas": [
+    { "label": "Check a photo's EXIF now", "href": "/exif-viewer/", "primary": true }
+  ],
+  "sections": [
+    {
+      "id": "the-acronym",
+      "title": "The acronym",
+      "body": "EXIF stands for Exchangeable Image File Format — a standard, built around TIFF tags, for the records cameras embed in JPEGs and most camera files. **It travels inside the file**, not as a separate note: forward a photo and the records go with it."
+    },
+    {
+      "id": "whats-inside",
+      "title": "What's inside",
+      "items": [
+        { "title": "Camera and lens", "body": "Make, model, sometimes serial number, focal length." },
+        { "title": "Exposure", "body": "Aperture, shutter speed, ISO, metering, flash fired." },
+        { "title": "Time", "body": "Date and time of capture, plus timestamps of later edits." },
+        { "title": "Place", "body": "GPS latitude and longitude when the camera had a location lock." },
+        { "title": "Software", "body": "Every editor that saved the file — including AI tools." }
+      ]
+    },
+    {
+      "id": "who-reads",
+      "title": "Who reads EXIF",
+      "body": "Anything that opens the file: operating systems, stock-marketplace checkers, photo forensics, and free viewers like [our EXIF viewer](/exif-viewer/). Social platforms usually re-compress and strip EXIF on upload, but you can't rely on every surface doing it."
+    },
+    {
+      "id": "remove-or-keep",
+      "title": "Remove it or keep it?",
+      "body": "Photographers keep EXIF as their settings notebook and proof of authorship. Everyone else strips it before sharing anything personal — one pass with [the EXIF remover](/exif-remover/) re-encodes the file at its original resolution with the records gone."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is EXIF the same as a watermark?",
+      "answer": "No — EXIF is metadata (records beside the pixels); a watermark is marks in the pixels themselves. One pass with the metadata tool removes the records; visible marks need the eraser."
+    },
+    {
+      "question": "Does EXIF prove a photo isn't AI?",
+      "answer": "No. Records are plain text anyone can write; they're evidence, not proof. Signed provenance (C2PA) is a different, stronger scheme — see what is C2PA."
+    },
+    {
+      "question": "Do iPhone and Android photos have EXIF?",
+      "answer": "Yes, including GPS until you revoke the camera's location access."
+    }
+  ],
+  "related": [
+    { "label": "EXIF Viewer", "href": "/exif-viewer/" },
+    { "label": "EXIF Remover", "href": "/exif-remover/" },
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "What Is EXIF Data? — A Plain-Language Guide",
+    "description": "EXIF data explained: what the metadata block in your photos records, who can read it, what it reveals about you, and how to view or remove it.",
+    "author": { "@type": "Organization", "name": "AI Watermark Remover" },
+    "publisher": { "@type": "Organization", "name": "AI Watermark Remover" }
+  }
+}

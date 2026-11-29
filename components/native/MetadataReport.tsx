@@ -550,6 +550,18 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
     setPhase("ready");
   }, []);
 
+  const loadSample = useCallback(async () => {
+    try {
+      const res = await fetch("/images/examples/metadata-sample.jpg");
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      choose(new File([blob], "camera-photo-with-exif.jpg", { type: "image/jpeg" }));
+    } catch {
+      setStatus(t.errDecode);
+      setStatusBad(true);
+    }
+  }, [choose, t]);
+
   const run = useCallback(
     async () => {
       const file = pendingFile;
@@ -640,12 +652,13 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
       const base = load.file.name.replace(/\.[^.]+$/, "");
       const name = `${base}-clean.${target.ext}`;
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(target.blob);
+      const url = URL.createObjectURL(target.blob);
+      a.setAttribute("href", url);
       a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
       setCleanBytes(target.blob.size);
       setExportMsg(fmt(t.reportExportDone));
     } finally {
@@ -677,6 +690,14 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
           <h3>{t.reportRead}</h3>
           <p>{t.dropHere}</p>
           <p className="fine">{t.reportClean}</p>
+        </div>
+      )}
+      {phase === "empty" && (
+        <div className="example-row">
+          <button type="button" className="btn-quiet example-btn" data-shipsite-example onClick={() => void loadSample()}>
+            {t.reportExampleBtn}
+          </button>
+          <span className="example-credit" data-shipsite-example-credit>{t.reportExampleCredit}</span>
         </div>
       )}
       {phase === "ready" && pendingFile && (

@@ -126,6 +126,10 @@ export type UiStrings = {
 
   // -- examples row ---------------------------------------------------------
   examplesLine: string;
+  exampleCredit: string;
+  maskTools: string;
+  reportExampleBtn: string;
+  reportExampleCredit: string;
   exampleDeskAlt: string;
   examplePrintsAlt: string;
 
@@ -196,10 +200,10 @@ export const enUS: UiStrings = {
   changePhoto: "Choose a different photo",
   dropHere: "Drop a photo here",
   formatsLine: "PNG, JPEG, WebP, BMP or HEIC",
-  privacyLine: "Runs entirely in your browser — the photo never leaves your device.",
+  privacyLine: "The free erase runs in your browser — files go to a server only for the paid cloud refine.",
   faqTitle: "Questions about SynthID",
   contactNextTitle: "While you are here",
-  contactNextBody: "The eraser runs in your browser: drop in a photo, mark the watermark, download the clean copy. No account, nothing uploaded.",
+  contactNextBody: "The eraser runs in your browser: drop in a photo, mark the watermark, download the clean copy. No account needed, and only the paid cloud refine sends a file to a server.",
   contactNextCta: "Erase a watermark now",
   modelNote:
     "First run loads the repair model once (103 MB, from this site) and keeps it on your device. After that it works offline.",
@@ -238,7 +242,7 @@ export const enUS: UiStrings = {
   exportJpg: "Export clean copy",
   fixMore: "Fix more areas",
   startOver: "Start over",
-  resultMeta: "{0} before, {1} after — rebuilt in your browser, nothing uploaded.",
+  resultMeta: "{0} before, {1} after — rebuilt in your browser; only the paid cloud refine uploads anything.",
   metadataCleared: "Metadata removed by the export — pixels untouched.",
 
   errUnsupported: "This file can't be read as an image here — use PNG, JPEG, WebP or BMP.",
@@ -255,7 +259,7 @@ export const enUS: UiStrings = {
   reportResultLine: "Clean copy built in your browser — metadata removed, pixels untouched.",
   reportRead: "Read the metadata report",
   reportWorking: "Reading the file…",
-  reportClean: "What this file carries, read in your browser — nothing uploaded.",
+  reportClean: "What this file carries, read in your browser — only the paid cloud refine uploads anything.",
   reportNone: "No metadata found — this file is already clean.",
   reportFileRow: "File",
   reportFormatRow: "Format",
@@ -281,7 +285,7 @@ export const enUS: UiStrings = {
   reportDownload: "Download clean copy",
 
   stageSession: "Starting the repair engine",
-  stageDone: "Done in {0}s — everything ran on this device",
+  stageDone: "Done in {0}s — the free lane ran on this device",
   segBrush: "Brush",
   segRect: "Rectangle",
   segErase: "Eraser",
@@ -292,6 +296,10 @@ export const enUS: UiStrings = {
   providerWasm: "CPU engine",
 
   examplesLine: "No image? Try one:",
+  exampleCredit: "Sample photos: Ron Lach and Viktoria Alipatova via Pexels (Pexels License), stamped for the demo.",
+  maskTools: "Mask tools",
+  reportExampleBtn: "Try a sample photo with metadata",
+  reportExampleCredit: "Sample photo: Viktoria Alipatova via Pexels (Pexels License); the camera, date and GPS tags were added for the demo.",
   exampleDeskAlt: "Sample photo with a date stamp",
   examplePrintsAlt: "Sample photo with a corner logo",
 
@@ -328,7 +336,7 @@ export const enUS: UiStrings = {
   accountPanelTitle: "Your plan",
   accountLoading: "Checking your session…",
   accountSignedOutTitle: "No account yet",
-  accountSignedOutNote: "The free tool needs no account — your photos never leave your browser. Paid plans are coming soon.",
+  accountSignedOutNote: "The free tool needs no account and runs in your browser; only the paid cloud refine sends a file to a server. Paid plans are coming soon.",
   accountSigninError: "Sign-in did not complete. Try again, or write to us through the contact page.",
   accountEmailLabel: "Signed in as",
   accountPlanLabel: "Plan",

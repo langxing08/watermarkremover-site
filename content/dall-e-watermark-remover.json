@@ -1,0 +1,64 @@
+{
+  "title": "DALL·E Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from DALL·E images on your device and export at the original resolution. The report shows the C2PA records OpenAI attaches to generations.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "DALL·E Watermark Remover",
+  "heroText": "DALL·E generations identify themselves in the file — OpenAI attaches C2PA records naming the model — while visible marks usually arrive from the surfaces around it: partner apps' badges, signed-out download watermarks, screenshot pipelines. This page cleans the visible layer on your device and reads the records.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a DALL·E image",
+      "body": "The constant is file-level: **C2PA Content Credentials** naming the DALL·E model on ChatGPT-era exports. The variable is visible: the image itself ships without a large stamp, but Bing-era and Designer surfaces have added small badges at times, and signed-out or re-shared copies pick up marks of their own. Load your file — the report shows what this one carries."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Mark whatever is visible with the brush or rectangle; the on-device inpaint rebuilds those pixels and the export keeps the original resolution, metadata cleared. For the records-only job there's the [ChatGPT metadata page](/remove-chatgpt-metadata/) — same clean export, no erasing."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "A clean export drops the file's manifest, so verification reports credentials missing afterwards. It doesn't make the image undetectable, and it doesn't touch copies already saved with their records intact. Rights note: use it on images you own or have the right to edit."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a DALL·E image",
+      "steps": [
+        { "title": "Drop in the image", "body": "Any JPEG, PNG or WebP; nothing uploads." },
+        { "title": "Mark the mark", "body": "Brush over badges and artifacts; rectangle for corner stamps." },
+        { "title": "Erase", "body": "The repair runs on-device, stage by stage." },
+        { "title": "Download the clean copy", "body": "Original resolution, records cleared, before/after visible." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does DALL·E stamp a visible watermark?",
+      "answer": "The model's own exports don't carry a large one — badges and watermarks typically come from the surface you saved through or a re-share. The report tells you what your file actually contains."
+    },
+    {
+      "question": "Can the C2PA records be removed?",
+      "answer": "On files you have the right to edit, yes — a clean export re-encodes without them. [What is C2PA](/what-is-c2pa/) covers what that changes."
+    },
+    {
+      "question": "Is the erase lossless?",
+      "answer": "No browser edit is fully lossless — but the export keeps the input's resolution and only the marked patch is rebuilt."
+    }
+  ],
+  "related": [
+    { "label": "GPT Image watermark remover", "href": "/gpt-image-watermark-remover/" },
+    { "label": "ChatGPT image watermark remover", "href": "/chatgpt-image-watermark-remover/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "DALL·E Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from DALL·E images on your device and export at the original resolution, with records cleared."
+  }
+}

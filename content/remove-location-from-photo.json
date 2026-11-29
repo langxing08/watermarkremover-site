@@ -1,0 +1,63 @@
+{
+  "title": "Remove GPS Location from Photos — Free, In Your Browser",
+  "description": "Strip GPS coordinates from photos before sharing: the report shows every location record the file carries and the clean export removes them, all in your browser, free.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Remove Location from Photos",
+  "heroText": "Phones geotag by default. Drop a photo in, read exactly where the file says it was taken, and export a clean copy with the GPS records gone — before the shot reaches anyone else.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "where-gps-lives",
+      "title": "Where the location hides",
+      "body": "Location isn't a caption you can see — it's EXIF GPS records: latitude and longitude, sometimes altitude and the direction the camera faced. The photo looks identical whether the records are there or not, which is why they get shared by accident so often."
+    },
+    {
+      "id": "what-tool-does",
+      "title": "Find them, then lose them",
+      "body": "The report lists every location record the file carries under a GPS heading, so you can see exactly what a recipient would learn. **Export clean copy** re-encodes the image at its original resolution with the coordinates removed."
+    },
+    {
+      "id": "how-to",
+      "title": "Strip a photo's location",
+      "steps": [
+        { "title": "Drop in the photo", "body": "Read locally in your browser — nothing is uploaded." },
+        { "title": "Check the GPS rows", "body": "The report shows the coordinates the file carries, if any." },
+        { "title": "Export clean copy", "body": "The same picture, original resolution, location records gone." }
+      ]
+    },
+    {
+      "id": "when-it-matters",
+      "title": "When it matters most",
+      "body": "Marketplace and rental listings (the photos point at your front door), school and family events, hiking and travel posts that announce you're away from home, and photos of documents or screens. Location records are useful to you and to strangers; strip them before the file leaves."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I turn geotagging off?",
+      "answer": "Yes — revoke the camera app's access to location in iOS or Android settings; new photos then carry no coordinates. Files already shot keep theirs until stripped."
+    },
+    {
+      "question": "Does removing GPS change the picture?",
+      "answer": "No. The pixels are re-encoded at the original resolution; only the records change."
+    },
+    {
+      "question": "Will a platform keep location if I forget to strip it?",
+      "answer": "Some strip it on upload, some don't, and some surfaces show approximate places. Strip before upload and you don't have to care which."
+    }
+  ],
+  "related": [
+    { "label": "EXIF Remover", "href": "/exif-remover/" },
+    { "label": "EXIF Viewer", "href": "/exif-viewer/" },
+    { "label": "Remove metadata from photos", "href": "/remove-metadata-from-photo/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Photo Location Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Strip GPS coordinates from photos before sharing, with a clean export at original resolution, free in your browser."
+  }
+}

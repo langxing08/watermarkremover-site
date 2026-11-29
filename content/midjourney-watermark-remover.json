@@ -1,0 +1,64 @@
+{
+  "title": "Midjourney Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from Midjourney images on your device — upscale-service stamps, credit marks, re-share badges — and export at the original resolution, free.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Midjourney Watermark Remover",
+  "heroText": "Midjourney's own downloads don't carry a large visible stamp — what usually identifies a Midjourney image is job metadata and the gallery page it came from. The marks people actually bring here appear later: upscale and print services, credit marks from collabs, badges from re-shares. This page erases those on your device.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Midjourney image",
+      "body": "Direct downloads from the web app are visually clean; the identifying layer is metadata and Midjourney's own job records. Visible marks enter the picture downstream: services that upscale or print add stamps, re-shares add badges, and screenshots pick up interface furniture. What your file carries is exactly what the report shows."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Mark a stamp or badge with the brush or rectangle, erase, and the inpainting model rebuilds the area on your device — exports come out at the original resolution with metadata cleared. Free, no sign-up, no upload."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "Erasing a mark from an image doesn't settle who may use it. Midjourney's terms govern commercial use of its output, and marks added by other services may carry their own rights — this tool is for images you own or have the right to edit."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Midjourney image",
+      "steps": [
+        { "title": "Drop in the image", "body": "Full-size upscales included — the job runs on-device." },
+        { "title": "Mark the stamp", "body": "Brush over irregular marks, rectangle over corner stamps." },
+        { "title": "Erase", "body": "The repair rebuilds the patch; progress names the stage." },
+        { "title": "Download", "body": "Original resolution, metadata cleared, compare in view." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Midjourney add a watermark to downloads?",
+      "answer": "Downloads from the web app don't include a large visible stamp — identification is metadata and the gallery record. Stamps usually come from third-party services the image passed through."
+    },
+    {
+      "question": "Can I remove the job metadata too?",
+      "answer": "A clean export strips the file's records — see the [AI metadata remover](/ai-metadata-remover/) for the report-and-strip pass."
+    },
+    {
+      "question": "Will an erased upscale-service stamp pass a print check?",
+      "answer": "The rebuilt patch matches its surroundings at full resolution; judge it on screen with the before/after compare before sending it to print."
+    }
+  ],
+  "related": [
+    { "label": "Adobe Firefly watermark remover", "href": "/adobe-firefly-watermark-remover/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" },
+    { "label": "Remove metadata from photos", "href": "/remove-metadata-from-photo/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Midjourney Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from Midjourney images on your device and export at the original resolution."
+  }
+}

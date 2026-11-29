@@ -1,0 +1,52 @@
+{
+  "title": "Pinterest “AI Modified” Label — How It Works, What You Can Do",
+  "description": "Why Pinterest marks Pins \"AI modified\": the C2PA records and classifiers behind the label, what it changes for reach, and the honest options for creators whose Pins get tagged.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Pinterest “AI Modified” Label",
+  "heroText": "Pinterest marks Pins it judges to be AI-generated or AI-altered with an \"AI modified\" label. The signal comes from the file's own provenance records — Pinterest is part of the C2PA effort — plus Pinterest's own classifiers and member input.",
+  "ctas": [{ "label": "Check a file's AI metadata", "href": "/ai-metadata-remover/", "primary": true }],
+  "sections": [
+    {
+      "id": "how-pinterest-decides",
+      "title": "How Pinterest decides",
+      "body": "Three channels feed the label: the Pin image's metadata (C2PA Content Credentials and digital-source-type records, which the report on this site reads), Pinterest's own detection on the pixels, and member signals. A Pin whose file carries a generator's manifest is the clearest case; Pinterest also labels images it detects as modified even without records."
+    },
+    {
+      "id": "what-it-changes",
+      "title": "What the label changes",
+      "body": "The label sits on the Pin as context for viewers, and Pinterest has said it may adjust how AI-modified content is recommended. The Pin itself stays live. The label belongs to the Pin, so file edits after posting don't touch it."
+    },
+    {
+      "id": "creator-options",
+      "title": "What a creator can do",
+      "body": "Disputed label: Pinterest's help flows handle appeals. New Pins of your own work: upload a clean export — the re-encoded file carries no manifest or AI tags, which quiets the metadata channel; Pinterest's classifiers still see the pixels, so this is a quieter start rather than a promise. For genuinely AI-made images, the label is the honest state and these tools shouldn't be used to avoid it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Pinterest read EXIF or C2PA?",
+      "answer": "The records that inform AI labels are provenance records — C2PA manifests and digital-source-type tags — rather than ordinary camera EXIF. A clean export strips both, since it re-encodes the file without any of its records."
+    },
+    {
+      "question": "Can I remove the label from a published Pin?",
+      "answer": "Only Pinterest can change a label it applied — appeal through its help channels. Editing the file doesn't change the Pin."
+    },
+    {
+      "question": "Will a stripped file rank better?",
+      "answer": "There is no guarantee to sell you. What a clean file does is remove the file-level AI records; what Pinterest recommends is its own system's call."
+    }
+  ],
+  "related": [
+    { "label": "Remove the “Made with AI” label", "href": "/remove-made-with-ai-label/" },
+    { "label": "LinkedIn Content Credentials", "href": "/linkedin-content-credentials/" },
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Pinterest “AI Modified” Label — How It Works, What You Can Do",
+    "description": "How Pinterest's AI modified label works, what it changes, and the honest options for creators.",
+    "author": { "@type": "Organization", "name": "AI Watermark Remover" },
+    "publisher": { "@type": "Organization", "name": "AI Watermark Remover" }
+  }
+}

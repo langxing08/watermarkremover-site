@@ -201,7 +201,8 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 }
 .file-strip .file-name { color: var(--text); overflow-wrap: anywhere; }
 .canvas-wrap { margin-top: 12px; }
-.tool-canvas { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--surface-2); }
+.canvas-wrap.is-hidden { display: none; }
+.tool-canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 420px; margin-inline: auto; border-radius: var(--radius); background: var(--surface-2); }
 .mask-hint { color: var(--text-quiet); font-size: 14px; margin-top: 12px; }
 .mask-hint .linklike { margin-left: 10px; }
 .linklike {
@@ -239,6 +240,25 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 @media (max-width: 900px) {
   .toolcard { padding: 16px; }
   .toolbar .size input { width: 100px; }
+}
+
+/* ---- one-screen loop (P4): the result rail sits beside the figures, the
+   editing canvas is capped so the loop never outgrows a 1440x900 screen ---- */
+.tools { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.result.done-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.done-grid .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.done-grid .rail { display: grid; gap: 8px; align-content: start; }
+.done-grid .rail .compare-row { margin-top: 0; }
+.done-grid .rail .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 0; }
+.done-grid .rail .actions .report-link { grid-column: 1 / -1; }
+.done-grid .rail .actions .btn-primary, .done-grid .rail .actions .btn-quiet, .done-grid .rail .actions .btn-outline { width: 100%; }
+@media (max-width: 900px) { .done-grid .rail .actions { display: flex; flex-direction: column; } }
+.done-grid .rail .report-link { text-align: left; }
+.result img { max-height: 300px; object-fit: contain; }
+.example-credit { flex-basis: 100%; font-size: 12.5px; }
+@media (max-width: 900px) {
+  .result.done-grid { grid-template-columns: 1fr; }
+  .done-grid .figures { grid-template-columns: 1fr; }
 }
 
 /* ---- metadata report (the quiet second tool card on the home) ---- */
@@ -481,5 +501,5 @@ p, li, dd { max-width: 72ch; }
 /* ---- turn 8: first-screen budget + signature sample size ---- */
 .hero-rest { max-width: 880px; margin: 20px auto 0; color: var(--text-quiet); font-size: clamp(15px, 1.3vw, 16px); }
 .hero-rest a { color: var(--text); }
-.examples .thumb { width: 168px; height: 112px; }
-@media (max-width: 480px) { .examples .thumb { width: 128px; height: 86px; } }
+.examples .thumb { width: 120px; height: 80px; }
+@media (max-width: 480px) { .examples .thumb { width: 96px; height: 64px; } }

@@ -1,0 +1,69 @@
+{
+  "title": "Gemini Watermark Remover — Free, No Sign-Up, In Your Browser",
+  "description": "Remove visible marks from Gemini-generated images on your device: brush the mark, erase, and export at the original resolution. The report also shows the file's AI records — SynthID itself stays.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Gemini Watermark Remover",
+  "heroText": "Gemini's image generation carries Google's SynthID watermark in the pixels and, in many exports, identifying records in the file. This page's tool handles the layer a browser tool honestly can: visible marks erased on-device, records reported and strippable — at the original resolution, free, no sign-up.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Gemini image",
+      "body": "Images generated in Gemini carry **SynthID**, Google's pixel-level watermark for AI content — invisible, and designed to survive cropping, compression and edits. Standard exports add no large visible stamp, but generation records can ride in the file, and some surfaces overlay a small corner mark or resize the canvas around one."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Brush over a visible mark (or box it with the rectangle), press erase, and the inpainting model rebuilds the pixels underneath on your device — the export comes out at the original resolution with the file's metadata cleared. The [metadata report](/exif-viewer/) lists what the file carried; free, no sign-up, no upload."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit: SynthID stays",
+      "body": "SynthID is built to survive exactly the kind of edit an eraser makes, and no browser tool — ours included — removes it. We don't claim to; [what SynthID is](/what-is-synthid/) explains the mechanism. What this page does is the visible layer and the file records."
+    },
+    {
+      "id": "how-to",
+      "title": "Four steps",
+      "body": "Drop the image in, mark the watermark, erase, download the clean copy at its original size."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to erase a Gemini mark",
+      "steps": [
+        { "title": "Drop in the image", "body": "Drag the Gemini export onto the tool, or pick a JPEG, PNG or WebP from your device." },
+        { "title": "Mark the watermark", "body": "Paint over the visible mark with the brush, or drag a rectangle around it — the thickness adjusts on the toolbar." },
+        { "title": "Erase", "body": "One press runs the repair on your device; a progress line names the stage." },
+        { "title": "Download the clean copy", "body": "Export writes the image at its original resolution with metadata cleared. Show original and the result side by side before you take it." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can you remove the SynthID watermark from Gemini images?",
+      "answer": "No. SynthID is designed to survive edits like inpainting, and we don't claim otherwise. This tool removes visible marks and file records — [what SynthID is](/what-is-synthid/) has the details."
+    },
+    {
+      "question": "Does the export keep the original resolution?",
+      "answer": "Yes — the repair runs on a bounded patch around your mask and the result is pasted back, so the export matches the input's dimensions."
+    },
+    {
+      "question": "Is it free and private?",
+      "answer": "The free erase runs entirely in your browser — files go to a server only for the paid cloud refine. No sign-up for the free lane."
+    }
+  ],
+  "related": [
+    { "label": "Nano Banana watermark remover", "href": "/nano-banana-watermark-remover/" },
+    { "label": "Whisk watermark remover", "href": "/whisk-watermark-remover/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Gemini Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Remove visible marks from Gemini-generated images on your device and export at the original resolution. SynthID itself is not removed."
+  }
+}

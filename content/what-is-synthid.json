@@ -1,0 +1,57 @@
+{
+  "title": "What Is SynthID? — Google's Invisible AI Watermark, Explained",
+  "description": "SynthID is Google DeepMind's watermark for AI-generated content: woven into the pixels, built to survive compression, crops and edits. What it is, what it can and can't do, and what a browser tool can honestly offer.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "What Is SynthID?",
+  "heroText": "SynthID is Google DeepMind's watermarking technology for AI-generated content. Unlike a stamp in a corner, it is woven into the pixels themselves — invisible to the eye, detectable by Google's own tools, and built to survive the edits that remove ordinary marks.",
+  "ctas": [{ "label": "Open the free eraser", "href": "/", "primary": true }],
+  "sections": [
+    {
+      "id": "the-mark",
+      "title": "The mark, and where it hides",
+      "body": "For images, SynthID alters pixel values in a pattern trained to be imperceptible but machine-readable. It rides in the picture itself, not in the file's metadata — so a metadata report doesn't show it, and a file that has been stripped of records can still carry the mark."
+    },
+    {
+      "id": "what-survives",
+      "title": "What it survives",
+      "body": "SynthID is designed for exactly the edits people make to images every day: re-compression, resizing, cropping, filters and screenshots. Those operations destroy a visible corner stamp; SynthID's pattern is trained to persist through them. It is a robustness-first design, which is what makes it different from every visible watermark."
+    },
+    {
+      "id": "can-you-remove",
+      "title": "Can a tool remove it?",
+      "body": "No honest one can, and we don't claim to. The eraser on this site rebuilds pixels around a visible mark you brush, and the metadata tool clears a file's records — neither targets SynthID, and neither claims to. A tool that promises to strip SynthID should be asked for evidence before you believe it."
+    },
+    {
+      "id": "what-you-can-do",
+      "title": "What you can do instead",
+      "body": "Read what a file says about itself with the [metadata report](/), clean records or visible marks on images you own or have the right to edit, and treat SynthID as what it is: a machine-readable hint whose meaning is verified only by Google's detector. [Our SynthID page](/synthid-remover/) shows what the tool can and can't do with a SynthID-bearing file."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does SynthID change how an image looks?",
+      "answer": "Google's published results report the alteration is imperceptible to the eye — the pattern is trained to keep the image visually unchanged while staying detectable."
+    },
+    {
+      "question": "Can I detect SynthID myself?",
+      "answer": "Detection runs through Google's own tools, offered to researchers and Cloud customers. Casual browser extensions that claim SynthID detection are guessing, not detecting."
+    },
+    {
+      "question": "Is SynthID the same as C2PA Content Credentials?",
+      "answer": "No. SynthID lives in the pixels; C2PA records live in the file's metadata and can be stripped by a re-encode. See [what is C2PA](/what-is-c2pa/) for the metadata side."
+    }
+  ],
+  "related": [
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" },
+    { "label": "Gemini watermark remover", "href": "/gemini-watermark-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "What Is SynthID?",
+    "description": "SynthID is Google DeepMind's watermark for AI-generated content, woven into the pixels and built to survive edits. What it is, what it can't do, and what a browser tool can honestly offer.",
+    "author": { "@type": "Organization", "name": "AI Watermark Remover" },
+    "publisher": { "@type": "Organization", "name": "AI Watermark Remover" }
+  }
+}

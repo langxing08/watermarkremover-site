@@ -1,0 +1,63 @@
+{
+  "title": "C2PA Remover — Strip Content Credentials Records, In Your Browser",
+  "description": "Remove C2PA Content Credentials records from a file you own: the report shows the traces and the clean export re-encodes the image without them, free and without upload.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "C2PA Remover",
+  "heroText": "Content Credentials travel as signed metadata inside the file. Drop a photo in, read the traces it carries, and export a clean re-encode at the original resolution with the records gone — on images you own or have the right to edit.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "where-they-live",
+      "title": "Where C2PA records live",
+      "body": "A Content Credentials manifest rides in the file's metadata containers (JUMBF boxes, mirrored in XMP), with software strings often visible to any metadata reader. The pixels don't change whether the manifest is present or not — which is why the report, not the eye, is the way to check."
+    },
+    {
+      "id": "what-tool-does",
+      "title": "What this tool does",
+      "body": "The report shows the file-level traces of Content Credentials and every other record the file carries. **Export clean copy** re-encodes the image at the original resolution without them."
+    },
+    {
+      "id": "honest-boundary",
+      "title": "The honest boundary",
+      "body": "This strips the manifest from the file you hold. It cannot restore broken provenance — nothing can — and it can't touch credentials stored off-file, such as a platform's own copy of the records. Use it on images you own or have the right to edit, for privacy or clean publishing, not to launder an image's history."
+    },
+    {
+      "id": "how-to",
+      "title": "Strip the records",
+      "steps": [
+        { "title": "Load the file", "body": "Read locally; nothing is uploaded." },
+        { "title": "Read the traces", "body": "The report lists credential-related records alongside EXIF, XMP and IPTC." },
+        { "title": "Export clean copy", "body": "Same pixels, original resolution, manifest and traces gone." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removal break the signature or just delete it?",
+      "answer": "A re-encode drops the manifest entirely; verification afterwards reports the credentials as missing."
+    },
+    {
+      "question": "Is this legal?",
+      "answer": "Metadata on your own files is yours to manage. Misrepresenting an image's origin to others is a separate matter no metadata tool can settle."
+    },
+    {
+      "question": "Will the image look different?",
+      "answer": "No — same pixels at the original resolution; only the records change."
+    }
+  ],
+  "related": [
+    { "label": "Content Credentials Remover", "href": "/content-credentials-remover/" },
+    { "label": "AI Metadata Remover", "href": "/ai-metadata-remover/" },
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "C2PA Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Remove C2PA Content Credentials records from a file you own, with a clean export at original resolution, free and without upload."
+  }
+}

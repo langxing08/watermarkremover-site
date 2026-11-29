@@ -1,0 +1,64 @@
+{
+  "title": "Nano Banana Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from Nano Banana (Gemini image model) outputs on your device and export at original resolution. The report shows the file's AI records; SynthID itself stays.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Nano Banana Watermark Remover",
+  "heroText": "Nano Banana — the popular name for Google's Gemini image model, Gemini 2.5 Flash Image — produces images that carry SynthID in the pixels and generation records in the file. This page erases the visible layer on your device and reports the records, at original resolution, free.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Nano Banana image",
+      "body": "Because Nano Banana is Gemini's image model, its outputs carry **SynthID** like the rest of Gemini's image generation — a pixel-level mark trained to survive compression, crops and edits. The downloaded file itself adds no large visible stamp; generation metadata can ride along, and surfaces that resell the output may add badges of their own."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Mark any visible mark with the brush or rectangle and erase: the inpainting runs on your device and the export keeps the original resolution with metadata cleared. The [metadata report](/exif-viewer/) shows what the file carried before you cleaned it. Free, no sign-up."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "SynthID stays — it is engineered to survive edits like this one, and no tool should claim to strip it without evidence. [What SynthID is](/what-is-synthid/) explains why. Everything visible and file-level is fair game here."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Nano Banana export",
+      "steps": [
+        { "title": "Drop in the image", "body": "Any JPEG, PNG or WebP works — full-size exports included." },
+        { "title": "Mark the mark", "body": "Brush or rectangle over the visible mark; the mask shows in amber." },
+        { "title": "Erase", "body": "The repair runs on-device; progress names the stage as it goes." },
+        { "title": "Download", "body": "The clean copy exports at the original resolution, metadata cleared." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is Nano Banana, exactly?",
+      "answer": "The community's name for Google's Gemini image model (Gemini 2.5 Flash Image). Same engine as Gemini's image generation, so the same SynthID watermarking applies."
+    },
+    {
+      "question": "Does this tool remove SynthID?",
+      "answer": "No — and be suspicious of any that claim to. It removes visible marks and file records; SynthID is designed to survive both."
+    },
+    {
+      "question": "Will the erased area look patched?",
+      "answer": "The repair rebuilds a bounded patch around your mask with an inpainting model, then pastes it back at full resolution — backgrounds and textures carry through cleanly."
+    }
+  ],
+  "related": [
+    { "label": "Gemini watermark remover", "href": "/gemini-watermark-remover/" },
+    { "label": "What is SynthID?", "href": "/what-is-synthid/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Nano Banana Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from Nano Banana (Gemini image model) outputs on your device and export at the original resolution. SynthID itself is not removed."
+  }
+}

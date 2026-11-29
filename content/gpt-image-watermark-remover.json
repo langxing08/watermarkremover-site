@@ -1,0 +1,64 @@
+{
+  "title": "GPT Image Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from GPT Image outputs on your device and export at the original resolution. The report shows the C2PA records OpenAI attaches; a clean export strips them.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "GPT Image Watermark Remover",
+  "heroText": "GPT Image is OpenAI's image generator — the model behind ChatGPT's pictures. Its exports are identified by **C2PA records** in the file rather than a big visible stamp, which is why this page pairs the eraser with the metadata report: visible marks erased on-device, records shown and strippable.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a GPT Image export",
+      "body": "OpenAI attaches C2PA metadata to generated images: signed records naming the model and asserting how it was made. The image itself ships without a large visible watermark, though surfaces that redistribute the output — other apps, bots, screenshot pipelines — often add badges or compression marks of their own."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Mark a visible mark with the brush, erase, and the pixels are rebuilt on your device at the original resolution. The same pass clears the file's metadata; the report shows what the records said first. For the records-only job, the dedicated [ChatGPT metadata page](/remove-chatgpt-metadata/) uses the metadata tool directly."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "A clean export drops the file-level manifest — verification will then report credentials missing. It can't touch copies already saved elsewhere with records intact, and it doesn't make an AI image \"undetectable\": detectors use pixels too. These tools are for images you own or have the right to edit."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a GPT Image export",
+      "steps": [
+        { "title": "Drop in the image", "body": "JPEG, PNG or WebP, any size — the repair runs on-device." },
+        { "title": "Mark the mark", "body": "Brush over a badge or artifact, or rectangle it." },
+        { "title": "Erase", "body": "The inpaint rebuilds the area; progress names each stage." },
+        { "title": "Download", "body": "Original resolution, metadata cleared, before/after in view." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does GPT Image add a visible watermark?",
+      "answer": "The model's own exports don't carry a large stamp — the C2PA records are the identifier. Badges usually come from the surface you downloaded through."
+    },
+    {
+      "question": "Where does the C2PA metadata go?",
+      "answer": "A clean export re-encodes the image without its records — the report first shows what they said. [What is C2PA](/what-is-c2pa/) explains the standard."
+    },
+    {
+      "question": "Is this free?",
+      "answer": "The erase runs free in your browser, no sign-up; files go to a server only for the paid cloud refine."
+    }
+  ],
+  "related": [
+    { "label": "ChatGPT image watermark remover", "href": "/chatgpt-image-watermark-remover/" },
+    { "label": "Remove ChatGPT metadata", "href": "/remove-chatgpt-metadata/" },
+    { "label": "DALL·E watermark remover", "href": "/dall-e-watermark-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "GPT Image Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from GPT Image outputs on your device and export at the original resolution, with the file's records cleared."
+  }
+}

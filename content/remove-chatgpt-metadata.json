@@ -1,0 +1,63 @@
+{
+  "title": "Remove ChatGPT Metadata — Clean GPT-Image Records, Free",
+  "description": "Strip the metadata ChatGPT and GPT-image exports carry — C2PA records naming OpenAI's models, software strings, timestamps — with a clean export from your browser, free.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Remove ChatGPT Metadata",
+  "heroText": "Images generated with ChatGPT (GPT-image and DALL·E models) carry C2PA records that name the model, plus the ordinary traces of every save. Read what your file carries and export a clean copy — in your browser, nothing uploaded.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "what-chatgpt-writes",
+      "title": "What ChatGPT writes into images",
+      "body": "OpenAI attaches C2PA metadata to generated images: records naming the model that made them, with the manifest's claims intact. Alongside ride the ordinary records of every re-save — software strings, timestamps. It's file-level data; the picture looks the same with or without it."
+    },
+    {
+      "id": "what-tool-does",
+      "title": "What this tool does",
+      "body": "The report lists the records — credential traces, software strings, timestamps — that this particular file carries. **Export clean copy** re-encodes the image at the original resolution with them gone."
+    },
+    {
+      "id": "how-to",
+      "title": "Clean a ChatGPT image",
+      "steps": [
+        { "title": "Download the image from ChatGPT", "body": "Save the file to your device as usual." },
+        { "title": "Drop it in here", "body": "The report shows the C2PA traces and other records, read locally." },
+        { "title": "Export clean copy", "body": "Original resolution, records stripped — the size before and after shows beside the result." }
+      ]
+    },
+    {
+      "id": "honest-boundary",
+      "title": "The honest boundary",
+      "body": "Stripping changes the file you hold. Copies saved elsewhere keep their records, platforms apply their own labels after upload, and removing metadata is not the same as defeating a pixel-level mark. Use it on images you own or have the right to edit."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this make an AI image undetectable?",
+      "answer": "No. Removing file records is not the same as defeating pixel-level marks, and detection services look at both. We don't claim undetectability."
+    },
+    {
+      "question": "Does ChatGPT add a visible watermark?",
+      "answer": "The image itself has no large stamp; the records are the tell. Some surfaces that resell the output add their own badges — the eraser handles visible marks."
+    },
+    {
+      "question": "Which formats can I clean?",
+      "answer": "JPEG, PNG and WebP. The export keeps the original resolution."
+    }
+  ],
+  "related": [
+    { "label": "ChatGPT image watermark remover", "href": "/chatgpt-image-watermark-remover/" },
+    { "label": "GPT image watermark remover", "href": "/gpt-image-watermark-remover/" },
+    { "label": "AI Metadata Remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ChatGPT Metadata Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Strip the metadata ChatGPT and GPT-image exports carry with a clean export from your browser, free."
+  }
+}

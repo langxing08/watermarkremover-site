@@ -1,0 +1,63 @@
+{
+  "title": "Remove Metadata from Photos — Free, No Upload",
+  "description": "Strip EXIF, XMP and IPTC metadata from any photo in your browser and export a clean copy at original resolution — camera, GPS, timestamps and software records gone.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Remove Metadata from Photos",
+  "heroText": "One pass shows what a photo carries and writes a clean copy: EXIF camera and GPS records, XMP editing history and IPTC captions all gone, at the original resolution, without the file leaving your browser.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "what-counts",
+      "title": "What counts as photo metadata",
+      "body": "Three blocks travel inside most JPEG-family files: **EXIF** (camera, lens, exposure, date, GPS), **IPTC** (captions, credits, keywords) and **XMP** (an Adobe-style record of everything that touched the file — editors, AI tools, history). All three are plain records sitting beside the pixels; none of them change how the photo looks."
+    },
+    {
+      "id": "what-tool-does",
+      "title": "The report-then-strip pass",
+      "body": "The report lists every record it finds by name, so you know exactly what would have gone out with the photo. **Export clean copy** then re-encodes the image — the pixels stay at the original resolution and the records don't make it into the new file."
+    },
+    {
+      "id": "how-to",
+      "title": "How to strip a photo clean",
+      "steps": [
+        { "title": "Load the photo", "body": "Drop a JPEG, PNG or WebP in — it is read locally, never uploaded." },
+        { "title": "Read the report", "body": "Camera, GPS, software and caption records are listed by name." },
+        { "title": "Export clean copy", "body": "A fresh file at the original resolution, with the metadata gone. Keep the original if you need its records later." }
+      ]
+    },
+    {
+      "id": "after-strip",
+      "title": "After stripping",
+      "body": "The clean file is yours to post anywhere. Two things to know: platforms add their own tags after upload — an Instagram or Facebook AI label is applied by the platform, not the file — and a photo you received from someone else may carry their records, which this tool strips the same way."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Which formats can I strip?",
+      "answer": "JPEG, PNG and WebP — the formats photos travel in. The export keeps the file's original resolution."
+    },
+    {
+      "question": "Does stripping break anything?",
+      "answer": "Only provenance: a Content Credentials manifest (C2PA) that lived in the file is gone after a re-encode. If you rely on signed provenance for work files, keep the original."
+    },
+    {
+      "question": "Is the no-upload claim literal?",
+      "answer": "Yes — the free tool runs entirely in your browser. Files go to a server only for the paid cloud refine."
+    }
+  ],
+  "related": [
+    { "label": "AI Metadata Remover", "href": "/ai-metadata-remover/" },
+    { "label": "EXIF Remover", "href": "/exif-remover/" },
+    { "label": "What is EXIF data?", "href": "/what-is-exif-data/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Metadata Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Strip EXIF, XMP and IPTC metadata from any photo in your browser and export a clean copy at original resolution."
+  }
+}

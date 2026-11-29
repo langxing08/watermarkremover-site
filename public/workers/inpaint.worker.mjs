@@ -13,13 +13,28 @@ const MODEL_DIR = "/runtime/lama-fp32-1.0.0";
 const CACHE_FILE = "lama-fp32-1.0.0.onnx";
 
 ort.env.wasm.wasmPaths = "/runtime/ort-1.23.2/";
-// Static hosting sends no COOP/COEP, so SharedArrayBuffer is unavailable and
-// ORT must stay single-threaded. SIMD is still on.
-ort.env.wasm.numThreads = 1;
-
+// The CPU-safe wasm engine is what a run depends on: the session a job lands
+// on is wasm unless WebGPU has proven itself on a real run. Threads only when
+// the page is truly cross-origin isolated (the site's Worker sends COOP/COEP,
+// so SharedArrayBuffer exists); anywhere else ORT stays single-threaded. SIMD
+// is still on either way.
+const GPU_TIMEOUT_MS = 20000;
 let modelBuffer = null;
 let session = null;
 let provider = "";
+let gpuDead = false;
+let gpuTried = false;
+let singleThreadOnly = false;
+
+function setThreads() {
+  if (singleThreadOnly) {
+    ort.env.wasm.numThreads = 1;
+    return;
+  }
+  const isolated = typeof SharedArrayBuffer !== "undefined" && self.crossOriginIsolated === true;
+  const cores = Math.max(1, (navigator.hardwareConcurrency || 4) - 1);
+  ort.env.wasm.numThreads = isolated ? Math.min(4, cores) : 1;
+}
 
 async function sha256Hex(buffer) {
   const digest = await crypto.subtle.digest("SHA-256", buffer);
@@ -80,6 +95,7 @@ async function loadModel() {
     }
     if ((await sha256Hex(joined)) !== manifest.sha256) throw new Error("model checksum mismatch after download");
     postMessage({ type: "load-progress", stage: "verify", loaded: total, total });
+    buf = joined;
     writeCache(joined);
     cached = false;
   }
@@ -87,14 +103,38 @@ async function loadModel() {
   return cached;
 }
 
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`gpu run stalled beyond ${ms}ms`)), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
+}
+
+// CPU-safe wasm is the engine every run can land on. WebGPU is an accelerator
+// that must prove itself: if its session can't be created, or a run fails or
+// stalls, it is retired for this session and the work repeats on wasm instead
+// of surfacing an error to the page.
 async function createSession(buf) {
-  try {
-    session = await ort.InferenceSession.create(buf, { executionProviders: ["webgpu"] });
-    provider = "webgpu";
-  } catch {
-    session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
-    provider = "wasm";
+  // OPFS cache hits return an ArrayBuffer, fresh downloads a Uint8Array; ORT's
+  // wasm binding takes a typed view, not a bare ArrayBuffer.
+  const bytes = ArrayBuffer.isView(buf) ? buf : new Uint8Array(buf);
+  setThreads();
+  if (!gpuDead && !gpuTried && typeof navigator !== "undefined" && "gpu" in navigator) {
+    gpuTried = true;
+    try {
+      session = await ort.InferenceSession.create(bytes, { executionProviders: ["webgpu"] });
+      provider = "webgpu";
+      return;
+    } catch {
+      session = null;
+      gpuDead = true;
+    }
   }
+  session = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+  provider = "wasm";
 }
 
 async function ensureReady() {
@@ -123,15 +163,31 @@ onmessage = async (event) => {
       await ensureReady();
       let out;
       try {
-        out = await runSession(msg.image, msg.mask, msg.size);
+        out = provider === "webgpu"
+          ? await withTimeout(runSession(msg.image, msg.mask, msg.size), GPU_TIMEOUT_MS)
+          : await runSession(msg.image, msg.mask, msg.size);
       } catch (error) {
-        if (provider !== "webgpu") throw error;
-        // Some WebGPU builds fail at run time, not create time — fall back
-        // to the CPU engine and retry this job once.
-        session = null;
-        await createSession(modelBuffer);
-        postMessage({ type: "provider-fallback", provider });
-        out = await runSession(msg.image, msg.mask, msg.size);
+        if (provider === "webgpu") {
+          // WebGPU created but failed — or stalled (some Chromium GPU stacks
+          // hang on a 107 MB fp32 model) — at run time: retire it for this
+          // session and finish this job on the CPU engine. The visitor sees
+          // progress, not an error, and the first press reaches a result.
+          gpuDead = true;
+          session = null;
+          await createSession(modelBuffer);
+          postMessage({ type: "provider-fallback", provider });
+          out = await runSession(msg.image, msg.mask, msg.size);
+        } else if (ort.env.wasm.numThreads > 1) {
+          // The threaded CPU run failed: drop to the single-threaded engine,
+          // which runs everywhere, and retry this job.
+          singleThreadOnly = true;
+          session = null;
+          await createSession(modelBuffer);
+          postMessage({ type: "provider-fallback", provider });
+          out = await runSession(msg.image, msg.mask, msg.size);
+        } else {
+          throw error;
+        }
       }
       const output = out.output.data;
       postMessage({ type: "result", jobId: msg.jobId, output, provider }, [output.buffer]);

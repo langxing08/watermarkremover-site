@@ -1,0 +1,64 @@
+{
+  "title": "Whisk Watermark Remover — Free, No Sign-Up, In Your Browser",
+  "description": "Erase visible marks from Whisk remixes on your device and export at the original resolution. The report shows the file's AI records; SynthID itself stays.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Whisk Watermark Remover",
+  "heroText": "Whisk is Google Labs' visual remix experiment — you feed it images instead of words, and it generates with Google's image models. That means SynthID in the pixels and generation records in the file; this page cleans the visible layer on your device and reports the records.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Whisk output",
+      "body": "Whisk generates with Google's image models, so its outputs carry **SynthID** — invisible, pixel-level, and built to survive the usual edits. The export itself has no large visible stamp; remixing artifacts (odd edges where sources were combined), generation metadata in the file, or badges added by a surface you saved from are the marks people actually bring here."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "The brush and rectangle mark any visible blemish — a badge, an edge artifact, a leftover element from a source image — and the erase rebuilds those pixels on your device. Exports keep the original resolution and drop the file's metadata. Free, no sign-up, no upload."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "SynthID stays, as it does for every Google-generated image — we don't claim to remove it, and [what SynthID is](/what-is-synthid/) explains what it can survive. The visible layer and the file records are what this tool handles."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Whisk remix",
+      "steps": [
+        { "title": "Drop in the remix", "body": "Drag the saved image onto the tool, or choose a file." },
+        { "title": "Mark what to go", "body": "Brush over badges and artifacts, or box them with the rectangle." },
+        { "title": "Erase", "body": "The on-device repair fills the marked area from its surroundings." },
+        { "title": "Download the clean copy", "body": "Original resolution, metadata cleared, before/after to compare." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Whisk add a visible watermark?",
+      "answer": "Standard exports don't include a large stamp — what you see is usually remix artifacts, badges from another surface, or nothing at all. The report shows what the file itself carries."
+    },
+    {
+      "question": "Can this remove SynthID from Whisk images?",
+      "answer": "No. SynthID is designed to survive edits, and this tool doesn't attempt it — [the honest breakdown](/what-is-synthid/) covers why."
+    },
+    {
+      "question": "What about the metadata Whisk writes?",
+      "answer": "The report lists it, and a clean export strips it. See the [AI metadata remover](/ai-metadata-remover/) for the file-records side."
+    }
+  ],
+  "related": [
+    { "label": "Gemini watermark remover", "href": "/gemini-watermark-remover/" },
+    { "label": "Nano Banana watermark remover", "href": "/nano-banana-watermark-remover/" },
+    { "label": "What is SynthID?", "href": "/what-is-synthid/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Whisk Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from Whisk remixes on your device and export at the original resolution. SynthID itself is not removed."
+  }
+}

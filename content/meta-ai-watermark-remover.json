@@ -1,0 +1,64 @@
+{
+  "title": "Meta AI Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from Meta AI images on your device and export at the original resolution. The report shows the generation records the file carries.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Meta AI Watermark Remover",
+  "heroText": "Meta AI's image generator has shipped in several forms: some periods stamped a visible “imagined with AI”-style mark on the picture, and generation records ride in the file throughout. What your export carries depends on when and where it was made — the report shows it, and the eraser takes out what's visible.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Meta AI image",
+      "body": "Depending on the era and surface, either or both of: a visible stamp in the pixels (Meta has used corner marks on some outputs), and generation records in the file — IPTC digital-source-type values and similar metadata that say the image is AI-generated. Facebook and Instagram then apply their own \"Made with AI\" labels on top at post time."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Mark the visible stamp with the brush or rectangle and erase: the on-device inpaint rebuilds those pixels and the export keeps the original resolution, with the file's metadata cleared. The report lists what the records said before the clean. Free, no sign-up, no upload."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "Cleaning the file does not change a label Facebook or Instagram applied to a post — that's the platform's, and [the label page](/remove-made-with-ai-label/) explains what moves it. And an image whose pixels carry an invisible mark from its generator keeps it; this tool doesn't claim to hunt those."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Meta AI image",
+      "steps": [
+        { "title": "Drop in the image", "body": "Saved exports and re-downloads both work — all on-device." },
+        { "title": "Mark the stamp", "body": "Brush over the visible mark, or box it with the rectangle." },
+        { "title": "Erase", "body": "The repair rebuilds the area from its surroundings." },
+        { "title": "Download", "body": "Original resolution, records cleared, before/after in view." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does every Meta AI image carry a visible watermark?",
+      "answer": "It has varied by period and surface — some outputs shipped with a corner mark, others rely on records alone. Drop your file in and the report shows what this one carries."
+    },
+    {
+      "question": "Will cleaning the file remove Instagram's \"Made with AI\" tag?",
+      "answer": "No — that label is applied by the platform to the post, and only the platform can change it. A clean file does quiet the metadata channel on a fresh upload."
+    },
+    {
+      "question": "Is this free?",
+      "answer": "Yes — the erase runs in your browser, no sign-up. Files go to a server only for the paid cloud refine."
+    }
+  ],
+  "related": [
+    { "label": "Remove the “Made with AI” label", "href": "/remove-made-with-ai-label/" },
+    { "label": "Made with AI tag on Instagram", "href": "/made-with-ai-tag-instagram/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Meta AI Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from Meta AI images on your device and export at the original resolution, with generation records reported and cleared."
+  }
+}

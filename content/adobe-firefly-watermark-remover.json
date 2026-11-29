@@ -1,0 +1,64 @@
+{
+  "title": "Adobe Firefly Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from Firefly images on your device and export at the original resolution. The report shows the Content Credentials Adobe attaches to every generation.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Adobe Firefly Watermark Remover",
+  "heroText": "Adobe Firefly attaches Content Credentials — signed C2PA metadata — to every generation, and Adobe's apps display a credentials badge. The downloaded file adds no big visible stamp, so this page pairs the on-device eraser with the metadata report: pixels cleaned where needed, records shown and strippable.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Firefly image",
+      "body": "The identifying layer is metadata: **Content Credentials** (a C2PA manifest) that records Firefly as the generator, with Software fields and digital-source-type tags alongside. Visually the export is clean by default — marks come from re-saves, partner surfaces, or edits that stamped their own credit."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Erase visible marks on-device: brush or rectangle, one press, the pixels rebuilt and the export at original resolution with metadata cleared. The report shows what the credentials said before the clean. Records-only job? The [AI metadata remover](/ai-metadata-remover/) is the same clean export without the eraser."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "Firefly's credentials are a signed provenance record, and stripping them is a rights-and-honesty question, not just a technical one: do it on images you own or have the right to edit, and know verification afterwards reports the credentials as missing. Adobe's own licensing terms govern commercial use of Firefly output."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Firefly image",
+      "steps": [
+        { "title": "Drop in the image", "body": "The file never leaves your device in the free lane." },
+        { "title": "Mark the mark", "body": "Brush or rectangle over whatever is visible." },
+        { "title": "Erase", "body": "On-device inpaint; the progress line names each stage." },
+        { "title": "Download the clean copy", "body": "Original resolution, records cleared, compare beside it." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Firefly stamp a visible watermark?",
+      "answer": "No large stamp on the downloaded file — the credentials badge lives in Adobe's viewers and the manifest lives in the metadata. Visible marks usually arrive from downstream surfaces."
+    },
+    {
+      "question": "Can the Content Credentials be removed?",
+      "answer": "On files you have the right to edit, a clean export re-encodes the image without the manifest. [What is C2PA](/what-is-c2pa/) explains what verification then shows."
+    },
+    {
+      "question": "Is the free erase really unlimited?",
+      "answer": "The erase runs free in your browser with no sign-up — files go to a server only for the paid cloud refine."
+    }
+  ],
+  "related": [
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" },
+    { "label": "C2PA remover", "href": "/c2pa-remover/" },
+    { "label": "Midjourney watermark remover", "href": "/midjourney-watermark-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Adobe Firefly Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from Firefly images on your device and export at the original resolution, with Content Credentials shown in the report and cleared on export."
+  }
+}

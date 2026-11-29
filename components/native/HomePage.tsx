@@ -46,7 +46,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
         <section className="stage">
           <div className="hero">
             <h1>{content.h1}</h1>
-            {content.heroText && <Md text={content.heroText} className="lede" />}
+            {heroLead && <Md text={heroLead} className="lede" />}
           </div>
           <WatermarkEraser strings={t} examples={examples} metadataHref="#tool" />
           {heroRest && <Md text={heroRest} className="hero-rest" />}

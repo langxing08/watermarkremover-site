@@ -704,6 +704,9 @@ export default function WatermarkEraser({
       drawView();
     } catch (error) {
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      // The page shows the plain-language line; the underlying reason goes to the
+      // console (invisible to visitors) so a failing run is diagnosable.
+      console.error("[erase] run failed:", error);
       setStatus(t.errInpaint);
       setStatusBad(true);
       setPhase("editing");
@@ -757,12 +760,13 @@ export default function WatermarkEraser({
     const blob = await new Promise<Blob>((resolve) => base.toBlob((b) => resolve(b!), type, type === "image/jpeg" ? 0.92 : undefined));
     const name = (fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    a.setAttribute("href", url);
     a.download = `${name}-clean.${type === "image/png" ? "png" : "jpg"}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
   }, [result, fileInfo]);
 
   const fixMore = useCallback(() => {
@@ -855,7 +859,7 @@ export default function WatermarkEraser({
             {fileInfo && fileInfo.bytes > 0 && <span className="file-bytes">{bytesShort(fileInfo.bytes)}</span>}
             <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
           </div>
-          <div className="canvas-wrap">
+          <div className={"canvas-wrap" + (phase === "done" ? " is-hidden" : "")}>
             <canvas
               ref={viewRef}
               role="img"
@@ -876,10 +880,12 @@ export default function WatermarkEraser({
                   {autoDetecting ? t.autoDetectWorking : t.autoDetect}
                 </button>
               </p>
-              <div className="toolbar" role="toolbar" aria-label={t.toolTitle}>
-                <button type="button" className={"seg" + (tool === "brush" ? " on" : "")} aria-pressed={tool === "brush"} onClick={() => setTool("brush")}>{t.segBrush}</button>
-                <button type="button" className={"seg" + (tool === "rect" ? " on" : "")} aria-pressed={tool === "rect"} onClick={() => setTool("rect")}>{t.segRect}</button>
-                <button type="button" className={"seg" + (tool === "eraser" ? " on" : "")} aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")}>{t.segErase}</button>
+              <div className="toolbar">
+                <span className="tools" role="radiogroup" aria-label={t.maskTools}>
+                  <button type="button" role="radio" aria-checked={tool === "brush"} className={"seg" + (tool === "brush" ? " on" : "")} onClick={() => setTool("brush")}>{t.segBrush}</button>
+                  <button type="button" role="radio" aria-checked={tool === "rect"} className={"seg" + (tool === "rect" ? " on" : "")} onClick={() => setTool("rect")}>{t.segRect}</button>
+                  <button type="button" role="radio" aria-checked={tool === "eraser"} className={"seg" + (tool === "eraser" ? " on" : "")} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                </span>
                 <span className="size">
                   <label htmlFor="brush-size">{t.sizeLabel}</label>
                   <input
@@ -916,61 +922,70 @@ export default function WatermarkEraser({
             </div>
           )}
           {phase === "done" && result && (
-            <div className="result" data-tool-output>
-              <figure className="before">
-                <img src={result.originalUrl} alt={t.beforeLabel} />
-                <figcaption>{t.beforeLabel} · {bytesShort(result.before || 0)}</figcaption>
-              </figure>
-              <figure
-                className="after"
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  setHolding(true);
-                }}
-                onPointerUp={() => setHolding(false)}
-                onPointerLeave={() => setHolding(false)}
-                onPointerCancel={() => setHolding(false)}
-              >
-                <img src={showOriginal ? result.originalUrl : result.url} alt={showOriginal ? t.beforeLabel : t.afterLabel} />
-                <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
-              </figure>
-              <p className="compare-row">
-                <span className="hint">{t.compareHint}</span>
-                <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
-                  {toggleOriginal ? t.compareShowClean : t.compareShowOriginal}
-                </button>
-              </p>
-              <div className="meta-strip">
-                <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
-                <span className="meta ok">{t.metadataCleared}</span>
-                <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+            <div className="result done-grid" data-tool-output>
+              <div className="figures">
+                <figure className="before">
+                  <img src={result.originalUrl} alt={t.beforeLabel} />
+                  <figcaption>{t.beforeLabel} · {bytesShort(result.before || 0)}</figcaption>
+                </figure>
+                <figure
+                  className="after"
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    setHolding(true);
+                  }}
+                  onPointerUp={() => setHolding(false)}
+                  onPointerLeave={() => setHolding(false)}
+                  onPointerCancel={() => setHolding(false)}
+                >
+                  <img src={showOriginal ? result.originalUrl : result.url} alt={showOriginal ? t.beforeLabel : t.afterLabel} />
+                  <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
+                </figure>
               </div>
-              <div className="actions">
-                {metadataHref && (
-                  <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
-                )}
-                <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
-                <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
-                <button type="button" className="btn-quiet" onClick={fixMore}>{t.fixMore}</button>
+              <div className="rail">
+                <p className="compare-row">
+                  <span className="hint">{t.compareHint}</span>
+                  <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
+                    {toggleOriginal ? t.compareShowClean : t.compareShowOriginal}
+                  </button>
+                </p>
+                <div className="meta-strip">
+                  <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
+                  <span className="meta ok">{t.metadataCleared}</span>
+                  <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+                </div>
+                <div className="actions">
+                  {metadataHref && (
+                    <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
+                  )}
+                  <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
+                  <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
+                  <button type="button" className="btn-quiet" onClick={fixMore}>{t.fixMore}</button>
+                  {phase === "done" && (
+                    <button type="button" className="btn-outline" data-tool-primary onClick={startRun}>{primaryLabel}</button>
+                  )}
+                </div>
+                <p className="cloud-line">
+                  <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
+                </p>
               </div>
-              <p className="cloud-line">
-                <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
-              </p>
             </div>
           )}
         </div>
       )}
 
-      <div className="actions capability-actions tool-actions">
-        <button
-          type="button"
-          className={(phase === "done" ? "btn-outline" : "btn-primary") + " primary" + (dimPrimary ? " waiting" : "")}
-          data-tool-primary
-          onClick={startRun}
-        >
-          {primaryLabel}
-        </button>
-      </div>
+      {phase !== "done" && (
+        <div className="actions capability-actions tool-actions">
+          <button
+            type="button"
+            className={"btn-primary primary" + (dimPrimary ? " waiting" : "")}
+            data-tool-primary
+            onClick={startRun}
+          >
+            {primaryLabel}
+          </button>
+        </div>
+      )}
 
       {examples.length > 0 && (
         <div className="examples">
@@ -980,12 +995,14 @@ export default function WatermarkEraser({
               key={example.src}
               type="button"
               className="thumb"
+              data-shipsite-example
               onClick={() => loadExample(example)}
               title={example.alt}
             >
               <img src={example.src} alt={example.alt} />
             </button>
           ))}
+          <span className="example-credit" data-shipsite-example-credit>{t.exampleCredit}</span>
         </div>
       )}
 

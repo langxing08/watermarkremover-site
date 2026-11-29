@@ -1,0 +1,64 @@
+{
+  "title": "Copilot Watermark Remover — Free, In Your Browser",
+  "description": "Erase badges and marks from Copilot (Microsoft Designer) images on your device and export at the original resolution. The report shows the records the file carries.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Copilot Watermark Remover",
+  "heroText": "Copilot's image generation runs through Microsoft's Designer stack. Depending on the surface and how you downloaded, exports have carried Content Credentials metadata, small corner badges, or a watermark on signed-out downloads. This page erases what's visible on your device and reports the records.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Copilot image",
+      "body": "Three things show up in the wild, not always together: **Content Credentials** records in the file (Microsoft is part of the C2PA effort), a small badge some surfaces stamp into the corner, and a watermark on downloads made without signing in. The report tells you which records your file carries; the eraser takes out whatever is in the pixels."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Brush or rectangle over the badge or watermark, press erase, and the on-device inpainting rebuilds those pixels from their surroundings — the export keeps the original resolution with the file's metadata cleared. Free, no sign-up."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "The records leave with a clean export; marks baked into another surface's re-encode can be erased like any visible mark. What this doesn't do is change a label a platform applied afterwards, or make claims about images you don't have the rights to edit."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Copilot image",
+      "steps": [
+        { "title": "Drop in the file", "body": "The whole job stays on your device." },
+        { "title": "Mark the badge or watermark", "body": "Brush for irregular marks, rectangle for corner badges." },
+        { "title": "Erase", "body": "The repair fills from the surrounding pixels." },
+        { "title": "Download", "body": "Original resolution, records cleared, side-by-side compare." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why does my Copilot image have a watermark?",
+      "answer": "Surfaces in the Designer stack have stamped signed-out downloads and added corner badges; signed-in exports are usually clean of visible marks but still carry records. The report shows your file's case."
+    },
+    {
+      "question": "Will the corner badge area look patched after erasing?",
+      "answer": "The inpaint rebuilds the masked area from its surroundings — flat backgrounds and textures carry through cleanly at full resolution."
+    },
+    {
+      "question": "Does this remove Microsoft's records?",
+      "answer": "The file-level ones go with a clean export; the report shows what they said first. See [what is C2PA](/what-is-c2pa/) for what that means."
+    }
+  ],
+  "related": [
+    { "label": "GPT Image watermark remover", "href": "/gpt-image-watermark-remover/" },
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Copilot Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase badges and marks from Copilot (Microsoft Designer) images on your device and export at the original resolution."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "Remove the \"Made with AI\" Label — What's Possible, Honestly",
+  "description": "The \"Made with AI\" label is applied by the platform, not the file. How the label gets triggered, what a clean file changes, and what your realistic options are when a post is labeled.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Remove the “Made with AI” Label",
+  "heroText": "The label is applied by the platform after upload — Instagram, Facebook and other surfaces read the file's AI markers, run their own classifiers and let members self-declare. Here is what actually moves a label, and what editing the file can and can't do.",
+  "ctas": [{ "label": "Inspect a file's AI records", "href": "/ai-metadata-remover/", "primary": true }],
+  "sections": [
+    {
+      "id": "how-labels-trigger",
+      "title": "How the label gets triggered",
+      "body": "Platforms look for AI markers in three places: the file's metadata (IPTC digital-source-type values and C2PA manifests that say \"created with generative AI\"), their own image classifiers, and declarations — your own choice of an AI toggle when posting, or other members' reports. Any one channel can bring the label up."
+    },
+    {
+      "id": "what-file-edits-do",
+      "title": "What editing the file does",
+      "body": "A clean export strips the metadata channel: the re-encoded file no longer carries the manifest or the digital-source-type tags, and the report shows exactly what the original carried. That is legitimate housekeeping on images you own or have the right to edit — but it is one channel of three, so a clean file is no promise about the label."
+    },
+    {
+      "id": "your-options",
+      "title": "Your realistic options",
+      "body": "If a post of yours is labeled wrongly, the platform's appeal or report flow is the path that works — the label is theirs to change. If you re-upload your own image, upload the clean export so the metadata channel is quiet. And if the image genuinely is AI-generated, the honest move is the label: these tools manage files, not facts."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can any tool remove the label itself?",
+      "answer": "No. The label lives on the platform's post, not in your file. Anything claiming to remove it by editing the image is selling the wrong mechanism."
+    },
+    {
+      "question": "Does re-uploading a cleaned file reset the label?",
+      "answer": "A fresh post reads the fresh file, so the metadata channel starts quiet — classifiers and declarations still apply, on every platform."
+    },
+    {
+      "question": "How do I see which AI records my file carries?",
+      "answer": "The [AI metadata remover](/ai-metadata-remover/) lists them — \"Made with …\" strings, digital-source-type tags, C2PA traces — and writes a clean copy in your browser."
+    }
+  ],
+  "related": [
+    { "label": "Made with AI tag on Instagram", "href": "/made-with-ai-tag-instagram/" },
+    { "label": "Pinterest “AI modified” label", "href": "/pinterest-ai-modified/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Remove the “Made with AI” Label — What's Possible, Honestly",
+    "description": "How platform AI labels are triggered, what cleaning a file's metadata changes, and the realistic options when a post is labeled.",
+    "author": { "@type": "Organization", "name": "AI Watermark Remover" },
+    "publisher": { "@type": "Organization", "name": "AI Watermark Remover" }
+  }
+}

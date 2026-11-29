@@ -1,0 +1,64 @@
+{
+  "title": "ChatGPT Image Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from ChatGPT-generated images on your device and export at the original resolution. The report shows the C2PA records; a clean export strips them.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "ChatGPT Image Watermark Remover",
+  "heroText": "Images ChatGPT generates are identified by the C2PA records OpenAI writes into the file, not by a visible stamp. This page handles both layers a browser can honestly touch: visible marks erased on-device with the inpainting model, records reported and cleared on export — free, no sign-up.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a ChatGPT image",
+      "body": "The file carries **C2PA Content Credentials** naming OpenAI's model, alongside whatever ordinary records each re-save added. Visually, the picture is clean by default — the marks people bring here usually arrive from elsewhere: a badge the saving surface stamped on, a watermark from a re-share, or compression artifacts around text."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Brush the mark, erase, download — the repair runs on your device and the export keeps the original dimensions with metadata cleared. The report shows what the file carried before the clean. If you only need the records gone, [the metadata-only page](/remove-chatgpt-metadata/) does it without the eraser."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "Stripping records is not the same as making an image undetectable — pixel-level detection exists on the detector side too. And the manifest only disappears from files that pass through this export; copies already saved elsewhere keep theirs."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a ChatGPT image",
+      "steps": [
+        { "title": "Drop it in", "body": "The image stays on your device the whole time." },
+        { "title": "Mark the mark", "body": "Amber brush or rectangle over whatever should go." },
+        { "title": "Erase", "body": "On-device inpaint, stage by stage in the progress line." },
+        { "title": "Download the clean copy", "body": "Original resolution, records cleared, compare before you keep it." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What metadata does ChatGPT put in images?",
+      "answer": "C2PA Content Credentials naming the generating model, plus ordinary records from each save. The [metadata remover](/remove-chatgpt-metadata/) lists and strips them."
+    },
+    {
+      "question": "Can I remove the C2PA records?",
+      "answer": "Yes, on images you own or have the right to edit — a clean export re-encodes the file without them. Signed provenance then reports as missing rather than valid."
+    },
+    {
+      "question": "Does the erase reduce quality?",
+      "answer": "The repair works on a bounded patch around your mask and pastes it back into the untouched frame, so the export matches the input's resolution."
+    }
+  ],
+  "related": [
+    { "label": "GPT Image watermark remover", "href": "/gpt-image-watermark-remover/" },
+    { "label": "Remove ChatGPT metadata", "href": "/remove-chatgpt-metadata/" },
+    { "label": "Copilot watermark remover", "href": "/copilot-watermark-remover/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ChatGPT Image Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from ChatGPT-generated images on your device and export at the original resolution, with records cleared."
+  }
+}

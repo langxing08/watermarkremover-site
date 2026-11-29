@@ -1,0 +1,64 @@
+{
+  "title": "Grok Watermark Remover — Free, In Your Browser",
+  "description": "Erase visible marks from Grok (xAI) images on your device and export at the original resolution. The report shows the records the file carries before you clean it.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "Grok Watermark Remover",
+  "heroText": "Grok's image generation doesn't put a large visible stamp on standard downloads — what identifies a Grok image is usually the file's records and where the image travelled afterwards. This page reads the records, erases whatever is visible, and exports at the original resolution, all on your device.",
+  "ctas": [],
+  "tool": "eraser",
+  "sections": [
+    {
+      "id": "what-youll-find",
+      "title": "What you'll find in a Grok image",
+      "body": "The pixels are typically clean out of the generator; the identifying layer is the file's records plus whatever the journey added — platform badges, re-share marks, compression around text and edges. Since surfaces change fast, the honest move is to look: the report lists exactly what your file carries."
+    },
+    {
+      "id": "what-this-tool-does",
+      "title": "What this page's tool does",
+      "body": "Brush or rectangle over any visible mark, press erase, and the on-device inpainting rebuilds those pixels from their surroundings — the export keeps the original resolution and drops the file's metadata. Free, no sign-up."
+    },
+    {
+      "id": "honest-limits",
+      "title": "The honest limit",
+      "body": "A cleaned file loses its records but not its history: pixel-level marks a generator may have applied aren't this tool's target, and labels a platform applied afterwards belong to the platform. These tools are for images you own or have the right to edit."
+    },
+    {
+      "id": "how-to-steps",
+      "title": "How to clean a Grok image",
+      "steps": [
+        { "title": "Drop in the image", "body": "Nothing uploads — the report and repair run on-device." },
+        { "title": "Mark what should go", "body": "Brush for odd shapes, rectangle for badges and stamps." },
+        { "title": "Erase", "body": "The inpaint fills the marked area; progress names the stage." },
+        { "title": "Download the clean copy", "body": "Original resolution, records cleared, compare in view." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Grok stamp its images with a watermark?",
+      "answer": "Standard downloads carry no large visible stamp — identification is mostly file records and context. Whatever your particular file carries, the report shows it."
+    },
+    {
+      "question": "Can I strip the records too?",
+      "answer": "Yes — a clean export re-encodes the file without its metadata. The [AI metadata remover](/ai-metadata-remover/) is the records-only path."
+    },
+    {
+      "question": "Will the export match the original size?",
+      "answer": "Yes — the repair works on a bounded patch around the mask and pastes it back, so dimensions are unchanged."
+    }
+  ],
+  "related": [
+    { "label": "Meta AI watermark remover", "href": "/meta-ai-watermark-remover/" },
+    { "label": "AI metadata remover", "href": "/ai-metadata-remover/" },
+    { "label": "Remove metadata from photos", "href": "/remove-metadata-from-photo/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Grok Watermark Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Erase visible marks from Grok images on your device and export at the original resolution, with records reported and cleared."
+  }
+}

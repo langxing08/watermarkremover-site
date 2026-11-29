@@ -131,11 +131,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       />
       <PlanCard
         name="Studio"
-        big="$24"
+        big="$29"
         unit={t.perMonth}
         sub={
           <>
-            about — {fmt(t.priceBilledYearly, "$290")} · {fmt(t.saveLine, 17)}
+            {fmt(t.priceBilledYearly, "$290")} · {fmt(t.saveLine, 17)}
           </>
         }
         body={itemBody("Studio yearly")}

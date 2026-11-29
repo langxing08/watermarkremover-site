@@ -1,0 +1,63 @@
+{
+  "title": "AI Metadata Remover — Clear AI Tags from Images, Free",
+  "description": "Remove the records AI tools write into images — “Made with Google AI” strings, C2PA Content Credentials, DigitalSourceType tags — with a clean export from your browser, free.",
+  "eyebrow": "Files go to a server (paid cloud refine).",
+  "h1": "AI Metadata Remover",
+  "heroText": "AI generators write their name into the file: XMP strings like “Made with Google AI”, Software fields such as Adobe Firefly, C2PA Content Credentials and Digital Source Type tags. Read them all, then export a clean copy — in your browser, no upload.",
+  "ctas": [],
+  "tool": "metadata",
+  "sections": [
+    {
+      "id": "what-ai-writes",
+      "title": "What AI tools write into files",
+      "body": "Generators tag output at the file level: XMP and IPTC Digital Source Type values that mark an image as AI-generated, Software and “Made with …” strings naming the tool, and C2PA Content Credentials — signed manifests that record the generator and later edits. These ride along with the pixels, and most viewers never show them to you."
+    },
+    {
+      "id": "what-tool-does",
+      "title": "What this tool does",
+      "body": "The report names every AI-related record it finds, so you know which tool wrote what. **Export clean copy** re-encodes the image at the original resolution — the strings, tags and manifest don't survive the re-encode."
+    },
+    {
+      "id": "honest-limit",
+      "title": "What stripping does and doesn't do",
+      "body": "Stripping works at the file level: a re-encoded export no longer carries the manifest or the strings. It can't touch things that live outside the file — a platform's AI label applied after upload, or a copy someone else already saved with the records intact. Use it on images you own or have the right to edit."
+    },
+    {
+      "id": "how-to",
+      "title": "Clean an AI-generated image",
+      "steps": [
+        { "title": "Load the file", "body": "Drop the image in; the report runs locally." },
+        { "title": "Read the AI records", "body": "Generator strings, Digital Source Type values and credential traces are listed by name." },
+        { "title": "Export clean copy", "body": "Original resolution, records gone. Re-check the new file if you want proof: the report on the export shows it clean." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this remove an Instagram or Pinterest AI label?",
+      "answer": "No — those labels are applied by the platform after upload and only the platform can change them. What the labels follow is explained on the Made-with-AI page."
+    },
+    {
+      "question": "Is removing C2PA metadata allowed?",
+      "answer": "The records are yours to strip on images you own or have the right to edit. Know that any signed provenance the file carried stops verifying once the manifest is gone."
+    },
+    {
+      "question": "Do re-saved AI images keep the tags?",
+      "answer": "Often yes — most editors preserve XMP records. That's why the report matters: it shows what this particular file carries, not what it carried when generated."
+    }
+  ],
+  "related": [
+    { "label": "C2PA Remover", "href": "/c2pa-remover/" },
+    { "label": "Remove the Made with AI label", "href": "/remove-made-with-ai-label/" },
+    { "label": "What is C2PA?", "href": "/what-is-c2pa/" }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "AI Metadata Remover",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Remove the records AI tools write into images — Made with strings, C2PA Content Credentials, DigitalSourceType tags — with a clean export from your browser."
+  }
+}
