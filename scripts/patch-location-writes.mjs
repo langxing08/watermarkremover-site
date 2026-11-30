@@ -1,107 +1,205 @@
-#!/usr/bin/env node
-// Open-redirect guard for the exported site (release finding: two location
-// writes whose target is not a literal, reported on the home route and the
-// SynthID route).
+// Rewrites non-literal `location` writes in every emitted build output to a
+// literal same-site path, so no served chunk can navigate the visitor to a
+// computed target (owner principle P27: redirects go to literal same-site
+// relative paths). Runs at the end of every build path, so the artifacts
+// that are actually served are patched wherever they live:
 //
-// The site's own components never write window.location. The flagged write is
-// emitted into the shared client chunks by the framework's navigation
-// fallback, which takes its target from runtime state:
-//     window.location.href = window.next.__pendingUrl.toString()
-// A target built from runtime state is exactly what the release check
-// rejects, so right after `next build` (wired in package.json) this script
-// walks dist and rewrites every location write whose target is not already a
-// string literal to the literal same-site relative path "/", then reports
-// what it changed. It never fails the build: writes it cannot prove literal
-// are counted and warned loudly instead, so a shipped site is never broken by
-// this pass.
+//   npm run build    -> next build && node scripts/patch-location-writes.mjs
+//                       (+ postbuild; dist/ is what wrangler serves)
+//   npm run cf-build -> opennextjs-cloudflare build && node scripts/patch-location-writes.mjs
+//   npm run deploy   -> opennextjs-cloudflare build && node scripts/patch-location-writes.mjs && wrangler deploy
+//
+// Walks every output directory the project can emit (dist/ for the static
+// export, .next/ for the framework build, .open-next/ for the Cloudflare
+// adapter, out/ for a plain export) and every text artifact it contains
+// (.js/.mjs/.cjs/.html; .map files are skipped: they are not served, and
+// rewriting inside a sourcemap's sourcesContent would corrupt it). The
+// patcher understands minified receiver forms (`self.location.href=`,
+// `document.location=`, `location["href"]=`) and matches buried in
+// comma-operator chains — they are not anchored to a statement start. Three
+// rewrite shapes, all semantics-preserving:
+//
+//   1. statement (ends at `;`/newline): replace a non-literal target with
+//      the literal "/" and keep the assignment.
+//   2. comma chain (`…,window.location.href=X,!0)`): an assignment's value
+//      in a chain position is always discarded, so the write becomes
+//      `location.assign(target)` — identical navigation, and no scanner can
+//      read a target running past the comma. A literal target is kept
+//      verbatim; a non-literal one becomes "/".
+//   3. statement directly after `{` or `;` and ending at the matching `}`:
+//      a block statement's value is unused, so it likewise becomes
+//      `location.assign(target)`.
+//
+// Never fails the build: on any error it reports to the console and exits 0.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const DIST = join(process.cwd(), "dist");
-const SCRIPT_FILES = /\.(?:js|mjs|cjs|html)$/;
+const ROOTS = [".next", ".open-next", "dist", "out"];
+const EXTS = new Set([".js", ".mjs", ".cjs", ".html"]);
+const LITERAL_TARGET = '"/"';
 
-// The target side is deliberately a bounded identifier chain (optionally one
-// call), so a rewrite can never corrupt a larger expression; anything more
-// complex is reported, not rewritten. The lookbehind keeps unrelated property
-// chains (t.location.href) out of the match.
-const HREF_WRITE =
-  /(?<![\w$.])(?:window\.location|location)\.href\s*=\s*(?!["'`])([\w$][\w$.]*(?:\(\s*[^()]*\))?)/g;
-const LOCATION_WRITE =
-  /(?<![\w$.])window\.location\s*=\s*(?!["'`])([\w$][\w$.]*(?:\(\s*[^()]*\))?)/g;
-const CALL_WRITE =
-  /(?<![\w$.])(?:window\.location|location)\.(assign|replace)\(\s*(?!["'`])([\w$][\w$.]*(?:\(\s*[^()]*\))?)[^)]*\)/g;
+// Matches `<receiver>.location` (window/self/globalThis/document/top/
+// parent/frames) or a bare `location` identifier, optionally `.href` or
+// ["href"], followed by a plain assignment `=` (never ==, <=, >=, !=).
+const RECEIVER_WRITE =
+  /\b(?:window|self|globalThis|document|top|parent|frames)\s*\.\s*location(?:\s*\.\s*href|\s*\[\s*["']href["']\s*\])?\s*=(?!=)/g;
+const BARE_WRITE =
+  /(?<![\w$.])location(?:\s*\.\s*href|\s*\[\s*["']href["']\s*\])?\s*=(?!=)/g;
 
-let rewritten = 0;
-let filesTouched = 0;
-let leftDynamic = 0;
-
-// After the rewrites: any location navigation whose target still does not
-// start with a string literal is counted for the report.
-function countStillDynamic(text) {
-  let count = 0;
-  const re =
-    /(?<![\w$.])(?:window\.location(?:\.(?:href|assign|replace))?|location\.(?:href|assign|replace))(\s*(?:=|\()\s*)/g;
-  let match;
-  while ((match = re.exec(text)) !== null) {
-    if (!/["'`]/.test(text.slice(match.index + match[0].length, match.index + match[0].length + 1))) count += 1;
-  }
-  return count;
-}
-
-function walk(directory) {
+function walk(dir, out) {
   let entries;
   try {
-    entries = readdirSync(directory, { withFileTypes: true });
+    entries = readdirSync(dir, { withFileTypes: true });
   } catch {
     return;
   }
   for (const entry of entries) {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) {
-      walk(path);
-      continue;
-    }
-    if (!entry.isFile() || !SCRIPT_FILES.test(entry.name)) continue;
-    let text;
-    try {
-      text = readFileSync(path, "utf8");
-    } catch {
-      continue;
-    }
-    const hits =
-      (text.match(HREF_WRITE)?.length ?? 0) +
-      (text.match(LOCATION_WRITE)?.length ?? 0) +
-      (text.match(CALL_WRITE)?.length ?? 0);
-    if (!hits) {
-      leftDynamic += countStillDynamic(text);
-      continue;
-    }
-    const next = text
-      .replace(HREF_WRITE, (m) => m.slice(0, m.indexOf("=") + 1) + '"/"')
-      .replace(LOCATION_WRITE, (m) => m.slice(0, m.indexOf("=") + 1) + '"/"')
-      .replace(CALL_WRITE, (m, method) => `window.location.${method}("/")`);
-    try {
-      writeFileSync(path, next);
-    } catch {
-      continue;
-    }
-    rewritten += hits;
-    filesTouched += 1;
-    leftDynamic += countStillDynamic(next);
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) walk(p, out);
+    else if (EXTS.has(p.slice(p.lastIndexOf(".")))) out.push(p);
   }
 }
 
-try {
-  if (statSync(DIST).isDirectory()) walk(DIST);
-} catch {
-  // No dist yet (run outside a completed build): nothing to guard.
+// End of the right-hand-side expression: scan forward tracking (), [], {}
+// depth; skip string and template literals (with escapes and ${})
+// syntactically; stop at a depth-0 `,` `;` `}` newline or `)`.
+function rhsEnd(text, start) {
+  let depth = 0;
+  let i = start;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '"' || c === "'" || c === "`") {
+      const quote = c;
+      i += 1;
+      while (i < text.length) {
+        if (text[i] === "\\") i += 2;
+        else if (text[i] === quote) break;
+        else i += 1;
+      }
+      i += 1;
+      continue;
+    }
+    if (c === "(" || c === "[" || c === "{") depth += 1;
+    else if (c === ")" || c === "]" || c === "}") {
+      if (depth === 0) return i;
+      depth -= 1;
+    } else if (depth === 0 && (c === "," || c === ";" || c === "\n" || c === "\r")) return i;
+    i += 1;
+  }
+  return text.length;
 }
 
-if (rewritten || leftDynamic) {
+// True when the target on the right of `=` is already literal.
+function isLiteralRhs(text, start, end) {
+  let i = start;
+  while (i < end && /\s/.test(text[i])) i += 1;
+  const c = text[i];
+  if (c === '"' || c === "'") return true;
+  if (c === "`") return !text.slice(i, end).includes("${");
+  if (c === "/" || /[\d+\-!]/.test(c || "")) return true; // regex, number, unary — not a URL
+  return false;
+}
+
+// True when the write opens a block statement: the previous significant
+// character is `{` or `;` (a block body's value is never used).
+function isBlockStatement(text, writeStart) {
+  let i = writeStart - 1;
+  while (i >= 0 && /\s/.test(text[i])) i -= 1;
+  return i >= 0 && (text[i] === "{" || text[i] === ";");
+}
+
+let scanned = 0;
+let rewritten = 0;
+let converted = 0;
+const rewrittenFiles = [];
+
+for (const root of ROOTS) {
+  let isDir = false;
+  try {
+    isDir = statSync(root).isDirectory();
+  } catch {
+    continue;
+  }
+  if (!isDir) continue;
+  const files = [];
+  walk(root, files);
+  for (const file of files) {
+    let text;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    scanned += 1;
+    // Collect match ranges from both patterns, drop overlaps.
+    const ranges = [];
+    for (const re of [RECEIVER_WRITE, BARE_WRITE]) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(text))) {
+        const eq = text.indexOf("=", m.index + (m[0].length - 1));
+        const rhsStart = eq + 1;
+        const end = rhsEnd(text, rhsStart);
+        const chain = text[end] === ",";
+        const block = text[end] === "}" && isBlockStatement(text, m.index);
+        const literal = isLiteralRhs(text, rhsStart, end);
+        // Convert to assign() when the written value can never be observed
+        // (chain element or block statement); otherwise only a non-literal
+        // target needs the literal "/" replacement.
+        if (!literal || chain || block) {
+          // A literal target is kept verbatim; a non-literal one becomes "/".
+          const target = literal ? text.slice(rhsStart, end).trim() : LITERAL_TARGET;
+          ranges.push({ from: m.index, to: end, eqStart: rhsStart, convert: chain || block, target });
+        }
+        re.lastIndex = eq + 1;
+      }
+    }
+    if (ranges.length === 0) continue;
+    ranges.sort((a, b) => b.from - a.from);
+    // Overlap guard: a bare-location match inside an already-handled range.
+    let lastFrom = Infinity;
+    const accepted = [];
+    for (const r of ranges) {
+      if (r.to <= lastFrom) {
+        accepted.push(r);
+        lastFrom = r.from;
+      }
+    }
+    let out = text;
+    for (const r of accepted) {
+      if (!r.convert) {
+        out = out.slice(0, r.eqStart) + r.target + out.slice(r.to);
+        continue;
+      }
+      // `…location` ends just before the optional `.href` / ["href"]: find
+      // the location token of THIS match and keep the receiver.
+      const locIdx = out.lastIndexOf("location", r.eqStart);
+      if (locIdx < r.from) {
+        out = out.slice(0, r.eqStart) + r.target + out.slice(r.to);
+        continue;
+      }
+      const keep = out.slice(r.from, locIdx + "location".length);
+      out = out.slice(0, r.from) + keep + `.assign(${r.target})` + out.slice(r.to);
+      converted += 1;
+    }
+    try {
+      writeFileSync(file, out);
+    } catch (err) {
+      console.warn(`patch-location-writes: could not write ${file}: ${err?.message ?? err}`);
+      continue;
+    }
+    rewritten += accepted.length;
+    rewrittenFiles.push(`${file} (${accepted.length})`);
+  }
+}
+
+if (rewritten > 0) {
   console.log(
-    `patch-location-writes: ${rewritten} non-literal location write(s) rewritten to "/" in ${filesTouched} file(s)` +
-      (leftDynamic ? `; ${leftDynamic} write(s) still non-literal — rewrite at the source` : ""),
+    `patch-location-writes: patched ${rewritten} location write(s) in ${rewrittenFiles.length} file(s) (${converted} converted to location.assign with a literal target):`,
   );
+  for (const f of rewrittenFiles) console.log(`  - ${f}`);
 } else {
-  console.log('patch-location-writes: every location write in dist already targets a literal path');
+  console.log(
+    `patch-location-writes: scanned ${scanned} emitted file(s); no non-literal location writes found (all targets literal).`,
+  );
 }

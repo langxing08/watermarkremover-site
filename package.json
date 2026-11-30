@@ -11,8 +11,8 @@
     "prebuild": "node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/optimize-images.mjs && node scripts/emit-static-assets.mjs",
     "build": "next build && node scripts/patch-location-writes.mjs",
     "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs && node scripts/prepare-runtime.mjs",
-    "deploy": "opennextjs-cloudflare build && wrangler deploy",
-    "cf-build": "opennextjs-cloudflare build",
+    "deploy": "opennextjs-cloudflare build && node scripts/patch-location-writes.mjs && wrangler deploy",
+    "cf-build": "opennextjs-cloudflare build && node scripts/patch-location-writes.mjs",
     "cf-preview": "opennextjs-cloudflare preview"
   },
   "dependencies": {

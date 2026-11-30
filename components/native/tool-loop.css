@@ -45,8 +45,15 @@
   margin: 0;
 }
 
-.toolcard .loop-rail .actions {
+/* the licence credit always takes its own line under the thumbs: wrapped
+   inline it read as overlapping a thumbnail */
+.toolcard .examples .example-credit {
+  flex-basis: 100%;
+}
+
+.toolcard .loop-rail .actions.download-row {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
@@ -76,7 +83,14 @@
 
 @media (min-width: 1024px) {
   .toolcard .loop-result {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
+  }
+
+  /* the editing canvas is hidden once the result exists, so the figure can
+     take the taller share of the screen while the whole loop stays well
+     under 900px at 1440x900 */
+  .toolcard .loop-figure img {
+    max-height: 380px;
   }
 }

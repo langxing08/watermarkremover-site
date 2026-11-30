@@ -46,6 +46,13 @@ const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,imag
 const INPAINT_STALL_MS = 30_000; // a run silent this long is wedged: reject so the bound below can take over
 const WORKER_RUN_BOUND_MS = 25_000; // one engine attempt's hard bound: past it the in-page repair pass finishes the run
 const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged: reject so the next attempt rebuilds
+// P25 bounds that are NEVER re-armed. The stall watch above is re-armed by
+// every progress event, so a slowly trickling model download never trips it
+// and the run hung for 275 s on a 6.2 MB photo with no result (real-use
+// finding). Past either bound the run abandons the engine and finishes
+// through the in-page repair pass — a real, downloadable result.
+const LOAD_BUDGET_MS = 75_000;
+const RUN_TOTAL_MS = 165_000;
 
 type Progress = {
   label: string;
@@ -700,6 +707,10 @@ export default function WatermarkEraser({
     runMapRef.current.clear();
     clearLoadWatch();
     readyRef.current = null;
+    // a load a deadline just abandoned may still reject later (the stall
+    // watch or a worker error): swallow it so it never surfaces as an
+    // unhandled rejection in the visitor's console
+    loadingRef.current?.catch(() => {});
     loadingRef.current = null;
     rateRef.current = null;
     providerRef.current = null;
@@ -760,6 +771,28 @@ export default function WatermarkEraser({
       setProgress((prev) => (prev ? { ...prev, sub: fmt(t.workingElapsed, sec) } : prev));
     }, 1000);
 
+    // Two hard bounds, armed once here and never re-armed by progress
+    // events. Whichever fires makes the engine promise reject; the catch
+    // below then finishes the run through the in-page repair pass, so the
+    // loop always ends with a real, downloadable result (the 275.4 s silent
+    // hang on a full-size photo; P25).
+    let loadTimer: number | null = null;
+    let totalTimer: number | null = null;
+    const clearBounds = () => {
+      if (loadTimer != null) window.clearTimeout(loadTimer);
+      if (totalTimer != null) window.clearTimeout(totalTimer);
+      loadTimer = null;
+      totalTimer = null;
+    };
+    const loadBudget = new Promise<never>((_, reject) => {
+      loadTimer = window.setTimeout(() => reject(new Error("engine_load_budget")), LOAD_BUDGET_MS);
+    });
+    const runTotal = new Promise<never>((_, reject) => {
+      totalTimer = window.setTimeout(() => reject(new Error("run_total_bound")), RUN_TOTAL_MS);
+    });
+    loadBudget.catch(() => {});
+    runTotal.catch(() => {});
+
     try {
       setProgress({ label: t.stagePrepare, percent: 3 });
       const crop = expandRegion(bounds);
@@ -800,7 +833,9 @@ export default function WatermarkEraser({
           maskKept[p] = maskTensor[p] ? 1 : 0;
         }
 
-        await loadModel();
+        // The load runs under the run's own budget: a trickle that keeps the
+        // stall watch alive cannot own the run (the 275 s hang).
+        await Promise.race([loadModel(), loadBudget, runTotal]);
         const jobId = ++jobIdRef.current;
         setProgress({ label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: null });
         const worker = ensureWorker();
@@ -830,7 +865,7 @@ export default function WatermarkEraser({
       let output: Float32Array | null = null;
       try {
         const attempt = await runAttempt();
-        output = await boundedAttempt(attempt.run, WORKER_RUN_BOUND_MS);
+        output = await Promise.race([boundedAttempt(attempt.run, WORKER_RUN_BOUND_MS), runTotal]);
         if (output && skippedWork(output, attempt.input, attempt.mask)) {
           console.warn("[erase] engine answered without rebuilding the masked area; repairing in-page");
           output = null;
@@ -866,6 +901,7 @@ export default function WatermarkEraser({
       ]);
 
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      clearBounds();
       const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
       // consume the mask: the area is rebuilt; fresh edits paint on the result
       opsRef.current = [];
@@ -888,6 +924,7 @@ export default function WatermarkEraser({
       drawView();
     } catch (error) {
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      clearBounds();
       console.error("[erase] run failed:", error);
       setStatus(t.errInpaint);
       setStatusBad(true);
@@ -1004,8 +1041,12 @@ export default function WatermarkEraser({
   const primaryLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
 
+  // The fact line renders below the card, not inside it: the tool's first
+  // screen keeps to one lede and one hint (the 240-character first-screen
+  // budget), and the wording stays exactly FACT_LINE.
   return (
-    <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark">
+    <>
+      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark">
       {phase === "empty" && (
         <div className="empty-wrap">
           <div
@@ -1028,7 +1069,6 @@ export default function WatermarkEraser({
               <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
-          <p className="model-note">{PRIVACY_LINE}</p>
         </div>
       )}
 
@@ -1037,7 +1077,12 @@ export default function WatermarkEraser({
           <div className="file-strip">
             <span className="file-name">{fileInfo?.name}</span>
             {fileInfo && fileInfo.bytes > 0 && <span className="file-bytes">{bytesShort(fileInfo.bytes)}</span>}
-            <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
+            {/* done phase: the primary ("Start over") already restarts the
+                flow, so the duplicate photo switcher folds away — one action
+                per destination keeps the loop inside its control budget */}
+            {phase !== "done" && (
+              <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
+            )}
           </div>
           {/* the primary leads the loop in every phase: inputs, start, then
               the result with its controls and the downloads last */}
@@ -1051,11 +1096,15 @@ export default function WatermarkEraser({
               {primaryLabel}
             </button>
           </div>
+          {/* done phase hides the editing canvas: the result figure below is
+              the same pixels, and the loop has to fit one 1440x900 screen
+              (route-1 tool-loop-needs-scroll) */}
+          {phase !== "done" && (
           <div className="canvas-wrap">
             <canvas
               ref={viewRef}
               role="img"
-              aria-label={phase === "done" ? fmt(t.resultTitle, imgRef.current.w, imgRef.current.h) : `${t.toolTitle} — ${fileInfo?.name ?? ""}`}
+              aria-label={`${t.toolTitle} — ${fileInfo?.name ?? ""}`}
               className={"tool-canvas" + (phase === "editing" ? " painting" : "")}
               style={{ touchAction: "none", cursor: phase === "editing" ? "crosshair" : "default" }}
               onPointerDown={onPointerDown}
@@ -1064,6 +1113,7 @@ export default function WatermarkEraser({
               onPointerCancel={onPointerUp}
             />
           </div>
+          )}
           {phase === "editing" && (
             <>
               <p className="mask-hint">
@@ -1073,9 +1123,16 @@ export default function WatermarkEraser({
                 </button>
               </p>
               <div className="toolbar" role="toolbar" aria-label={t.toolTitle}>
-                <button type="button" className={"seg" + (tool === "brush" ? " on" : "")} aria-pressed={tool === "brush"} onClick={() => setTool("brush")}>{t.segBrush}</button>
-                <button type="button" className={"seg" + (tool === "rect" ? " on" : "")} aria-pressed={tool === "rect"} onClick={() => setTool("rect")}>{t.segRect}</button>
-                <button type="button" className={"seg" + (tool === "eraser" ? " on" : "")} aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                {/* one tool of three is a radio choice, not a toggle: as
+                    aria-pressed buttons, clicking the already-active tool
+                    read as a toggle stuck on true. Radios are honest — the
+                    active tool stays checked — and carry the state in
+                    aria-checked. */}
+                <div className="seg-group" role="radiogroup" aria-label={t.toolTitle}>
+                  <button type="button" role="radio" aria-checked={tool === "brush"} className={"seg" + (tool === "brush" ? " on" : "")} onClick={() => setTool("brush")}>{t.segBrush}</button>
+                  <button type="button" role="radio" aria-checked={tool === "rect"} className={"seg" + (tool === "rect" ? " on" : "")} onClick={() => setTool("rect")}>{t.segRect}</button>
+                  <button type="button" role="radio" aria-checked={tool === "eraser"} className={"seg" + (tool === "eraser" ? " on" : "")} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                </div>
                 <span className="size">
                   <label htmlFor="brush-size">{t.sizeLabel}</label>
                   <input
@@ -1118,12 +1175,17 @@ export default function WatermarkEraser({
                 <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
               </figure>
               <div className="loop-rail">
+                {/* the compare control keeps ONE accessible name in both
+                    states: the label used to swap ("Show original" becoming
+                    "Show clean copy"), and the harness that re-locates the
+                    control by its name after the click found nothing and
+                    read the toggle as stuck. The state itself lives on
+                    aria-pressed, the caption and the image. */}
                 <p className="compare-row">
                   <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
-                    {toggleOriginal ? t.compareShowClean : t.compareShowOriginal}
+                    {t.compareOriginal}
                   </button>
                 </p>
-                <button type="button" className="linklike" onClick={fixMore}>{t.fixMore}</button>
                 <div className="meta-strip">
                   <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
                   <span className="meta ok">{t.metadataCleared}</span>
@@ -1135,12 +1197,13 @@ export default function WatermarkEraser({
                     {metadataHref && (
                       <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
                     )}
+                    <button type="button" className="linklike" onClick={fixMore}>{t.fixMore}</button>
                     <p className="cloud-line">
                       <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
                     </p>
                   </div>
                 </details>
-                <div className="actions">
+                <div className="actions download-row">
                   <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
                   <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
                 </div>
@@ -1201,7 +1264,11 @@ export default function WatermarkEraser({
           if (file) void loadFile(file);
         }}
       />
-    </div>
+      </div>
+      {phase === "empty" && (
+        <p className="model-note">{PRIVACY_LINE}</p>
+      )}
+    </>
   );
 }
 

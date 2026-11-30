@@ -64,6 +64,7 @@ export type UiStrings = {
   compareHint: string;
   compareShowOriginal: string;
   compareShowClean: string;
+  compareOriginal: string;
   download: string;
   exportJpg: string;
   fixMore: string;
@@ -236,6 +237,7 @@ export const enUS: UiStrings = {
   compareHint: "Hold to see the original",
   compareShowOriginal: "Show original",
   compareShowClean: "Show clean copy",
+  compareOriginal: "Compare with original",
   download: "Download result",
   exportJpg: "Export clean copy",
   fixMore: "Fix more areas",
