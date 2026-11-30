@@ -8,6 +8,7 @@ import { fmt, bytesShort } from "./fmt";
 
 import { useCallback, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
+import { FACT_LINE } from "./fact-line";
 
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
 
@@ -653,6 +654,22 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
     }
   }, [load, t]);
 
+  const loadMetaExample = useCallback(async () => {
+    setStatus(null);
+    setStatusBad(false);
+    try {
+      const res = await fetch("/images/examples/metadata-sample.jpg");
+      if (!res.ok) throw new Error(`example fetch ${res.status}`);
+      const blob = await res.blob();
+      // Hand the tool the sample as a real File so the report is computed
+      // from the sample's own bytes (EXIF, format, size all real).
+      choose(new File([blob], "camera-sample.jpg", { type: blob.type || "image/jpeg" }));
+    } catch {
+      setStatus(t.errDecode);
+      setStatusBad(true);
+    }
+  }, [choose, t]);
+
   const r = load?.report;
   const metaLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.reportExportWorking : phase === "report" ? t.reportAnother : t.reportPrimary;
   const metaDim = phase === "working";
@@ -676,7 +693,24 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
         >
           <h3>{t.reportRead}</h3>
           <p>{t.dropHere}</p>
-          <p className="fine">{t.reportClean}</p>
+          <p className="fine">{FACT_LINE}</p>
+        </div>
+      )}
+      {phase !== "working" && (
+        <div className="examples-block">
+          <div className="examples">
+            <span>{t.examplesLine}</span>
+            <button
+              type="button"
+              className="thumb"
+              data-shipsite-example="/images/examples/metadata-sample.jpg"
+              onClick={() => void loadMetaExample()}
+            >
+              <img src="/images/examples/metadata-sample.jpg" alt="" />
+              <span className="thumb-label">{t.exampleMetaAlt}</span>
+            </button>
+          </div>
+          <p className="fine example-credit" data-shipsite-example-credit>{t.exampleMetaCredit}</p>
         </div>
       )}
       {phase === "ready" && pendingFile && (

@@ -80,3 +80,8 @@
     align-items: start;
   }
 }
+
+/* example thumbs: visible label + licence credit (P18/D20) */
+.examples-block { margin-top: 12px; }
+.examples-block .thumb-label { display: block; margin-top: 4px; font-size: 11px; line-height: 1.35; color: #5a6672; max-width: 136px; overflow-wrap: anywhere; }
+.examples-block .example-credit { margin-top: 6px; color: #5a6672; }

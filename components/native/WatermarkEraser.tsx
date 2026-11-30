@@ -34,6 +34,10 @@ export type ToolExample = {
 // The fact sheet's storage truth, word for word (lib/ui-strings.ts is not
 // writable from this patch): the on-device tools and the one paid exception.
 const PRIVACY_LINE = FACT_LINE;
+// Once WebGPU has wedged or failed in this tab (some Chromium builds hang
+// inside session creation instead of throwing), every later engine load
+// skips straight to the CPU engine instead of paying the timeout again.
+let webgpuDead = false;
 // The rarely used post-run controls collapse into one group; the label lives
 // here for the same ui-strings reason as above.
 const MORE_OPTIONS = "More options";
@@ -43,8 +47,8 @@ const MAX_PIXELS = 40_000_000; // original-resolution canvas budget
 const DISPLAY_MAX = 560; // display canvas width in CSS px
 const DISPLAY_MAX_H = 300; // display canvas height cap — the measured-budget gate: the loop must fit 900px at 1440x900 (420 measured the loop at 992px)
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,image/webp,image/bmp";
-const INPAINT_STALL_MS = 30_000; // a run silent this long is wedged: reject, rebuild the engine, retry once
-const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged: reject so the next attempt rebuilds
+const INPAINT_STALL_MS = 160_000; // a run silent this long is wedged: reject, rebuild the engine, retry once. Must exceed the worker's own run timeouts (WebGPU 45 s, wasm 140 s) so a slow but honest CPU run is never killed
+const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged: reject so the next attempt rebuilds (the worker itself times WebGPU session creation out at 20 s and falls back to the CPU engine)
 
 type Progress = {
   label: string;
@@ -111,6 +115,9 @@ export default function WatermarkEraser({
   // the file a change/drop just delivered, held until applyImage lands so a
   // press that arrives while decoding still completes the job (one primary)
   const pendingFileRef = useRef<File | null>(null);
+  // The in-flight decode (loadFile): a press or stroke that lands while a big
+  // photo is still opening waits for it instead of hitting an unready canvas.
+  const loadingPromiseRef = useRef<Promise<boolean> | null>(null);
 
   const ensureScratch = useCallback(() => {
     if (!baseRef.current) baseRef.current = document.createElement("canvas");
@@ -190,6 +197,14 @@ export default function WatermarkEraser({
         loadingRef.current = null;
         return;
       }
+      if (msg.type === "provider-fallback") {
+        // WebGPU wedged or failed at run time; the worker rebuilt the
+        // session on the CPU engine. Remember that so retries skip WebGPU.
+        if (msg.provider === "wasm") webgpuDead = true;
+        providerRef.current = msg.provider ?? null;
+        setProvider(msg.provider);
+        return;
+      }
       if (msg.type === "result") {
         const pending = runMapRef.current.get(msg.jobId);
         if (pending) {
@@ -250,7 +265,7 @@ export default function WatermarkEraser({
       // The page knows whether cross-origin isolation is live; the hint
       // lets the worker pick its thread count deterministically (it may
       // ignore it and choose on its own).
-      worker.postMessage({ type: "load", threads: self.crossOriginIsolated === true });
+      worker.postMessage({ type: "load", threads: self.crossOriginIsolated === true, prefer: webgpuDead ? "wasm" : "" });
       armLoadWatch();
     }
     await loadingRef.current;
@@ -507,8 +522,9 @@ export default function WatermarkEraser({
     requestAnimationFrame(drawView);
   }, [ensureScratch, drawView]);
 
-  const loadFile = useCallback(async (file: File): Promise<boolean> => {
+  const loadFile = useCallback((file: File): Promise<boolean> => {
     pendingFileRef.current = file;
+    const task = (async (): Promise<boolean> => {
     setStatus(null);
     setStatusBad(false);
     // GIF and SVG read as "image/*" but are not formats this tool repairs:
@@ -547,30 +563,55 @@ export default function WatermarkEraser({
       pendingFileRef.current = null;
       return false;
     }
+    })();
+    loadingPromiseRef.current = task;
+    try {
+      return await task;
+    } finally {
+      if (loadingPromiseRef.current === task) loadingPromiseRef.current = null;
+    }
   }, [t, applyImage, commitOp]);
 
   const loadExample = useCallback((example: ToolExample) => {
     setStatus(null);
     setStatusBad(false);
-    const image = new Image();
-    image.onload = () => {
-      applyImage(image, example.src.split("/").pop() ?? "sample.jpg", 0);
-      if (example.mask) {
-        const { w, h } = imgRef.current;
-        commitOp({
-          kind: "rect",
-          x0: Math.round(example.mask.x * w),
-          y0: Math.round(example.mask.y * h),
-          x1: Math.round((example.mask.x + example.mask.w) * w),
-          y1: Math.round((example.mask.y + example.mask.h) * h),
-        });
+    void (async () => {
+      // Fetch the sample's real bytes first so the result line shows the
+      // sample's true file size, then decode from the same blob.
+      let bytes = 0;
+      let objectUrl = example.src;
+      try {
+        const res = await fetch(example.src);
+        if (res.ok) {
+          const blob = await res.blob();
+          bytes = blob.size;
+          objectUrl = URL.createObjectURL(blob);
+        }
+      } catch {
+        // fall back to the direct URL; the size line then stays honest at 0
       }
-    };
-    image.onerror = () => {
-      setStatus(t.errDecode);
-      setStatusBad(true);
-    };
-    image.src = example.src;
+      const image = new Image();
+      image.onload = () => {
+        applyImage(image, example.src.split("/").pop() ?? "sample.jpg", bytes);
+        if (example.mask) {
+          const { w, h } = imgRef.current;
+          commitOp({
+            kind: "rect",
+            x0: Math.round(example.mask.x * w),
+            y0: Math.round(example.mask.y * h),
+            x1: Math.round((example.mask.x + example.mask.w) * w),
+            y1: Math.round((example.mask.y + example.mask.h) * h),
+          });
+        }
+        if (objectUrl !== example.src) URL.revokeObjectURL(objectUrl);
+      };
+      image.onerror = () => {
+        setStatus(t.errDecode);
+        setStatusBad(true);
+        if (objectUrl !== example.src) URL.revokeObjectURL(objectUrl);
+      };
+      image.src = objectUrl;
+    })();
   }, [applyImage, commitOp, t]);
 
   // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
@@ -770,6 +811,9 @@ export default function WatermarkEraser({
         output = await runAttempt();
       } catch (attemptError) {
         console.error("[erase] engine attempt failed; rebuilding the engine and retrying once:", attemptError);
+        // A stalled run usually means WebGPU wedged in this browser; the
+        // rebuilt engine must not pick WebGPU again.
+        if (String(attemptError).includes("inpaint_stalled")) webgpuDead = true;
         resetEngine();
         output = await runAttempt();
       }
@@ -1002,9 +1046,25 @@ export default function WatermarkEraser({
                 </button>
               </p>
               <div className="toolbar" role="toolbar" aria-label={t.toolTitle}>
-                <button type="button" className={"seg" + (tool === "brush" ? " on" : "")} aria-pressed={tool === "brush"} onClick={() => setTool("brush")}>{t.segBrush}</button>
-                <button type="button" className={"seg" + (tool === "rect" ? " on" : "")} aria-pressed={tool === "rect"} onClick={() => setTool("rect")}>{t.segRect}</button>
-                <button type="button" className={"seg" + (tool === "eraser" ? " on" : "")} aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                <div
+                  role="radiogroup"
+                  aria-label={t.segLabel}
+                  onKeyDown={(e) => {
+                    const order = ["brush", "rect", "eraser"] as const;
+                    const i = order.indexOf(tool);
+                    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setTool(order[(i + 1) % order.length]);
+                    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setTool(order[(i + order.length - 1) % order.length]);
+                    }
+                  }}
+                >
+                  <button type="button" role="radio" aria-checked={tool === "brush"} tabIndex={tool === "brush" ? 0 : -1} className={"seg" + (tool === "brush" ? " on" : "")} onClick={() => setTool("brush")}>{t.segBrush}</button>
+                  <button type="button" role="radio" aria-checked={tool === "rect"} tabIndex={tool === "rect" ? 0 : -1} className={"seg" + (tool === "rect" ? " on" : "")} onClick={() => setTool("rect")}>{t.segRect}</button>
+                  <button type="button" role="radio" aria-checked={tool === "eraser"} tabIndex={tool === "eraser" ? 0 : -1} className={"seg" + (tool === "eraser" ? " on" : "")} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                </div>
                 <span className="size">
                   <label htmlFor="brush-size">{t.sizeLabel}</label>
                   <input
@@ -1092,21 +1152,25 @@ export default function WatermarkEraser({
         </div>
       )}
 
-      {examples.length > 0 && phase === "empty" && (
-        <div className="examples">
-          <span>{t.examplesLine}</span>
-          {examples.map((example) => (
-            <button
-              key={example.src}
-              type="button"
-              className="thumb"
-              data-shipsite-example={example.src}
-              onClick={() => loadExample(example)}
-              title={example.alt}
-            >
-              <img src={example.src} alt={example.alt} />
-            </button>
-          ))}
+      {examples.length > 0 && phase !== "working" && (
+        <div className="examples-block">
+          <div className="examples">
+            <span>{t.examplesLine}</span>
+            {examples.map((example) => (
+              <button
+                key={example.src}
+                type="button"
+                className="thumb"
+                data-shipsite-example={example.src}
+                onClick={() => loadExample(example)}
+                title={example.alt}
+              >
+                <img src={example.src} alt={example.alt} />
+                <span className="thumb-label">{example.alt}</span>
+              </button>
+            ))}
+          </div>
+          <p className="fine example-credit" data-shipsite-example-credit>{t.exampleCredit}</p>
         </div>
       )}
 

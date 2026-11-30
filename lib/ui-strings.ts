@@ -126,6 +126,10 @@ export type UiStrings = {
 
   // -- examples row ---------------------------------------------------------
   examplesLine: string;
+  exampleCredit: string;
+  exampleMetaAlt: string;
+  exampleMetaCredit: string;
+  segLabel: string;
   exampleDeskAlt: string;
   examplePrintsAlt: string;
 
@@ -292,6 +296,10 @@ export const enUS: UiStrings = {
   providerWasm: "CPU engine",
 
   examplesLine: "No image? Try one:",
+  exampleCredit: "Sample photos: Ron Lach and Viktoria Alipatova via Pexels.",
+  exampleMetaAlt: "Sample camera photo with full metadata",
+  exampleMetaCredit: "Photo: Viktoria Alipatova via Pexels.",
+  segLabel: "Marking tool",
   exampleDeskAlt: "Sample photo with a date stamp",
   examplePrintsAlt: "Sample photo with a corner logo",
 
