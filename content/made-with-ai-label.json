@@ -1,0 +1,49 @@
+{
+  "title": "The “Made with AI” Label: Why Photos Get It, What You Can Do",
+  "description": "Instagram's 'AI info' and Pinterest's 'AI modified' labels come from metadata and detection. Learn what triggers them and what you can honestly change.",
+  "h1": "The “made with AI” label on your photo",
+  "heroText": "Platforms label photos they think are AI-made: Instagram and Facebook attach an “AI info” label, Pinterest marks pins “AI modified”. The labels come from two kinds of signals — provenance metadata inside the file, and the platform's own classifier. This page explains both, and the metadata half is something you can clean before you upload, free, in your browser.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Check your photo's metadata",
+      "href": "/remove-metadata-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "When a generator signs its output, the file carries C2PA content credentials and IPTC digital-source tags; [Meta's transparency center](https://transparency.meta.com/) documents that its systems read such industry metadata, and [Pinterest](https://help.pinterest.com/) labels pins it detects as AI-modified. A file edited by an AI tool — even partially — can carry those tags afterwards, which is how ordinary retouched photos pick up an AI label."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "If your photo was AI-edited and carries provenance tags you did not know about:\n\n1. Drop it in and read the metadata report — C2PA and AI-trace rows are listed explicitly.\n2. Export the clean copy: the provenance tags are stripped, pixels untouched.\n3. Upload the clean file.\n\nThat removes the metadata signal. A platform's classifier can still decide on its own — nothing you do to the file changes that."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Removing metadata cannot remove a label a classifier has already decided to apply, and platforms keep improving their detection. The honest framing: metadata cleanup removes one documented signal the platform reads; it is not a cloak against detection. See [Meta's own explanation](https://transparency.meta.com/) of how labels are applied."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why did my normal photo get an AI label?",
+      "answer": "Most often because an editing step used AI — a background remover, a generative fill, a filter — and the tool's metadata stayed in the file. Strip the provenance tags and re-upload; if the label persists, the platform's classifier flagged the pixels themselves."
+    },
+    {
+      "question": "Does this page remove the Instagram AI tag?",
+      "answer": "It removes the metadata that feeds it. The label itself is applied by the platform after upload, and no file edit can guarantee removal of that decision — be wary of any tool promising otherwise."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

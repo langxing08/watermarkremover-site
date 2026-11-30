@@ -7,6 +7,7 @@ import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
 import { Md } from "./md";
+import { FACT_LINE } from "./fact-line";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -46,7 +47,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
         <section className="stage">
           <div className="hero">
             <h1>{content.h1}</h1>
-            {content.heroText && <Md text={content.heroText} className="lede" />}
+            {heroLead && <Md text={heroLead} className="lede" />}
           </div>
           <WatermarkEraser strings={t} examples={examples} metadataHref="#tool" />
           {heroRest && <Md text={heroRest} className="hero-rest" />}
@@ -63,6 +64,8 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 <div className="secondary-tool">
                   <MetadataReport strings={t} />
                 </div>
+                {/* the fact sheet's storage truth, word for word */}
+                <Md className="body-md fact-note" text={FACT_LINE} />
               </section>
             );
           }
@@ -78,7 +81,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                         {s.steps.map((st, i) => (
                           <li key={st.title ?? i}>
                             <h3>{st.title}</h3>
-                            <p>{st.body}</p>
+                            {st.body ? <Md text={st.body} /> : null}
                           </li>
                         ))}
                       </ol>

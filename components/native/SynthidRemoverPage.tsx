@@ -66,7 +66,7 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
                           {i + 1}
                         </span>
                         <h3>{st.title}</h3>
-                        <p>{st.body}</p>
+                        {st.body ? <Md text={st.body} /> : null}
                       </li>
                     ))}
                   </ol>
@@ -107,9 +107,9 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
             <div className="faq-list">
               {content.faq.map((qa, i) => (
                 <details className="faq-item" key={qa.question ?? i}>
-                  <summary>{qa.question}</summary>
-                  <p>{qa.answer}</p>
-                </details>
+                      <summary>{qa.question}</summary>
+                      {qa.answer ? <Md text={qa.answer} /> : null}
+                    </details>
               ))}
             </div>
           </section>

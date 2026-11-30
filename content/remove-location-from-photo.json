@@ -1,0 +1,49 @@
+{
+  "title": "Remove Location From Photos (GPS EXIF) — Free, In-Browser",
+  "description": "Remove GPS location data from photos before sharing. See which coordinates your EXIF carries, then strip them in the browser.",
+  "h1": "Remove location data from a photo",
+  "heroText": "Every photo shot with location services on carries GPS coordinates in its EXIF block — exact longitude and latitude, sometimes altitude. Drop the photo here to see whether it has location data, then export a clean copy with the GPS block gone. Free, in your browser, no sign-up; only an optional paid cloud refine sends a file to our server.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "What EXIF data is",
+      "href": "/what-is-exif-data/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "GPS coordinates live in the EXIF block as latitude, longitude and timestamp, written the moment the shutter fires if the camera app has location permission. Sharing the original file — by email, AirDrop or a file upload — hands the recipient the coordinates. Some platforms strip them, some do not; you only control the file you send."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "1. Drop the photo in.\n2. Open the metadata report: if a GPS block exists, you will see the coordinates listed under EXIF.\n3. Export the clean copy — the GPS block, and every other tag, is stripped.\n4. The pixels are untouched: same resolution, same quality."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Removing GPS from the file does not change where you took the picture — scenery in the frame can still identify a place. If you shoot with location off or strip on export in your camera app, there is no GPS block to remove in the first place; the report will show that too."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do screenshots have location data?",
+      "answer": "Usually not: a screenshot re-renders the image and drops the original EXIF block. The report will confirm it — screenshots tend to carry only software tags, not GPS."
+    },
+    {
+      "question": "Does removing GPS change image quality?",
+      "answer": "No. Metadata rides in the file's headers, not in the pixels. The clean export is the same image at the same resolution; only the tags are gone."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

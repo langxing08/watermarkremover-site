@@ -1,0 +1,45 @@
+{
+  "title": "Copilot Watermark Remover — Clean Marks & Metadata, Free",
+  "description": "Images made with Microsoft Copilot can arrive with a visible badge and provenance tags depending on the surface. Remove marks and strip metadata free — in your browser.",
+  "h1": "Copilot watermark remover",
+  "heroText": "Images created with Copilot — Microsoft's assistant, whose image maker builds on OpenAI's models — can arrive with a visible badge or a provenance tag depending on the surface you used and how you saved the file. This page removes visible marks and strips metadata from a Copilot image, free, in your browser, at original resolution.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See the full tool",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "Two kinds of identity ride on these files: visible badges stamped by the app or share surface — pixels you can rebuild over — and embedded provenance metadata such as C2PA [content credentials](https://contentcredentials.org/), which the clean export strips. Which of the two your copy has is exactly what the report shows before you export."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "1. Drop the image in and read the report.\n2. For a visible badge: auto-detect or brush, then run the on-device repair.\n3. Export the clean copy — original resolution, tags stripped, no sign-up."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Badges over simple backgrounds rebuild seamlessly; badges overlapping detail deserve a full-zoom check. Metadata stripping affects your file only — copies already shared keep theirs."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does every Copilot image carry a badge?",
+      "answer": "No — it depends on the surface and how the image was saved. The fastest way to know is to drop the file in and read the report: it lists visible-mark candidates and every metadata tag."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

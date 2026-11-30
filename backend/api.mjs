@@ -27,6 +27,18 @@ function dbMissing() {
   return json({ error: "db_not_configured", detail: "the site's D1 database is not bound yet" }, 503);
 }
 
+// The account and pricing panels poll /api/auth/me and /api/pay/plan on every
+// load; a session-store hiccup there must answer a stable 503 JSON with a
+// stable error code, never surface as a 500 handler_error.
+async function sessionOrStorageError(env, request) {
+  try {
+    return { session: await sessionFrom(env, request) };
+  } catch (error) {
+    console.error(`session_lookup_failed: ${error?.message ?? error}`);
+    return { failure: json({ error: "storage_unavailable", detail: "the session store did not answer; try again in a moment" }, 503) };
+  }
+}
+
 export async function handleApiRequest(request, env, url) {
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   try {
@@ -56,7 +68,17 @@ export async function handleApiRequest(request, env, url) {
 async function contactRoute(request, env) {
   if (!env.DB) return dbMissing();
   if (request.method !== "POST") return json({ error: "method_not_allowed", detail: "POST required" }, 405);
-  if (!(await rateLimit(env, "contact", await visitorKey(request), 5, 60 * 60 * 1000))) {
+  // The rate-limit guard runs before the handler answers, so a store hiccup
+  // here surfaced as a 500 handler_error (QA, deployed preview). The guard
+  // is best-effort: if its store fails, the route still answers its
+  // contract — validation below returns 400 JSON, the insert guard 503.
+  let allowed = true;
+  try {
+    allowed = await rateLimit(env, "contact", await visitorKey(request), 5, 60 * 60 * 1000);
+  } catch (error) {
+    console.error(`rate_limit_store_failed:contact: ${error?.message ?? error}`);
+  }
+  if (!allowed) {
     return json({ error: "rate_limited", detail: "too many messages from one visitor this hour; try again later" }, 429);
   }
   let body = null;
@@ -66,9 +88,14 @@ async function contactRoute(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 1 || message.length > 4000) {
     return json({ error: "invalid_input", detail: "an email address and a message of up to 4000 characters are required" }, 400);
   }
-  await env.DB.prepare("INSERT INTO shipsite_contact_messages (email, message, created_at) VALUES (?1, ?2, ?3)")
-    .bind(email, message, new Date().toISOString())
-    .run();
+  try {
+    await env.DB.prepare("INSERT INTO shipsite_contact_messages (email, message, created_at) VALUES (?1, ?2, ?3)")
+      .bind(email, message, new Date().toISOString())
+      .run();
+  } catch (error) {
+    console.error(`contact_store_failed: ${error?.message ?? error}`);
+    return json({ error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" }, 503);
+  }
   return json({ ok: true });
 }
 
@@ -94,16 +121,25 @@ async function eventsRoute(request, env) {
     if (props && typeof props === "object" && !Array.isArray(props)) propsText = JSON.stringify(props);
   } catch { /* keep {} */ }
   if (propsText.length > 2000) propsText = "{}";
-  await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)")
-    .bind(`evt_${randomHex(8)}`, name, path, propsText, new Date().toISOString())
-    .run();
+  try {
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+      .bind(`evt_${randomHex(8)}`, name, path, propsText, new Date().toISOString())
+      .run();
+  } catch (error) {
+    console.error(`event_store_failed: ${error?.message ?? error}`);
+    return json({ error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" }, 503);
+  }
   // Occasional housekeeping: events older than 90 days are deleted, expired
   // sessions and unused sign-in states go with them.
   if (Math.random() < 0.05) {
-    const now = new Date().toISOString();
-    await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?1").bind(new Date(Date.now() - 90 * DAY_MS).toISOString()).run();
-    await env.DB.prepare("DELETE FROM oauth_states WHERE created_at < ?1").bind(new Date(Date.now() - DAY_MS).toISOString()).run();
-    await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?1").bind(now).run();
+    // Housekeeping is best-effort: a missing table must not fail the event
+    // that was just stored.
+    try {
+      const now = new Date().toISOString();
+      await env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?1").bind(new Date(Date.now() - 90 * DAY_MS).toISOString()).run();
+      await env.DB.prepare("DELETE FROM oauth_states WHERE created_at < ?1").bind(new Date(Date.now() - DAY_MS).toISOString()).run();
+      await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?1").bind(now).run();
+    } catch { /* keep the ok answer */ }
   }
   return json({ ok: true });
 }
@@ -112,7 +148,9 @@ async function eventsRoute(request, env) {
 
 async function meRoute(request, env) {
   if (!env.DB) return dbMissing();
-  const session = await sessionFrom(env, request);
+  const lookup = await sessionOrStorageError(env, request);
+  if (lookup.failure) return lookup.failure;
+  const session = lookup.session;
   if (!session) return json({ signed_in: false, tier: "free" });
   const tier = activeTierOf(session.plan);
   return json({
@@ -254,7 +292,9 @@ async function planRoute(request, env) {
   if (!env.DB) return dbMissing();
   const catalogue = tierCatalogue();
   const waffo = waffoCredentials(env);
-  const session = await sessionFrom(env, request);
+  const lookup = await sessionOrStorageError(env, request);
+  if (lookup.failure) return lookup.failure;
+  const session = lookup.session;
   if (!session) {
     return json({
       tier: "free",
@@ -292,6 +332,15 @@ function waffoHeaders(waffo) {
   return { authorization: `Bearer ${waffo.apiKey}`, "x-merchant-id": waffo.merchantId, "content-type": "application/json" };
 }
 
+// The Waffo helpers report upstream failures as Error("waffo_<call>_<status>")
+// (or "waffo_<call>_malformed", which carries no status). The routes turn
+// that into a real answer — stable error code plus the provider's own HTTP
+// status — instead of letting the throw become a 500 handler_error.
+function upstreamStatusOf(error) {
+  const match = String(error?.message ?? "").match(/_(\d{3})\b/);
+  return match ? Number(match[1]) : null;
+}
+
 async function waffoCreateCheckout(env, waffo, { planId, priceUsd, email, origin, landing }) {
   const res = await fetch(`${WAFFO_API_BASE}/checkouts`, {
     method: "POST",
@@ -322,13 +371,13 @@ async function waffoGetOrder(env, waffo, ref) {
   return res.json();
 }
 
-async function waffoCreatePortal(env, waffo, session) {
+async function waffoCreatePortal(env, waffo, session, origin) {
   const res = await fetch(`${WAFFO_API_BASE}/billing_portal_sessions`, {
     method: "POST",
     headers: waffoHeaders(waffo),
     body: JSON.stringify({
       customer_email: session.user.email,
-      return_url: `${originOf(request(session))}/account/`,
+      return_url: `${origin}/account/`,
     }),
   });
   if (!res.ok) throw new Error(`waffo_portal_${res.status}`);
@@ -336,10 +385,6 @@ async function waffoCreatePortal(env, waffo, session) {
   const url = data?.url ?? data?.portal_url;
   if (typeof url !== "string") throw new Error("waffo_portal_malformed");
   return url;
-}
-
-function request(of) {
-  return of;
 }
 
 const waffoNotConnectedPage = () =>
@@ -390,13 +435,22 @@ async function checkoutRoute(request, env, url) {
   }
   const meta = planPeriodMeta(planId);
   const landing = url.searchParams.get("landing") ?? "/pricing/";
-  const checkout = await waffoCreateCheckout(env, waffo, {
-    planId,
-    priceUsd: meta.price_usd,
-    email: session.user.email,
-    origin: originOf(request),
-    landing,
-  });
+  let checkout;
+  try {
+    checkout = await waffoCreateCheckout(env, waffo, {
+      planId,
+      priceUsd: meta.price_usd,
+      email: session.user.email,
+      origin: originOf(request),
+      landing,
+    });
+  } catch (error) {
+    const providerStatus = upstreamStatusOf(error);
+    console.error(`checkout_upstream_failed: ${error?.message ?? error}`);
+    return browser
+      ? htmlPage({ status: 502, title: "Checkout didn't open", heading: "Checkout didn't open", body: `<p>The payment provider did not open checkout just now${providerStatus ? ` (status ${providerStatus})` : ""}. Nothing was charged — you can retry from the <a href="/pricing/">pricing page</a>.</p>` })
+      : json({ error: "checkout_failed", provider: "waffo", provider_status: providerStatus, detail: "the payment provider refused the checkout; nothing was charged" }, 502);
+  }
   await env.DB.prepare("INSERT INTO orders (id, user_id, provider_ref, status, meta, created_at, updated_at) VALUES (?1, ?2, ?3, 'pending', ?4, ?5, ?5)")
     .bind(
       `ord_${randomHex(12)}`,
@@ -435,7 +489,7 @@ async function payReturnRoute(request, env, url) {
     remote && (remote.status === "paid" || remote.status === "succeeded" || remote.payment_status === "paid")
   );
   if (paid && order.status !== "paid") {
-    const meta = JSON.parse(order.meta ?? "{}");
+    const meta = safeOrderMeta(order);
     await applyPurchase(env, order.user_id, meta.plan ?? "", {
       paymentRef: remote?.payment_id,
       subscriptionRef: remote?.subscription_id,
@@ -447,6 +501,17 @@ async function payReturnRoute(request, env, url) {
   return browser
     ? redirect("/account/")
     : json({ ok: true, order_status: paid ? "paid" : String(remote?.status ?? order.status) });
+}
+
+// Order meta is written by this API as JSON, but a truncated row or a
+// hand-edited one must not take the payment return or a signed webhook down:
+// parse defensively — the route answers, it never throws.
+function safeOrderMeta(order) {
+  try {
+    return JSON.parse(order?.meta ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
 }
 
 function base64ToBytes(b64) {
@@ -534,12 +599,12 @@ async function webhookRoute(request, env) {
     await env.DB.prepare("UPDATE plans SET tier = 'free', billing_period = 'none', renews_at = ?2, updated_at = ?2 WHERE user_id = ?1")
       .bind(order.user_id, now)
       .run();
-    const meta = JSON.parse(order.meta ?? "{}");
+    const meta = safeOrderMeta(order);
     await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)")
       .bind(`evt_${randomHex(8)}`, "purchase_refunded", "/api/pay/webhook", JSON.stringify({ plan: meta.plan, amount_usd: data.amount_usd ?? meta.amount_usd }), now)
       .run();
   } else if (order && (type.includes("paid") || type.includes("renewed") || type.includes("subscription_activated"))) {
-    const meta = JSON.parse(order.meta ?? "{}");
+    const meta = safeOrderMeta(order);
     await applyPurchase(env, order.user_id, meta.plan ?? "", {
       paymentRef: data.payment_id,
       subscriptionRef: data.subscription_id,
@@ -581,8 +646,17 @@ async function portalRoute(request, env) {
   if (tier === "free") {
     return browser ? redirect("/account/") : json({ error: "no_subscription", detail: "no active plan to manage" }, 400);
   }
-  const url = await waffoCreatePortal(env, waffo, session);
-  return browser ? redirect(url) : json({ url });
+  let portalUrl;
+  try {
+    portalUrl = await waffoCreatePortal(env, waffo, session, originOf(request));
+  } catch (error) {
+    const providerStatus = upstreamStatusOf(error);
+    console.error(`portal_upstream_failed: ${error?.message ?? error}`);
+    return browser
+      ? htmlPage({ status: 502, title: "The billing portal didn't open", heading: "The billing portal didn't open", body: `<p>The payment provider did not open plan management just now${providerStatus ? ` (status ${providerStatus})` : ""}. Nothing is charged by this attempt — try again later from <a href="/account/">your account</a>.</p>` })
+      : json({ error: "portal_failed", provider: "waffo", provider_status: providerStatus, detail: "the payment provider refused the billing-portal request; try again later" }, 502);
+  }
+  return browser ? redirect(portalUrl) : json({ url: portalUrl });
 }
 
 /* ---------- cloud refine (the paid lane) ---------- */

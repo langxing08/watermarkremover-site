@@ -1,0 +1,53 @@
+{
+  "title": "Remove Metadata From a Photo — EXIF, GPS, C2PA | Free",
+  "description": "Strip EXIF, GPS, XMP and C2PA metadata from any photo in your browser. Free, no sign-up, original resolution.",
+  "h1": "Remove metadata from a photo",
+  "heroText": "Drop in a photo and this page reads its EXIF, GPS, XMP and C2PA tags, then exports a clean copy with the metadata gone — pixels untouched, at original resolution. It runs in your browser, free, with no sign-up. Only an optional paid cloud refine sends a file to our server.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the privacy promise",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "Cameras write EXIF: camera and lens model, exposure settings, timestamps and, if location services were on, precise GPS coordinates. Editing apps add XMP and IPTC tags, and AI tools attach C2PA content credentials — the [C2PA](https://c2pa.org/) provenance standard. The metadata report here lists every field it finds, including the [EXIF](https://en.wikipedia.org/wiki/Exif) block, before anything is removed."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "Mark nothing: the metadata job does not need a mask.\n\n1. Drop the photo in — PNG, JPEG, WebP, BMP or HEIC.\n2. Read the report: every EXIF, GPS, XMP and C2PA field found, with values.\n3. Export the clean copy: same pixels, original resolution, metadata stripped.\n4. Check the before/after sizes — the export writes no new tags."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Metadata removal changes no pixels, so it cannot remove a visible watermark — use the erase tool for that. Some platforms (messaging apps, social networks) re-compress uploads and attach their own tags to the copy they serve, so a cleaned file can gain new metadata after you share it. That new metadata is theirs; your original stays clean."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this work as an EXIF remover for screenshots?",
+      "answer": "Screenshots usually carry little EXIF to begin with, but they can carry PNG text chunks or app tags. The report shows what is actually in the file, and the clean export strips it all — PNG, JPEG and WebP alike."
+    },
+    {
+      "question": "What is an AI metadata remover?",
+      "answer": "A tool that strips the provenance tags AI tools attach — C2PA content credentials, IPTC 'digital-source-type' markers and generator XMP blocks. This page reads and removes all of them; it does not alter the image itself, so the photo keeps its quality."
+    },
+    {
+      "question": "Do messengers strip metadata for me?",
+      "answer": "Some do: WhatsApp and Telegram re-encode photos and drop EXIF, while email, AirDrop and cloud drives pass the file through untouched. Cleaning before you send is the only way to know exactly what left your device."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

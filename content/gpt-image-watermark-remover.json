@@ -1,0 +1,49 @@
+{
+  "title": "GPT Image Watermark Remover — Free, On-Device, Original Res",
+  "description": "GPT Image outputs carry C2PA content credentials rather than a visible stamp. Remove a visible mark and strip the metadata free — in your browser, pixels untouched.",
+  "h1": "GPT image watermark remover",
+  "heroText": "Images from OpenAI's GPT Image model carry C2PA content credentials — [signed provenance metadata](https://contentcredentials.org/) — rather than a visible watermark on standard downloads. So the job splits in two: strip the credentials metadata with the clean export, and inpaint any visible mark that arrived by screenshot or share. Both run here, free, in your browser.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "What is EXIF vs C2PA",
+      "href": "/what-is-exif-data/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "The content-credentials manifest records which tool made the image and what happened to it since. It is invisible in the picture but readable by compliant viewers — some platforms display an indicator when a valid manifest is present. A visible mark, when your copy has one, is pixels from whatever surface produced it."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "1. Drop the image in.\n2. Read the report: the content-credentials row shows what the file claims.\n3. For a visible mark: auto-detect or brush, then run the on-device repair.\n4. Export the clean copy — original resolution, metadata stripped."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Metadata removal changes no pixels; mark removal rebuilds pixels and can soften fine texture in the marked area. Neither step can affect copies of the image that already left your hands."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do GPT Image downloads have a visible watermark?",
+      "answer": "Standard downloads do not carry a visible stamp — the identifying part is the embedded C2PA metadata. Visible marks on your copy come from screenshots or app overlays, which the erase tool removes."
+    },
+    {
+      "question": "Can I remove just the metadata?",
+      "answer": "Yes — mark nothing and export the clean copy. The report shows exactly which tags the original carried before they are stripped."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

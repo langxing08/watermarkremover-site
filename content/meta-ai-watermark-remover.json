@@ -1,0 +1,49 @@
+{
+  "title": "Meta AI Watermark Remover — “Imagined with AI” Stamp, Free",
+  "description": "Meta AI images carry a visible 'Imagined with AI' mark and provenance metadata. Remove the stamp by rebuilding the pixels and strip the metadata — free, in your browser.",
+  "h1": "Meta AI watermark remover",
+  "heroText": "Meta AI stamps its images with a visible “Imagined with AI” mark and attaches provenance metadata. The stamp is pixels, so the fix is to rebuild what it covers — mark the corner, run the on-device repair, download the clean copy at original resolution. Free, in your browser; only an optional paid cloud refine sends a file to our server.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "How the erase works",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "The “Imagined with AI” mark is drawn onto the image by Meta's pipeline before you download it, so it behaves like any other baked-in overlay: cropping loses part of the picture, and a blur leaves a smudge. Inpainting rebuilds the covered pixels from their surroundings instead. The metadata side — C2PA-style provenance tags — is removed by the clean export. [Meta](https://ai.meta.com/) documents the label on its own pages."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "1. Drop the image in.\n2. Auto-detect usually finds the corner mark; otherwise brush it.\n3. Run the repair — the model rebuilds the area under the stamp.\n4. Export: clean pixels, metadata stripped, original resolution."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "The mark often sits in a corner over simple background, which rebuilds cleanly. If it overlaps detailed content, mark the smallest area you can and check the result at full zoom. Removing the mark from the file does not affect copies already shared online."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can cropping the corner remove the mark?",
+      "answer": "Yes, if you can spare the pixels — cropping removes the mark and the metadata ride-along is handled by any re-encode. But cropping loses image area; inpainting keeps the full frame and rebuilds the covered pixels instead."
+    },
+    {
+      "question": "Does the export keep Meta's metadata?",
+      "answer": "No. The clean export writes no provenance tags — the report shows exactly which metadata the original carried before you export."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

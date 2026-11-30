@@ -1,0 +1,49 @@
+{
+  "title": "What Is EXIF Data? Fields, Risks, How to View or Remove It",
+  "description": "EXIF data is the metadata a camera writes into a photo: settings, timestamps and GPS. Learn what the fields mean, what a photo reveals, and how to view or remove it free.",
+  "h1": "What is EXIF data?",
+  "heroText": "EXIF data is the block of metadata a camera writes into a photo when the shutter fires: the camera and lens used, exposure settings, a timestamp, and often GPS coordinates. This page shows the fields on a real example, explains which ones matter for privacy, and lets you view — then remove — everything in your own photo, free, in your browser.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Try the metadata report",
+      "href": "/remove-metadata-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "The [EXIF](https://en.wikipedia.org/wiki/Exif) standard defines the tags most cameras write: make and model, lens, focal length, aperture, shutter speed, ISO, flash, orientation, date and time, and GPS coordinates when location is on. Editing software adds software-name and history tags; AI generators attach their own provenance blocks under the [C2PA](https://c2pa.org/) standard. An EXIF viewer reads the file and lists these tags — that is what the metadata report here does."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "Use the tool on this page as your EXIF viewer: drop a photo in and the report lists every tag with its value — no upload, the file is read in your browser. Want it gone? Export the clean copy: same pixels, original resolution, no EXIF, no GPS, no provenance tags."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "EXIF tells you how a photo was made, not whether it is genuine: tags are plain text in the file, so any software can write or erase them. Treat EXIF as privacy to manage, not proof. Platforms that re-encode uploads strip EXIF and write their own tags on the copy they serve."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is EXIF data dangerous?",
+      "answer": "By itself, no — it is convenient camera data. It becomes a privacy leak when the file is shared with GPS coordinates inside: the recipient can map exactly where the photo was taken. Strip GPS before sharing originals."
+    },
+    {
+      "question": "Does Facebook or Instagram keep EXIF?",
+      "answer": "They strip most EXIF when they re-encode your upload, so the copy other people see is clean — but the file you handed over contained everything until their servers processed it. Cleaning first keeps the data off the wire."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

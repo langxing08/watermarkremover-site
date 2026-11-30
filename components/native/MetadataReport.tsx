@@ -1,5 +1,5 @@
 "use client";
-import { fmt, bytesShort } from "../../lib/ui-strings";
+import { fmt, bytesShort } from "./fmt";
 
 // The metadata report tool: reads a photo's EXIF, GPS, XMP, C2PA content
 // credentials and AI-generator traces entirely in the browser, then exports

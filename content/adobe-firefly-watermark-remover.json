@@ -1,0 +1,49 @@
+{
+  "title": "Adobe Firefly Watermark Remover — Credentials & Marks, Free",
+  "description": "Firefly exports carry Content Credentials (C2PA) metadata; visible marks arrive via screenshots. Strip both in your browser.",
+  "h1": "Adobe Firefly watermark remover",
+  "heroText": "Firefly attaches Content Credentials — the C2PA manifest — to the files it exports, and the visible picture itself carries no stamp from Firefly. Marks on a Firefly image usually arrive later: a screenshot of the preview, a social app's overlay, a share card. This page strips the credentials metadata and removes any visible mark, free, in your browser. Only an optional paid cloud refine sends a file to our server.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read about C2PA",
+      "href": "/c2pa-remover/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "[Content Authenticity](https://contentauthenticity.org/) — Adobe's Content Credentials initiative — explains what the manifest stores: the tool, the generations, the edits. It is metadata, readable by any compliant viewer, and it travels inside the exported file. A visible watermark, by contrast, is pixels; if your Firefly image shows one, it was stamped by something that handled the image after export."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "For the metadata: drop the file in, read the content-credentials row in the report, export the clean copy — the manifest is gone, pixels untouched.\n\nFor a visible mark: auto-detect or brush over it, run the on-device repair, download the clean PNG or JPEG at original resolution."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Stripping credentials from your exported file does not affect copies already shared, and Adobe's own services may keep a record of the generation server-side. Mark removal rebuilds pixels — inspect detailed textures at full zoom after the run."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Firefly stamp a visible watermark?",
+      "answer": "Exports from Firefly are not stamped with a visible mark; the Content Credentials manifest is metadata, invisible in the picture. If your image shows a visible stamp, it came from a screenshot or a sharing surface — this tool removes that."
+    },
+    {
+      "question": "Will Adobe know I removed the credentials?",
+      "answer": "The manifest lives in your file; removing it changes only your copy. Tools that verify credentials can see that a file carries none — the standard cannot tell why. Nothing is added back."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}
