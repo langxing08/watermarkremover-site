@@ -1,5 +1,5 @@
 "use client";
-import { fmt, bytesShort } from "../../lib/ui-strings";
+import { fmt, bytesShort } from "./fmt";
 
 // The metadata report tool: reads a photo's EXIF, GPS, XMP, C2PA content
 // credentials and AI-generator traces entirely in the browser, then exports
@@ -8,8 +8,13 @@ import { fmt, bytesShort } from "../../lib/ui-strings";
 
 import { useCallback, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
+import { FACT_LINE } from "./fact-line";
 
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
+
+// A real camera sample with EXIF intact (CC0-licensed), so the report has
+// something honest to read — the same example pattern as the erase card.
+const REPORT_EXAMPLES = [{ src: "/images/examples/metadata-sample.jpg" }];
 
 type Gps = { lat: number; lon: number };
 
@@ -653,6 +658,26 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
     }
   }, [load, t]);
 
+  // Example controls: a real EXIF-bearing camera sample, the same pattern as
+  // the erase card. The row stays present, enabled and clickable after a
+  // report has run; pressing a sample restarts the flow with it.
+  const loadReportExample = useCallback((example: { src: string }) => {
+    setStatus(null);
+    setStatusBad(false);
+    void (async () => {
+      try {
+        const response = await fetch(example.src);
+        if (!response.ok) throw new Error(`http ${response.status}`);
+        const blob = await response.blob();
+        const name = example.src.split("/").pop() ?? "sample.jpg";
+        choose(new File([blob], name, { type: blob.type || "image/jpeg" }));
+      } catch {
+        setStatus(t.errDecode);
+        setStatusBad(true);
+      }
+    })();
+  }, [choose, t]);
+
   const r = load?.report;
   const metaLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.reportExportWorking : phase === "report" ? t.reportAnother : t.reportPrimary;
   const metaDim = phase === "working";
@@ -676,7 +701,7 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
         >
           <h3>{t.reportRead}</h3>
           <p>{t.dropHere}</p>
-          <p className="fine">{t.reportClean}</p>
+          <p className="fine">{FACT_LINE}</p>
         </div>
       )}
       {phase === "ready" && pendingFile && (
@@ -773,6 +798,28 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
               )}
               <p className="model-note">{t.reportExportMeta}</p>
             </>
+        </div>
+      )}
+      {/* example controls stay present, enabled and clickable after a run:
+          pressing a sample restarts the flow with that sample */}
+      {REPORT_EXAMPLES.length > 0 && phase !== "working" && (
+        <div className="examples">
+          <span>{t.examplesLine}</span>
+          {REPORT_EXAMPLES.map((example) => (
+            <button
+              key={example.src}
+              type="button"
+              className="thumb"
+              data-shipsite-example={example.src}
+              onClick={() => loadReportExample(example)}
+              title={t.exampleMetadataAlt}
+            >
+              <img src={example.src} alt={t.exampleMetadataAlt} />
+            </button>
+          ))}
+          <span className="example-credit" data-shipsite-example-credit>
+            {t.examplesCredit}
+          </span>
         </div>
       )}
       <div className="actions capability-actions tool-actions">

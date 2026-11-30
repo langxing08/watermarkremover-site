@@ -4,6 +4,7 @@
 // and the questions before choosing.
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
+import { FACT_LINE } from "./fact-line";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -51,6 +52,7 @@ export default function AlternativesPage({ route, content, config }: NativeRoute
               ))}
             </div>
           ) : null}
+          <Md className="body-md fact-note" text={FACT_LINE} />
         </div>
 
         {sections.map((sec) => {

@@ -1,0 +1,45 @@
+{
+  "title": "DALL·E Watermark Remover — Strip C2PA & Marks, Free",
+  "description": "DALL·E 3 images carry C2PA content credentials instead of a visible watermark; screenshots can add one. Strip the metadata and remove marks free — in your browser.",
+  "h1": "DALL·E watermark remover",
+  "heroText": "Images from DALL·E — OpenAI's image generator in ChatGPT and the API — carry C2PA content credentials, [signed provenance metadata](https://contentcredentials.org/), rather than a visible watermark on the files themselves. Visible marks arrive the usual way: screenshots, previews, share cards. This tool strips the metadata and removes visible marks, free, in your browser.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "What is C2PA",
+      "href": "/c2pa-remover/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "The manifest inside the file names the generating tool and records edits, and compliant viewers can display it — that is the identifying part of a DALL·E image, not a stamp in the pixels. When your copy does show a visible mark, it is overlay pixels, and the on-device inpainting model rebuilds what they cover."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "Metadata: drop in, read the content-credentials row, export the clean copy.\n\nVisible mark: auto-detect or brush it, run the repair, download at original resolution. Both jobs run on the same page, no sign-up."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Metadata removal is per-file and writes nothing back; mark removal rebuilds pixels and can soften intricate texture where the mark sat. Neither changes copies already in circulation."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Did DALL·E images always carry metadata?",
+      "answer": "OpenAI began attaching C2PA content credentials to its image outputs in 2024; older files may carry none. The report shows what your specific file contains — no guessing."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

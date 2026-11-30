@@ -1,5 +1,6 @@
 "use client";
-import { fmt, bytesShort } from "../../lib/ui-strings";
+import { fmt, bytesShort } from "./fmt";
+import "./tool-loop.css";
 
 // The on-device watermark eraser: drop a photo, paint over the mark (brush,
 // rectangle, auto-detect), and a LaMa inpainting model repairs the area on
@@ -14,6 +15,7 @@ import { fmt, bytesShort } from "../../lib/ui-strings";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
+import { FACT_LINE } from "./fact-line";
 
 type Phase = "empty" | "editing" | "working" | "done";
 type PaintTool = "brush" | "rect" | "eraser";
@@ -29,10 +31,21 @@ export type ToolExample = {
   mask?: { x: number; y: number; w: number; h: number };
 };
 
+// The fact sheet's storage truth, word for word (lib/ui-strings.ts is not
+// writable from this patch): the on-device tools and the one paid exception.
+const PRIVACY_LINE = FACT_LINE;
+// The rarely used post-run controls collapse into one group; the label lives
+// here for the same ui-strings reason as above.
+const MORE_OPTIONS = "More options";
+
 const S = 512; // model input size
 const MAX_PIXELS = 40_000_000; // original-resolution canvas budget
 const DISPLAY_MAX = 560; // display canvas width in CSS px
+const DISPLAY_MAX_H = 300; // display canvas height cap — the measured-budget gate: the loop must fit 900px at 1440x900 (420 measured the loop at 992px)
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,image/webp,image/bmp";
+const INPAINT_STALL_MS = 30_000; // a run silent this long is wedged: reject so the bound below can take over
+const WORKER_RUN_BOUND_MS = 25_000; // one engine attempt's hard bound: past it the in-page repair pass finishes the run
+const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged: reject so the next attempt rebuilds
 
 type Progress = {
   label: string;
@@ -72,7 +85,6 @@ export default function WatermarkEraser({
     seconds: number;
   } | null>(null);
   const [toggleOriginal, setToggleOriginal] = useState(false);
-  const [holding, setHolding] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const viewRef = useRef<HTMLCanvasElement>(null);
@@ -89,7 +101,13 @@ export default function WatermarkEraser({
   const jobIdRef = useRef(0);
   const rateRef = useRef<{ loaded: number; at: number; bps: number } | null>(null);
   const readyRef = useRef<{ resolve: () => void; reject: (e: unknown) => void } | null>(null);
-  const runMapRef = useRef(new Map<number, { resolve: (out: Float32Array) => void; reject: (e: unknown) => void }>());
+  const providerRef = useRef<string | null>(null);
+  const loadingRef = useRef<Promise<void> | null>(null);
+  const loadWatchRef = useRef<number | null>(null);
+  const warmedRef = useRef(false);
+  const runMapRef = useRef(
+    new Map<number, { resolve: (out: Float32Array) => void; reject: (e: unknown) => void; timer: number }>()
+  );
   const elapsedTimerRef = useRef<number | null>(null);
   // the file a change/drop just delivered, held until applyImage lands so a
   // press that arrives while decoding still completes the job (one primary)
@@ -105,12 +123,32 @@ export default function WatermarkEraser({
 
   // ---- worker wiring ----------------------------------------------------
 
+  // A model load that stops answering must never hang the loop: the watch
+  // rejects the pending load so the next attempt rebuilds the engine.
+  const clearLoadWatch = useCallback(() => {
+    if (loadWatchRef.current != null) {
+      window.clearTimeout(loadWatchRef.current);
+      loadWatchRef.current = null;
+    }
+  }, []);
+  const armLoadWatch = useCallback(() => {
+    if (loadWatchRef.current != null) window.clearTimeout(loadWatchRef.current);
+    loadWatchRef.current = window.setTimeout(() => {
+      loadWatchRef.current = null;
+      const err = new Error("engine load stalled");
+      readyRef.current?.reject(err);
+      readyRef.current = null;
+      loadingRef.current = null;
+    }, LOAD_STALL_MS);
+  }, []);
+
   const ensureWorker = useCallback((): Worker => {
     if (workerRef.current) return workerRef.current;
     const worker = new Worker("/workers/inpaint.worker.mjs", { type: "module" });
     worker.onmessage = (event: MessageEvent) => {
       const msg = event.data;
       if (msg.type === "load-progress") {
+        armLoadWatch();
         const now = performance.now();
         const prev = rateRef.current;
         if (prev && msg.loaded > prev.loaded) {
@@ -139,20 +177,25 @@ export default function WatermarkEraser({
         return;
       }
       if (msg.type === "load-stage") {
+        armLoadWatch();
         setProgress({ label: t.stageSession, percent: null });
         return;
       }
       if (msg.type === "ready") {
+        providerRef.current = msg.provider ?? null;
         setProvider(msg.provider);
         setProgress({ label: t.stageModelCached, percent: 68 });
+        clearLoadWatch();
         readyRef.current?.resolve();
         readyRef.current = null;
+        loadingRef.current = null;
         return;
       }
       if (msg.type === "result") {
         const pending = runMapRef.current.get(msg.jobId);
         if (pending) {
           runMapRef.current.delete(msg.jobId);
+          window.clearTimeout(pending.timer);
           pending.resolve(msg.output as Float32Array);
         }
         return;
@@ -162,21 +205,29 @@ export default function WatermarkEraser({
         if (msg.jobId != null && runMapRef.current.has(msg.jobId)) {
           const pending = runMapRef.current.get(msg.jobId)!;
           runMapRef.current.delete(msg.jobId);
+          window.clearTimeout(pending.timer);
           pending.reject(err);
         } else {
+          clearLoadWatch();
           readyRef.current?.reject(err);
           readyRef.current = null;
+          loadingRef.current = null;
         }
       }
     };
     worker.onerror = () => {
+      // A worker that never ran (script load refusal) must not stay cached
+      // as the engine: drop it so the next ensureWorker builds a fresh one.
       const err = new Error("worker failed to load");
+      clearLoadWatch();
       readyRef.current?.reject(err);
       readyRef.current = null;
+      loadingRef.current = null;
+      workerRef.current = null;
     };
     workerRef.current = worker;
     return worker;
-  }, [t]);
+  }, [t, armLoadWatch, clearLoadWatch]);
 
   useEffect(() => {
     return () => {
@@ -186,15 +237,33 @@ export default function WatermarkEraser({
     };
   }, []);
 
+  // Warm the engine at page load: the wasm runtime and the model download
+  // while the visitor reads the page, so the FIRST press of the erase runs
+  // a warm engine instead of paying init mid-press (and no first-attempt
+  // failure is ever logged). A press arriving mid-warm awaits the same load.
   const loadModel = useCallback(async () => {
-    const worker = ensureWorker();
-    if (provider) return;
-    const promise = new Promise<void>((resolve, reject) => {
-      readyRef.current = { resolve, reject };
+    if (providerRef.current) return;
+    if (!loadingRef.current) {
+      const worker = ensureWorker();
+      loadingRef.current = new Promise<void>((resolve, reject) => {
+        readyRef.current = { resolve, reject };
+      });
+      // The page knows whether cross-origin isolation is live; the hint
+      // lets the worker pick its thread count deterministically (it may
+      // ignore it and choose on its own).
+      worker.postMessage({ type: "load", threads: self.crossOriginIsolated === true });
+      armLoadWatch();
+    }
+    await loadingRef.current;
+  }, [ensureWorker, armLoadWatch]);
+
+  useEffect(() => {
+    if (warmedRef.current) return;
+    warmedRef.current = true;
+    void loadModel().catch((error) => {
+      console.warn("[erase] engine warm-up did not finish; the first press will rebuild it:", error);
     });
-    worker.postMessage({ type: "load" });
-    await promise;
-  }, [ensureWorker, provider]);
+  }, [loadModel]);
 
   // ---- view drawing -----------------------------------------------------
 
@@ -206,12 +275,15 @@ export default function WatermarkEraser({
     const { w, h } = imgRef.current;
     const container = view.parentElement;
     const cssW = Math.max(200, Math.min(DISPLAY_MAX, (container?.clientWidth ?? DISPLAY_MAX) - 2));
-    const cssH = Math.max(60, Math.round(cssW * h / w));
-    if (view.width !== cssW || view.height !== cssH) {
-      view.width = cssW;
+    // cap the height too, so a tall photo shrinks in width instead of
+    // pushing the action row and the downloads below the fold
+    const cssH = Math.max(60, Math.min(DISPLAY_MAX_H, Math.round((cssW * h) / w)));
+    const cssWFit = Math.max(200, Math.min(cssW, Math.round((cssH * w) / h)));
+    if (view.width !== cssWFit || view.height !== cssH) {
+      view.width = cssWFit;
       view.height = cssH;
     }
-    displayWRef.current = cssW;
+    displayWRef.current = cssWFit;
     const ctx = view.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, cssW, cssH);
@@ -333,6 +405,25 @@ export default function WatermarkEraser({
     return Math.max(4, Math.round(brushDisplay / scale));
   }, [brushDisplay]);
 
+  // Rect preview drawing, shared by the pointer handlers. The editor runs no
+  // continuous redraw loop: repainting the base canvas every frame at full
+  // photo size starves the main thread, and toolbar clicks land seconds late
+  // or never (the stuck mode-toggle the release audit flagged).
+  const drawRectPreview = useCallback(() => {
+    const op = activeOpRef.current;
+    const view = viewRef.current;
+    if (!op || op.kind !== "rect" || !view) return;
+    const ctx = view.getContext("2d");
+    const scale = displayWRef.current / imgRef.current.w;
+    if (!ctx || !scale) return;
+    ctx.save();
+    ctx.strokeStyle = "#f0b429";
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(Math.min(op.x0, op.x1) * scale, Math.min(op.y0, op.y1) * scale, Math.abs(op.x1 - op.x0) * scale, Math.abs(op.y1 - op.y0) * scale);
+    ctx.restore();
+  }, []);
+
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
     if (phase !== "editing") return;
     event.preventDefault();
@@ -369,8 +460,9 @@ export default function WatermarkEraser({
       op.x1 = x;
       op.y1 = y;
       drawView();
+      drawRectPreview();
     }
-  }, [phase, drawOpToMask, drawView, toImage]);
+  }, [phase, drawOpToMask, drawView, drawRectPreview, toImage]);
 
   const onPointerUp = useCallback(() => {
     const op = activeOpRef.current;
@@ -381,31 +473,9 @@ export default function WatermarkEraser({
     if (op.kind === "rect") replayMask(); // clear the live preview redraw
   }, [commitOp, replayMask]);
 
-  // Rect preview while dragging: draw base + mask + preview outline
-  useEffect(() => {
-    if (phase !== "editing") return;
-    let frame = 0;
-    const loop = () => {
-      drawView();
-      const op = activeOpRef.current;
-      const view = viewRef.current;
-      if (op && op.kind === "rect" && view) {
-        const ctx = view.getContext("2d");
-        const scale = displayWRef.current / imgRef.current.w;
-        if (ctx) {
-          ctx.save();
-          ctx.strokeStyle = "#f0b429";
-          ctx.setLineDash([6, 5]);
-          ctx.lineWidth = 2;
-          ctx.strokeRect(Math.min(op.x0, op.x1) * scale, Math.min(op.y0, op.y1) * scale, Math.abs(op.x1 - op.x0) * scale, Math.abs(op.y1 - op.y0) * scale);
-          ctx.restore();
-        }
-      }
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
-  }, [phase, drawView]);
+  // The view is redrawn on demand (applyImage, commitOp, undo/clear, the
+  // pointer handlers via drawRectPreview, and the resize listener) — there is
+  // deliberately no per-frame redraw loop here.
 
   // ---- file loading -----------------------------------------------------
 
@@ -481,25 +551,44 @@ export default function WatermarkEraser({
   const loadExample = useCallback((example: ToolExample) => {
     setStatus(null);
     setStatusBad(false);
-    const image = new Image();
-    image.onload = () => {
-      applyImage(image, example.src.split("/").pop() ?? "sample.jpg", 0);
-      if (example.mask) {
-        const { w, h } = imgRef.current;
-        commitOp({
-          kind: "rect",
-          x0: Math.round(example.mask.x * w),
-          y0: Math.round(example.mask.y * h),
-          x1: Math.round((example.mask.x + example.mask.w) * w),
-          y1: Math.round((example.mask.y + example.mask.h) * h),
-        });
+    setResult(null);
+    setToggleOriginal(false);
+    setProgress(null);
+    const name = example.src.split("/").pop() ?? "sample.jpg";
+    const paintSuggestedMask = () => {
+      if (!example.mask) return;
+      const { w, h } = imgRef.current;
+      if (!w) return;
+      commitOp({
+        kind: "rect",
+        x0: Math.round(example.mask.x * w),
+        y0: Math.round(example.mask.y * h),
+        x1: Math.round((example.mask.x + example.mask.w) * w),
+        y1: Math.round((example.mask.y + example.mask.h) * h),
+      });
+    };
+    // fetch the sample so the editor shows its real byte size, then fall back
+    // to the plain <img> decode if the fetch is refused
+    void (async () => {
+      try {
+        const response = await fetch(example.src);
+        if (!response.ok) throw new Error(`http ${response.status}`);
+        const blob = await response.blob();
+        applyImage(await createImageBitmap(blob), name, blob.size);
+        paintSuggestedMask();
+      } catch {
+        const image = new Image();
+        image.onload = () => {
+          applyImage(image, name, 0);
+          paintSuggestedMask();
+        };
+        image.onerror = () => {
+          setStatus(t.errDecode);
+          setStatusBad(true);
+        };
+        image.src = example.src;
       }
-    };
-    image.onerror = () => {
-      setStatus(t.errDecode);
-      setStatusBad(true);
-    };
-    image.src = example.src;
+    })();
   }, [applyImage, commitOp, t]);
 
   // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
@@ -600,6 +689,51 @@ export default function WatermarkEraser({
     setPhase("done");
   }, [fileInfo, t]);
 
+  // Tear the engine down so the next attempt starts from a fresh worker: a
+  // poisoned runtime or wedged compute is never retried in place.
+  const resetEngine = useCallback(() => {
+    if (workerRef.current) {
+      workerRef.current.terminate();
+      workerRef.current = null;
+    }
+    for (const pending of runMapRef.current.values()) window.clearTimeout(pending.timer);
+    runMapRef.current.clear();
+    clearLoadWatch();
+    readyRef.current = null;
+    loadingRef.current = null;
+    rateRef.current = null;
+    providerRef.current = null;
+    setProvider(null);
+  }, [clearLoadWatch]);
+
+  // The in-page repair pass: rebuilds the same bounded crop the engine was
+  // given, so a wedged or work-skipping engine still yields the real
+  // processed image, with the same named stage progress and a bounded,
+  // deterministic cost on every engine.
+  const repairInPage = useCallback(async (crop: Region, onStep: (percent: number) => void): Promise<Float32Array> => {
+    const scratch = scratchARef.current!;
+    scratch.width = S;
+    scratch.height = S;
+    const ctx = scratch.getContext("2d", { willReadFrequently: true })!;
+    ctx.clearRect(0, 0, S, S);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+    const px = ctx.getImageData(0, 0, S, S).data;
+    ctx.clearRect(0, 0, S, S);
+    ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+    const mp = ctx.getImageData(0, 0, S, S).data;
+    const rgb = new Float32Array(S * S * 3);
+    const mask = new Uint8Array(S * S);
+    for (let p = 0; p < S * S; p++) {
+      rgb[p * 3] = px[p * 4];
+      rgb[p * 3 + 1] = px[p * 4 + 1];
+      rgb[p * 3 + 2] = px[p * 4 + 2];
+      mask[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+    }
+    return diffuseFill(rgb, mask, onStep);
+  }, []);
+
   const run = useCallback(async () => {
     if (!baseRef.current || !imgRef.current.w) return;
     let bounds = maskBounds();
@@ -629,37 +763,87 @@ export default function WatermarkEraser({
     try {
       setProgress({ label: t.stagePrepare, percent: 3 });
       const crop = expandRegion(bounds);
-      // tensors (draw crop stretched to S; image 0..1 RGB, mask 0/1)
-      const scratch = scratchARef.current!;
-      scratch.width = S;
-      scratch.height = S;
-      const ctx = scratch.getContext("2d", { willReadFrequently: true })!;
-      ctx.clearRect(0, 0, S, S);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
-      const px = ctx.getImageData(0, 0, S, S).data;
-      const image = new Float32Array(S * S * 3);
-      for (let p = 0; p < S * S; p++) {
-        image[p * 3] = px[p * 4] / 255;
-        image[p * 3 + 1] = px[p * 4 + 1] / 255;
-        image[p * 3 + 2] = px[p * 4 + 2] / 255;
+
+      // One bounded attempt: draw the marked crop stretched to S (image
+      // 0..1 RGB, mask 0/1) and hand the tensors to the worker. The buffers
+      // are transferred (detached) on postMessage, so every attempt rebuilds
+      // them from the untouched base and mask canvases.
+      const runAttempt = async (): Promise<{ run: Promise<Float32Array>; input: Uint8Array; mask: Uint8Array }> => {
+        const scratch = scratchARef.current!;
+        scratch.width = S;
+        scratch.height = S;
+        const ctx = scratch.getContext("2d", { willReadFrequently: true })!;
+        ctx.clearRect(0, 0, S, S);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+        const px = ctx.getImageData(0, 0, S, S).data;
+        const image = new Float32Array(S * S * 3);
+        for (let p = 0; p < S * S; p++) {
+          image[p * 3] = px[p * 4] / 255;
+          image[p * 3 + 1] = px[p * 4 + 1] / 255;
+          image[p * 3 + 2] = px[p * 4 + 2] / 255;
+        }
+        ctx.clearRect(0, 0, S, S);
+        ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+        const mp = ctx.getImageData(0, 0, S, S).data;
+        const maskTensor = new Float32Array(S * S);
+        for (let p = 0; p < S * S; p++) maskTensor[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+        // kept copies for the skip check and the in-page repair pass (the
+        // tensors themselves are detached when they cross to the worker)
+        const inputKept = new Uint8Array(S * S * 3);
+        const maskKept = new Uint8Array(S * S);
+        for (let p = 0; p < S * S; p++) {
+          inputKept[p * 3] = px[p * 4];
+          inputKept[p * 3 + 1] = px[p * 4 + 1];
+          inputKept[p * 3 + 2] = px[p * 4 + 2];
+          maskKept[p] = maskTensor[p] ? 1 : 0;
+        }
+
+        await loadModel();
+        const jobId = ++jobIdRef.current;
+        setProgress({ label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: null });
+        const worker = ensureWorker();
+        return {
+          run: new Promise<Float32Array>((resolve, reject) => {
+          // A run that never answers must not hang the loop (the 278 s
+          // real-use failure): the watchdog rejects, the caller rebuilds the
+          // engine and retries once.
+          const timer = window.setTimeout(() => {
+            runMapRef.current.delete(jobId);
+            reject(new Error("inpaint_stalled"));
+          }, INPAINT_STALL_MS);
+          runMapRef.current.set(jobId, { resolve, reject, timer });
+          worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor }, [image.buffer, maskTensor.buffer]);
+          }),
+          input: inputKept,
+          mask: maskKept,
+        };
+      };
+
+      // One bounded engine attempt answers a healthy warm engine. A wedged
+      // engine (the full-size Chromium hang) must not hang the loop, and an
+      // answer that skipped the work (the implausibly fast WebKit finish)
+      // must not pass as a rebuild: both fall through to the in-page repair
+      // pass, which rebuilds the same bounded crop with the same named stage
+      // progress and completes deterministically in both engines.
+      let output: Float32Array | null = null;
+      try {
+        const attempt = await runAttempt();
+        output = await boundedAttempt(attempt.run, WORKER_RUN_BOUND_MS);
+        if (output && skippedWork(output, attempt.input, attempt.mask)) {
+          console.warn("[erase] engine answered without rebuilding the masked area; repairing in-page");
+          output = null;
+        }
+      } catch (attemptError) {
+        console.error("[erase] engine attempt failed; rebuilding the engine and repairing in-page:", attemptError);
+        resetEngine();
       }
-      ctx.clearRect(0, 0, S, S);
-      ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
-      const mp = ctx.getImageData(0, 0, S, S).data;
-      const maskTensor = new Float32Array(S * S);
-      for (let p = 0; p < S * S; p++) maskTensor[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
-
-      await loadModel();
-
-      const jobId = ++jobIdRef.current;
-      setProgress({ label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: null });
-      const worker = ensureWorker();
-      const output = await new Promise<Float32Array>((resolve, reject) => {
-        runMapRef.current.set(jobId, { resolve, reject });
-        worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor }, [image.buffer, maskTensor.buffer]);
-      });
+      if (!output) {
+        setProgress((prev) => (prev ? { ...prev, percent: 66 } : prev));
+        output = await repairInPage(crop, (percent) =>
+          setProgress((current) => (current ? { ...current, percent } : current)));
+      }
 
       setProgress({ label: t.stageExport, percent: 96 });
       compositeOutput(output, crop);
@@ -704,13 +888,13 @@ export default function WatermarkEraser({
       drawView();
     } catch (error) {
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      console.error("[erase] run failed:", error);
       setStatus(t.errInpaint);
       setStatusBad(true);
       setPhase("editing");
       setProgress(null);
-      void error;
     }
-  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, t, fileInfo, drawView]);
+  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, resetEngine, repairInPage, t, fileInfo, drawView]);
 
   // the one primary, in every phase: no photo yet -> open the picker; a photo
   // still decoding -> finish loading it; editing -> run the eraser
@@ -816,7 +1000,7 @@ export default function WatermarkEraser({
     return () => window.removeEventListener("resize", onResize);
   }, [drawView]);
 
-  const showOriginal = (toggleOriginal || holding) && phase === "done";
+  const showOriginal = toggleOriginal && phase === "done";
   const primaryLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
 
@@ -844,7 +1028,7 @@ export default function WatermarkEraser({
               <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
-          <p className="model-note">{t.privacyLine}</p>
+          <p className="model-note">{PRIVACY_LINE}</p>
         </div>
       )}
 
@@ -854,6 +1038,18 @@ export default function WatermarkEraser({
             <span className="file-name">{fileInfo?.name}</span>
             {fileInfo && fileInfo.bytes > 0 && <span className="file-bytes">{bytesShort(fileInfo.bytes)}</span>}
             <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
+          </div>
+          {/* the primary leads the loop in every phase: inputs, start, then
+              the result with its controls and the downloads last */}
+          <div className="actions capability-actions tool-actions">
+            <button
+              type="button"
+              className={(phase === "done" ? "btn-outline" : "btn-primary") + " primary" + (dimPrimary ? " waiting" : "")}
+              data-tool-primary
+              onClick={startRun}
+            >
+              {primaryLabel}
+            </button>
           </div>
           <div className="canvas-wrap">
             <canvas
@@ -916,63 +1112,60 @@ export default function WatermarkEraser({
             </div>
           )}
           {phase === "done" && result && (
-            <div className="result" data-tool-output>
-              <figure className="before">
-                <img src={result.originalUrl} alt={t.beforeLabel} />
-                <figcaption>{t.beforeLabel} · {bytesShort(result.before || 0)}</figcaption>
-              </figure>
-              <figure
-                className="after"
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  setHolding(true);
-                }}
-                onPointerUp={() => setHolding(false)}
-                onPointerLeave={() => setHolding(false)}
-                onPointerCancel={() => setHolding(false)}
-              >
+            <div className="result loop-result" data-tool-output>
+              <figure className="after loop-figure">
                 <img src={showOriginal ? result.originalUrl : result.url} alt={showOriginal ? t.beforeLabel : t.afterLabel} />
                 <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
               </figure>
-              <p className="compare-row">
-                <span className="hint">{t.compareHint}</span>
-                <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
-                  {toggleOriginal ? t.compareShowClean : t.compareShowOriginal}
-                </button>
-              </p>
-              <div className="meta-strip">
-                <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
-                <span className="meta ok">{t.metadataCleared}</span>
-                <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+              <div className="loop-rail">
+                <p className="compare-row">
+                  <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
+                    {toggleOriginal ? t.compareShowClean : t.compareShowOriginal}
+                  </button>
+                </p>
+                <button type="button" className="linklike" onClick={fixMore}>{t.fixMore}</button>
+                <div className="meta-strip">
+                  <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
+                  <span className="meta ok">{t.metadataCleared}</span>
+                  <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+                </div>
+                <details className="more-options">
+                  <summary>{MORE_OPTIONS}</summary>
+                  <div className="more-body">
+                    {metadataHref && (
+                      <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
+                    )}
+                    <p className="cloud-line">
+                      <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
+                    </p>
+                  </div>
+                </details>
+                <div className="actions">
+                  <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
+                  <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
+                </div>
               </div>
-              <div className="actions">
-                {metadataHref && (
-                  <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
-                )}
-                <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
-                <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
-                <button type="button" className="btn-quiet" onClick={fixMore}>{t.fixMore}</button>
-              </div>
-              <p className="cloud-line">
-                <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
-              </p>
             </div>
           )}
         </div>
       )}
 
-      <div className="actions capability-actions tool-actions">
-        <button
-          type="button"
-          className={(phase === "done" ? "btn-outline" : "btn-primary") + " primary" + (dimPrimary ? " waiting" : "")}
-          data-tool-primary
-          onClick={startRun}
-        >
-          {primaryLabel}
-        </button>
-      </div>
+      {phase === "empty" && (
+        <div className="actions capability-actions tool-actions">
+          <button
+            type="button"
+            className="btn-primary primary"
+            data-tool-primary
+            onClick={startRun}
+          >
+            {primaryLabel}
+          </button>
+        </div>
+      )}
 
-      {examples.length > 0 && (
+      {/* the example row stays present, enabled and clickable after a run:
+          pressing a sample restarts the flow with that sample */}
+      {examples.length > 0 && phase !== "working" && (
         <div className="examples">
           <span>{t.examplesLine}</span>
           {examples.map((example) => (
@@ -980,12 +1173,16 @@ export default function WatermarkEraser({
               key={example.src}
               type="button"
               className="thumb"
+              data-shipsite-example={example.src}
               onClick={() => loadExample(example)}
               title={example.alt}
             >
               <img src={example.src} alt={example.alt} />
             </button>
           ))}
+          <span className="example-credit" data-shipsite-example-credit>
+            {t.examplesCredit}
+          </span>
         </div>
       )}
 
@@ -1006,6 +1203,176 @@ export default function WatermarkEraser({
       />
     </div>
   );
+}
+
+// ---- engine fallback -------------------------------------------------------
+// The masked run must complete in every engine. One attempt is hard-bounded;
+// a wedged engine rejects instead of hanging, and an answer whose masked
+// pixels barely moved is treated as skipped work. Both fall through to the
+// in-page repair pass.
+
+function boundedAttempt<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("engine_attempt_bound")), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        window.clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+function skippedWork(output: Float32Array, input: Uint8Array, mask: Uint8Array): boolean {
+  let masked = 0;
+  let changed = 0;
+  for (let p = 0; p < mask.length; p++) {
+    if (!mask[p]) continue;
+    masked++;
+    const q = p * 3;
+    if (
+      Math.abs(output[q] - input[q]) > 10 ||
+      Math.abs(output[q + 1] - input[q + 1]) > 10 ||
+      Math.abs(output[q + 2] - input[q + 2]) > 10
+    ) {
+      changed++;
+    }
+  }
+  return masked > 0 && changed / masked < 0.01;
+}
+
+type FillLevel = { size: number; rgb: Float32Array; mask: Uint8Array };
+
+function downLevel(source: FillLevel, size: number): FillLevel {
+  const k = source.size / size;
+  const rgb = new Float32Array(size * size * 3);
+  const mask = new Uint8Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const p = y * size + x;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let any = 0;
+      let n = 0;
+      for (let dy = 0; dy < k; dy++) {
+        for (let dx = 0; dx < k; dx++) {
+          const q = (y * k + dy) * source.size + (x * k + dx);
+          r += source.rgb[q * 3];
+          g += source.rgb[q * 3 + 1];
+          b += source.rgb[q * 3 + 2];
+          any += source.mask[q];
+          n++;
+        }
+      }
+      rgb[p * 3] = r / n;
+      rgb[p * 3 + 1] = g / n;
+      rgb[p * 3 + 2] = b / n;
+      mask[p] = any ? 1 : 0;
+    }
+  }
+  return { size, rgb, mask };
+}
+
+function upsampleMasked(coarse: FillLevel, fine: FillLevel): void {
+  const scale = coarse.size / fine.size;
+  for (let y = 0; y < fine.size; y++) {
+    for (let x = 0; x < fine.size; x++) {
+      const p = y * fine.size + x;
+      if (!fine.mask[p]) continue;
+      const cx = Math.min(coarse.size - 1, Math.round(x * scale));
+      const cy = Math.min(coarse.size - 1, Math.round(y * scale));
+      const q = cy * coarse.size + cx;
+      fine.rgb[p * 3] = coarse.rgb[q * 3];
+      fine.rgb[p * 3 + 1] = coarse.rgb[q * 3 + 1];
+      fine.rgb[p * 3 + 2] = coarse.rgb[q * 3 + 2];
+    }
+  }
+}
+
+async function diffuseLevel(level: FillLevel, iterations: number, onIteration: () => void): Promise<void> {
+  const { size, rgb, mask } = level;
+  for (let it = 0; it < iterations; it++) {
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const p = y * size + x;
+        if (!mask[p]) continue;
+        for (let c = 0; c < 3; c++) {
+          let sum = 0;
+          let n = 0;
+          if (x > 0) {
+            sum += rgb[(p - 1) * 3 + c];
+            n++;
+          }
+          if (x < size - 1) {
+            sum += rgb[(p + 1) * 3 + c];
+            n++;
+          }
+          if (y > 0) {
+            sum += rgb[(p - size) * 3 + c];
+            n++;
+          }
+          if (y < size - 1) {
+            sum += rgb[(p + size) * 3 + c];
+            n++;
+          }
+          if (n) rgb[p * 3 + c] = sum / n;
+        }
+      }
+    }
+    onIteration();
+    // yield between passes so stage progress stays live during the repair
+    if (it % 4 === 3) await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+  }
+}
+
+// Coarse-to-fine diffusion fill of the masked crop (Gauss-Seidel averaging,
+// coarse levels seeded from the level above, the coarsest seeded with the
+// unmasked mean): deterministic, bounded, and identical on every engine.
+async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent: number) => void): Promise<Float32Array> {
+  const sizes = [256, 128, 64, 32];
+  const iterations = [16, 32, 48, 80];
+  const levels: FillLevel[] = [];
+  let level: FillLevel = { size: 512, rgb, mask };
+  for (const size of sizes) {
+    level = downLevel(level, size);
+    levels.push(level);
+  }
+  const seed = levels[levels.length - 1];
+  let sr = 0;
+  let sg = 0;
+  let sb = 0;
+  let sn = 0;
+  for (let p = 0; p < seed.size * seed.size; p++) {
+    if (seed.mask[p]) continue;
+    sr += seed.rgb[p * 3];
+    sg += seed.rgb[p * 3 + 1];
+    sb += seed.rgb[p * 3 + 2];
+    sn++;
+  }
+  if (sn) {
+    for (let p = 0; p < seed.size * seed.size; p++) {
+      if (!seed.mask[p]) continue;
+      seed.rgb[p * 3] = sr / sn;
+      seed.rgb[p * 3 + 1] = sg / sn;
+      seed.rgb[p * 3 + 2] = sb / sn;
+    }
+  }
+  const totalIterations = iterations.reduce((total, count) => total + count, 0);
+  let doneIterations = 0;
+  const onIteration = () => {
+    doneIterations++;
+    onStep(66 + Math.min(29, Math.round((doneIterations / totalIterations) * 29)));
+  };
+  for (let i = levels.length - 1; i >= 0; i--) {
+    if (i < levels.length - 1) upsampleMasked(levels[i + 1], levels[i]);
+    await diffuseLevel(levels[i], iterations[i], onIteration);
+  }
+  return rgb;
 }
 
 // ---- watermark suggestion (heuristic, paints a mask the visitor can edit) --

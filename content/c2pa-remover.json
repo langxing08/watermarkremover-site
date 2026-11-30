@@ -1,0 +1,49 @@
+{
+  "title": "C2PA Remover — Strip Content Credentials From Photos, Free",
+  "description": "What C2PA content credentials are, how LinkedIn displays them, and how to strip them from your own photos in the browser.",
+  "h1": "Removing C2PA content credentials from a photo",
+  "heroText": "C2PA content credentials are a signed provenance manifest bound to a photo's pixels — how it was made, by which tool, and edits since. This page explains what the [C2PA](https://c2pa.org/) standard stores, why [LinkedIn](https://contentcredentials.org/) and other platforms surface it, and how to strip the manifest from a file free, in your browser, without touching the picture.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "What gets reported",
+      "href": "/remove-metadata-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "A C2PA manifest is metadata: a cryptographic claim about the image, signed by the tool that made it and bound to the pixel data. [Content Credentials](https://contentcredentials.org/) — Adobe's public name for C2PA — describes readers that display a credential icon when a valid manifest is present. Firefly, DALL·E and GPT Image outputs carry one; cameras and phones are joining."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "1. Drop the photo in — the report shows the content-credentials row and what it claims.\n2. Export the clean copy. The export writes no manifest, so the C2PA block is gone.\n3. Pixels are untouched: same resolution, same quality.\n\nA stripped file is not a forged one: readers that would have shown credentials now show none. The standard is built so a manifest cannot be faked onto a photo it does not describe."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Stripping credentials is a per-file operation with per-file effect: screenshots, re-encodes and platform copies already lack the original manifest, and re-uploading a cleaned file does not retroactively change copies already circulating. Verification services that keep a registry can still note that a credential was issued even if your copy no longer carries it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is removing C2PA metadata legal?",
+      "answer": "For photos you own and are free to edit, removing metadata from your own file is like removing EXIF — a normal file operation. What the standard forbids is attaching someone else's credentials to a file they do not describe, and this tool never adds metadata, only removes it."
+    },
+    {
+      "question": "Why does LinkedIn show content credentials?",
+      "answer": "LinkedIn reads the C2PA manifest on uploaded images and displays a credential indicator when a valid one is present. A clean export carries no manifest, so there is nothing for the reader to display."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

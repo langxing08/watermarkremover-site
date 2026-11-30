@@ -1,0 +1,49 @@
+{
+  "title": "Remove ChatGPT Metadata — C2PA, EXIF, XMP | Free Tool",
+  "description": "Strip the C2PA content credentials, EXIF and XMP tags from a ChatGPT image before sharing. Read the report, export a clean copy — free, in your browser, no sign-up.",
+  "h1": "Remove ChatGPT metadata",
+  "heroText": "A ChatGPT image carries more than pixels: C2PA content credentials naming the generator, plus any EXIF and XMP tags added along the way. Drop the file in to read every tag, then export a clean copy with all of it stripped — same pixels, original resolution. Free, in your browser; only an optional paid cloud refine sends a file to our server.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the metadata guide",
+      "href": "/remove-metadata-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What is on the file",
+      "body": "Three families of tags matter: the C2PA manifest ([content credentials](https://contentcredentials.org/)) that records generation and edits; EXIF-style tags if the image passed through a camera pipeline or editor; and XMP blocks apps write. The report lists each family separately so you know exactly what the file says about its history."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to clean it here",
+      "body": "1. Drop the image in.\n2. Read the report — generator traces, content credentials, EXIF, each with values.\n3. Export the clean copy.\n4. Re-check if needed: the report works on the cleaned file too."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "Metadata removal is not invisibility: a platform's classifier judges pixels, not tags, and copies already shared keep their old metadata. What the clean export guarantees is that your file itself tells no history."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the report show what will be removed?",
+      "answer": "Yes — before exporting, you see every tag the file carries, grouped by family. The export strips all of it and writes nothing new."
+    },
+    {
+      "question": "Will the image quality change?",
+      "answer": "No. Metadata lives in the file's headers; the pixels are written back unchanged at original resolution."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 // yet) and the refund link beside them.
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
+import { FACT_LINE } from "./fact-line";
 import { CheckoutPanel } from "./CheckoutPanel";
 import type { NativeRouteProps } from "./registry";
 
@@ -37,6 +38,8 @@ export default function CheckoutPage({ route, content, config }: NativeRouteProp
 
         <section className="section">
           <CheckoutPanel language={config.language} />
+          {/* the fact sheet's storage truth, word for word */}
+          <Md className="body-md fact-note" text={FACT_LINE} />
         </section>
 
         {sections.map((sec) => (

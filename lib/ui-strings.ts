@@ -128,6 +128,8 @@ export type UiStrings = {
   examplesLine: string;
   exampleDeskAlt: string;
   examplePrintsAlt: string;
+  exampleMetadataAlt: string;
+  examplesCredit: string;
 
   // -- cloud refine (the paid lane, one line) ------------------------------
   cloudRefineLine: string;
@@ -255,7 +257,7 @@ export const enUS: UiStrings = {
   reportResultLine: "Clean copy built in your browser — metadata removed, pixels untouched.",
   reportRead: "Read the metadata report",
   reportWorking: "Reading the file…",
-  reportClean: "What this file carries, read in your browser — nothing uploaded.",
+  reportClean: "The free erase and the metadata report run on the visitor's device — nothing uploads unless you choose a paid cloud refine.",
   reportNone: "No metadata found — this file is already clean.",
   reportFileRow: "File",
   reportFormatRow: "Format",
@@ -294,6 +296,8 @@ export const enUS: UiStrings = {
   examplesLine: "No image? Try one:",
   exampleDeskAlt: "Sample photo with a date stamp",
   examplePrintsAlt: "Sample photo with a corner logo",
+  exampleMetadataAlt: "Sample camera photo with EXIF",
+  examplesCredit: "Sample photos — site test images and a CC0-licensed camera sample; free to use.",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
   cloudRefineCta: "Learn about cloud refine",
