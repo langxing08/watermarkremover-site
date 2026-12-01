@@ -4,7 +4,7 @@
 // to action into the free tool. The tool itself lives on the home page; a
 // guide teaches the task and hands the reader over.
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import { Md } from "./md";
+import { Md, renderCopy } from "./md";
 import type { NativeRouteProps } from "./registry";
 
 type GuideSection = { id: string; title: string; body?: string };
@@ -34,7 +34,7 @@ function Prose({ text }: { text: string }) {
         block.kind === "ol" ? (
           <ol key={i} className="doc-list guide-steps" start={block.start}>
             {block.items.map((item, j) => (
-              <li key={j}>{item}</li>
+              <li key={j}>{renderCopy(item)}</li>
             ))}
           </ol>
         ) : (
@@ -57,7 +57,7 @@ export default function GuidePage({ route, content, config }: NativeRouteProps) 
           <header className="pagehead">
             <div className="read">
               <h1>{content.h1}</h1>
-              {content.heroText ? <p className="article-lede">{content.heroText}</p> : null}
+              {content.heroText ? <p className="article-lede">{renderCopy(content.heroText)}</p> : null}
             </div>
           </header>
           <div className="doc-body">
