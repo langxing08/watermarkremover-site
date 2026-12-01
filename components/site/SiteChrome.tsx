@@ -118,7 +118,7 @@ export function SiteHeader({
         {open ? t.menuClose : t.menuOpen}
       </button>
       {open ? (
-        <div id="mobile-menu" className="mobile-panel">
+        <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
           {[...links, ...(cta ? [cta] : [])].map((link) => (
             <a
               key={link.href}
@@ -129,7 +129,7 @@ export function SiteHeader({
               {link.label}
             </a>
           ))}
-        </div>
+        </nav>
       ) : null}
     </header>
   );
