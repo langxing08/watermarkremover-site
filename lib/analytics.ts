@@ -83,3 +83,44 @@ export function trackTaskError(task: string, reason: string): void {
     props: tags ? { ...base, ...tags } : base,
   });
 }
+
+// tool_job (owner-accounts.md, Analytics): once per job of the tool, reported
+// at the visitor's first action after the result or the failure. The tool
+// stores the finished job with reportToolJob, then names the first action with
+// reportToolJobNext; pagehide without an action reports next: "leave" through
+// sendBeacon.
+export type ToolJobNext = "play" | "download" | "adjust" | "retry" | "another" | "leave";
+
+let pendingToolJob: { props: Record<string, unknown>; reported: boolean } | null = null;
+
+function sendToolJob(next: ToolJobNext): void {
+  if (!pendingToolJob) return;
+  const base: Record<string, unknown> = { next, ...pendingToolJob.props };
+  const tags = tagProps();
+  report({
+    name: "tool_job",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
+export function reportToolJob(props: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+  pendingToolJob = { props, reported: false };
+}
+
+export function reportToolJobNext(next: ToolJobNext): void {
+  if (typeof window === "undefined" || !pendingToolJob || pendingToolJob.reported) return;
+  pendingToolJob.reported = true;
+  sendToolJob(next);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    if (pendingToolJob && !pendingToolJob.reported) {
+      pendingToolJob.reported = true;
+      sendToolJob("leave");
+    }
+  });
+}
