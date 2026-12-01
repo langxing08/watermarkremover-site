@@ -1,6 +1,6 @@
 {
   "title": "What Is C2PA? Content Credentials, the Standard, Explained",
-  "description": "C2PA is the open standard behind Content Credentials: signed metadata recording how an image was made and edited. How a manifest works, who writes it, and what it cannot do.",
+  "description": "C2PA is the open standard behind Content Credentials: signed metadata recording how an image was made and edited. How a manifest works, and what it cannot do.",
   "h1": "What is C2PA?",
   "heroText": "C2PA — the Coalition for Content Provenance and Authenticity — is the open standard behind Content Credentials: a cryptographically signed record, attached to a photo, that says how it was made and which tools edited it. Adobe, Microsoft, Google, OpenAI and others build it into their tools. This page explains what a manifest holds, what survives, and what the standard cannot promise.",
   "ctas": [

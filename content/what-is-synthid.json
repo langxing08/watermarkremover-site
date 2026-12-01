@@ -1,6 +1,6 @@
 {
   "title": "What Is SynthID? Google's Invisible AI Watermark, Explained",
-  "description": "SynthID is Google DeepMind's watermark woven into the pixels of AI images from Gemini and friends. What it is, what survives edits, how to check for it, and what a browser tool can honestly do.",
+  "description": "SynthID is Google DeepMind's watermark woven into the pixels of AI images from Gemini and friends. What it is, what survives edits, how to check for it.",
   "h1": "What is SynthID?",
   "heroText": "SynthID is Google DeepMind's mark for AI-generated content: a pattern embedded in the pixels at the moment an image is created, too faint to see, built to survive cropping, filters and compression. Gemini's images carry it. This page explains what it is, how to check a file for it, and what a browser tool like ours can honestly do about it — which is less than some tools' marketing implies.",
   "ctas": [
