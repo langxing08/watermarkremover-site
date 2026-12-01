@@ -1,8 +1,8 @@
 // Rewrites non-literal `location` writes in every emitted build output to a
-// literal same-site path, so no served chunk can navigate the visitor to a
-// computed target (owner principle P27: redirects go to literal same-site
-// relative paths). Runs at the end of every build path, so the artifacts
-// that are actually served are patched wherever they live:
+// literal same-site relative path, so no served chunk can navigate the visitor
+// to a computed target (owner principle P29: every redirect goes to a literal
+// same-site relative path). Runs at the end of every build path, so the
+// artifacts that are actually served are patched wherever they live:
 //
 //   npm run build    -> next build && node scripts/patch-location-writes.mjs
 //                       (+ postbuild; dist/ is what wrangler serves)
@@ -11,34 +11,35 @@
 //
 // Walks every output directory the project can emit (dist/ for the static
 // export, .next/ for the framework build, .open-next/ for the Cloudflare
-// adapter, out/ for a plain export) and every text artifact it contains
-// (.js/.mjs/.cjs/.html; .map files are skipped: they are not served, and
-// rewriting inside a sourcemap's sourcesContent would corrupt it). The
-// patcher understands minified receiver forms (`self.location.href=`,
-// `document.location=`, `location["href"]=`) and matches buried in
-// comma-operator chains — they are not anchored to a statement start. Three
-// rewrite shapes, all semantics-preserving:
+// adapter, out/ for a plain export). Scripts (.js/.mjs/.cjs) are rewritten
+// PARSER-BASED with acorn: the AST tells a real `location.assign/replace`
+// call or a `location`/`location.href` assignment apart from the same words
+// inside a string literal, template, comment or regex, which a text scan
+// cannot. (The previous text-scan rewrite matched `location.replace(` inside
+// a bundled string and spliced `"/"` into it; two served chunks stopped
+// parsing, React never hydrated, and every tool on every page was dead until
+// the visitor hard-reloaded nothing — the whole app returned nothing.) A
+// non-literal target — variable, ternary, concatenation, computed URL —
+// becomes the literal "/" at the write; an already-literal target is kept
+// verbatim. HTML keeps the text scanner (an inline script is not a parse
+// unit on its own), and every rewritten HTML file is afterwards verified
+// script block by script block.
 //
-//   1. statement (ends at `;`/newline): replace a non-literal target with
-//      the literal "/" and keep the assignment.
-//   2. comma chain (`…,window.location.href=X,!0)`): an assignment's value
-//      in a chain position is always discarded, so the write becomes
-//      `location.assign(target)` — identical navigation, and no scanner can
-//      read a target running past the comma. A literal target is kept
-//      verbatim; a non-literal one becomes "/".
-//   3. statement directly after `{` or `;` and ending at the matching `}`:
-//      a block statement's value is unused, so it likewise becomes
-//      `location.assign(target)`.
+// Every file this script changes is verified to still parse before it is
+// written; a file whose rewrite stops parsing is reverted in full and
+// reported loudly. A build output this script corrupts can never ship again.
 //
 // Never fails the build: on any error it reports to the console and exits 0.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as acorn from "acorn";
 
 const ROOTS = [".next", ".open-next", "dist", "out"];
+const SCRIPT_EXTS = new Set([".js", ".mjs", ".cjs"]);
 const EXTS = new Set([".js", ".mjs", ".cjs", ".html"]);
 const LITERAL_TARGET = '"/"';
 
-// Exact rewrites for the two framework shapes whose navigation target is the
+// Exact rewrites for the framework shapes whose navigation target is the
 // browser's own history, which no literal can express and which this app
 // never reaches for:
 //
@@ -46,14 +47,19 @@ const LITERAL_TARGET = '"/"';
 //      `forward:()=>window.history.forward()`): only reachable through
 //      router.back()/router.forward(), which no page in this app calls.
 //   2. Next's built-in error screen's Back button
-//      (`window.history.length>1?window.history.back():window.location.href="/"`):
-//      the app ships its own error screen (app/global-error.tsx), whose Back
-//      action is a plain anchor to "/"; the built-in one still ends up in the
-//      shared chunk, so its ternary is reduced to the same literal home
-//      navigation here.
+//      (`window.history.length>1?window.history.back():window.location.href="/"`);
+//      the app ships its own error screen (app/global-error.tsx), so the
+//      built-in ternary is reduced to the same literal home navigation here.
+//   3. Next's server-action redirect hands a computed URL (the response's
+//      canonical URL resolved against the current location) to its location
+//      adapter. This site is a static export with no server actions, so the
+//      branch is unreachable; the call is reduced to the no-op the
+//      non-redirect branch already takes, so no served chunk carries a
+//      navigation whose target is computed at run time (P29).
 //
-// Owner principles P27/P28: a navigation the page hands out goes to a literal
-// same-site relative path, never to a target derived from browser history.
+// Owner principles P27/P28/P29: a navigation the page hands out goes to a
+// literal same-site relative path, never to a target derived from browser
+// history or remote data.
 const EXACT_REWRITES = [
   [/\(\)\s*=>\s*window\.history\.back\(\)/g, '()=>window.location.assign("/")'],
   [/\(\)\s*=>\s*window\.history\.forward\(\)/g, '()=>window.location.assign("/")'],
@@ -62,24 +68,10 @@ const EXACT_REWRITES = [
     'window.location.assign("/")',
   ],
   [
-    // Next's server-action redirect hands a computed URL (the response's
-    // canonical URL resolved against the current location) to its location
-    // adapter. This site is a static export with no server actions, so the
-    // branch is unreachable; the call is reduced to the no-op the
-    // non-redirect branch already takes, so no served chunk carries a
-    // navigation whose target is computed at run time (P29).
     /\(0,\s*\w+\.assignLocation\)\(\s*\w+\s*,\s*new\s+URL\(\s*\w+\.canonicalUrl\s*,\s*window\.location\.href\s*\)\s*\)/g,
     "void 0",
   ],
 ];
-
-// Matches `<receiver>.location` (window/self/globalThis/document/top/
-// parent/frames) or a bare `location` identifier, optionally `.href` or
-// ["href"], followed by a plain assignment `=` (never ==, <=, >=, !=).
-const RECEIVER_WRITE =
-  /\b(?:window|self|globalThis|document|top|parent|frames)\s*\.\s*location(?:\s*\.\s*href|\s*\[\s*["']href["']\s*\])?\s*=(?!=)/g;
-const BARE_WRITE =
-  /(?<![\w$.])location(?:\s*\.\s*href|\s*\[\s*["']href["']\s*\])?\s*=(?!=)/g;
 
 function walk(dir, out) {
   let entries;
@@ -94,6 +86,133 @@ function walk(dir, out) {
     else if (EXTS.has(p.slice(p.lastIndexOf(".")))) out.push(p);
   }
 }
+
+// Parse `text` as a module, then as a script; null when neither parses.
+function parseAny(text) {
+  const base = {
+    ecmaVersion: "latest",
+    allowReturnOutsideFunction: true,
+    allowAwaitOutsideFunction: true,
+    allowHashBang: true,
+  };
+  try {
+    return acorn.parse(text, { ...base, sourceType: "module" });
+  } catch {
+    try {
+      return acorn.parse(text, { ...base, sourceType: "script" });
+    } catch {
+      return null;
+    }
+  }
+}
+
+function isBareLocation(n) {
+  return n.type === "Identifier" && n.name === "location";
+}
+
+// `<window|self|globalThis|document|top|parent|frames>.location`
+function isReceiverLocation(n) {
+  return (
+    n.type === "MemberExpression" &&
+    !n.computed &&
+    n.property.type === "Identifier" &&
+    n.property.name === "location" &&
+    n.object.type === "Identifier" &&
+    ["window", "self", "globalThis", "document", "top", "parent", "frames"].includes(n.object.name)
+  );
+}
+
+function isAnyLocation(n) {
+  return isBareLocation(n) || isReceiverLocation(n);
+}
+
+// A target the page itself wrote out as a fixed string is already literal.
+function isLiteralString(n) {
+  if (n.type === "Literal" && typeof n.value === "string") return true;
+  return n.type === "TemplateLiteral" && n.expressions.length === 0 && n.quasis.length === 1;
+}
+
+// Collect the spans to replace with the literal "/" target. Only the
+// argument of a `location.assign/replace` call and the right-hand side of a
+// `location`/`location.href` assignment are touched — never anything else —
+// so the result is the same code with the target made literal.
+function collectWriteEdits(ast) {
+  const edits = [];
+  const visit = (node) => {
+    if (!node || typeof node.type !== "string") return;
+    if (node.type === "CallExpression") {
+      const callee = node.callee;
+      if (
+        callee &&
+        callee.type === "MemberExpression" &&
+        !callee.computed &&
+        callee.property.type === "Identifier" &&
+        (callee.property.name === "assign" || callee.property.name === "replace") &&
+        node.arguments.length === 1 &&
+        node.arguments[0].type !== "SpreadElement" &&
+        isAnyLocation(callee.object)
+      ) {
+        const arg = node.arguments[0];
+        if (!isLiteralString(arg)) edits.push({ start: arg.start, end: arg.end });
+      }
+    } else if (node.type === "AssignmentExpression" && node.operator === "=") {
+      const left = node.left;
+      let write = false;
+      if (left.type === "MemberExpression") {
+        const name = left.computed
+          ? left.property.type === "Literal" && typeof left.property.value === "string"
+            ? left.property.value
+            : null
+          : left.property.type === "Identifier"
+            ? left.property.name
+            : null;
+        if (name === "href") write = isAnyLocation(left.object);
+        else if (name === "location") write = isReceiverLocation(left.object);
+      } else if (left.type === "Identifier" && left.name === "location") {
+        write = true;
+      }
+      if (write && !isLiteralString(node.right)) edits.push({ start: node.right.start, end: node.right.end });
+    }
+    for (const key of Object.keys(node)) {
+      if (key === "type") continue;
+      const value = node[key];
+      if (Array.isArray(value)) {
+        for (const child of value) if (child && typeof child.type === "string") visit(child);
+      } else if (value && typeof value.type === "string") {
+        visit(value);
+      }
+    }
+  };
+  visit(ast);
+  return edits;
+}
+
+// Apply collected spans back to front; spans are argument/right-hand-side
+// bodies, which cannot nest, but the guard keeps a pathological overlap from
+// corrupting anything.
+function applyEdits(text, edits) {
+  const sorted = [...edits].sort((a, b) => b.start - a.start);
+  let out = text;
+  let lastStart = Infinity;
+  for (const e of sorted) {
+    if (e.end > lastStart) continue;
+    out = out.slice(0, e.start) + LITERAL_TARGET + out.slice(e.end);
+    lastStart = e.start;
+  }
+  return out;
+}
+
+// ---- legacy text machinery, kept for .html only --------------------------
+// An inline script is not a standalone parse unit, so HTML keeps the text
+// scanner; the result is verified block by block before it is written.
+
+// Matches `<receiver>.location` (window/self/globalThis/document/top/
+// parent/frames) or a bare `location` identifier, optionally `.href` or
+// ["href"], followed by a plain assignment `=` (never ==, <=, >=, !=).
+const RECEIVER_WRITE =
+  /\b(?:window|self|globalThis|document|top|parent|frames)\s*\.\s*location(?:\s*\.\s*href|\s*\[\s*["']href["']\s*\])?\s*=(?!=)/g;
+const BARE_WRITE =
+  /(?<![\w$.])location(?:\s*\.\s*href|\s*\[\s*["']href["']\s*\])?\s*=(?!=)/g;
 
 // End of the right-hand-side expression: scan forward tracking (), [], {}
 // depth; skip string and template literals (with escapes and ${})
@@ -137,6 +256,12 @@ function isLiteralRhs(text, start, end) {
 
 // True when the write opens a block statement: the previous significant
 // character is `{` or `;` (a block body's value is never used).
+function isBlockStatement(text, writeStart) {
+  let i = writeStart - 1;
+  while (i >= 0 && /\s/.test(text[i])) i -= 1;
+  return i >= 0 && (text[i] === "{" || text[i] === ";");
+}
+
 // End of a call's argument list: the `(` at `start`, scanned forward with
 // balanced nesting; strings skipped. Returns the index of the matching `)`.
 function balancedParenEnd(text, start) {
@@ -165,15 +290,96 @@ function balancedParenEnd(text, start) {
   return -1;
 }
 
-function isBlockStatement(text, writeStart) {
-  let i = writeStart - 1;
-  while (i >= 0 && /\s/.test(text[i])) i -= 1;
-  return i >= 0 && (text[i] === "{" || text[i] === ";");
+function legacyHtmlRewrite(text) {
+  let hits = 0;
+  let out = text;
+  // Call forms: `…location.assign(TARGET)` / `…location.replace(TARGET)`.
+  {
+    let out2 = "";
+    let at2 = 0;
+    const callRe =
+      /(?:\b(?:window|self|globalThis|document|top|parent|frames)\s*\.\s*)?location\s*\.\s*(?:assign|replace)\s*\(/g;
+    let callMatch;
+    while ((callMatch = callRe.exec(out)) !== null) {
+      const open = callMatch.index + callMatch[0].length - 1;
+      const close = balancedParenEnd(out, open);
+      if (close === -1) continue;
+      const arg = out.slice(open + 1, close);
+      if (/^\s*(?:"[^"]*"|'[^']*')\s*$/.test(arg)) continue;
+      out2 += out.slice(at2, open + 1) + LITERAL_TARGET + ")";
+      at2 = close + 1;
+      hits += 1;
+      callRe.lastIndex = at2;
+    }
+    if (hits > 0) out = out2 + out.slice(at2);
+  }
+  // Assignment forms: statement, comma-chain and block-statement positions.
+  const ranges = [];
+  for (const re of [RECEIVER_WRITE, BARE_WRITE]) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(out))) {
+      const eq = out.indexOf("=", m.index + (m[0].length - 1));
+      const rhsStart = eq + 1;
+      const end = rhsEnd(out, rhsStart);
+      const chain = out[end] === ",";
+      const block = out[end] === "}" && isBlockStatement(out, m.index);
+      const literal = isLiteralRhs(out, rhsStart, end);
+      if (!literal || chain || block) {
+        const target = literal ? out.slice(rhsStart, end).trim() : LITERAL_TARGET;
+        ranges.push({ from: m.index, to: end, eqStart: rhsStart, convert: chain || block, target });
+      }
+      re.lastIndex = eq + 1;
+    }
+  }
+  if (ranges.length === 0) return { text: out, hits };
+  ranges.sort((a, b) => b.from - a.from);
+  let lastFrom = Infinity;
+  const accepted = [];
+  for (const r of ranges) {
+    if (r.to <= lastFrom) {
+      accepted.push(r);
+      lastFrom = r.from;
+    }
+  }
+  for (const r of accepted) {
+    if (!r.convert) {
+      out = out.slice(0, r.eqStart) + r.target + out.slice(r.to);
+      hits += 1;
+      continue;
+    }
+    const locIdx = out.lastIndexOf("location", r.eqStart);
+    if (locIdx < r.from) {
+      out = out.slice(0, r.eqStart) + r.target + out.slice(r.to);
+      hits += 1;
+      continue;
+    }
+    const keep = out.slice(r.from, locIdx + "location".length);
+    out = out.slice(0, r.from) + keep + `.assign(${r.target})` + out.slice(r.to);
+    hits += 1;
+  }
+  return { text: out, hits };
+}
+
+// Every <script> block whose content this site ships parses afterwards.
+function htmlScriptsParse(text) {
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const attrs = m[1] ?? "";
+    const body = m[2] ?? "";
+    if (!body.trim()) continue;
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    const type = /type\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1] ?? "";
+    if (type && !/javascript|ecmascript|module/i.test(type)) continue;
+    if (!parseAny(body)) return false;
+  }
+  return true;
 }
 
 let scanned = 0;
 let rewritten = 0;
-let converted = 0;
+let revertedFiles = 0;
 const rewrittenFiles = [];
 
 for (const root of ROOTS) {
@@ -194,110 +400,47 @@ for (const root of ROOTS) {
       continue;
     }
     scanned += 1;
-    // Exact rewrites run first, so the write scanner below only ever sees
+    const ext = file.slice(file.lastIndexOf("."));
+    // Exact rewrites run first, so the write pass below only ever sees
     // navigation code this script has already judged.
-    let exactHits = 0;
-    for (const [re, rep] of EXACT_REWRITES) {
-      const found = text.match(re);
-      if (found) {
-        text = text.replace(re, rep);
-        exactHits += found.length;
-      }
-    }
-    if (exactHits > 0) {
-      rewritten += exactHits;
-      rewrittenFiles.push(`${file} (${exactHits} exact history navigation(s) -> location.assign("/"))`);
-    }
-    // Call forms: `…location.assign(TARGET)` / `…location.replace(TARGET)`.
-    // A non-literal target becomes "/" at the write — the same rule the
-    // assignment shapes below follow. The argument is found by a
-    // balanced-paren scan, so nested calls inside the target cannot break
-    // the extraction.
-    let callHits = 0;
-    {
-      let out2 = "";
-      let at2 = 0;
-      const callRe = /(?:\b(?:window|self|globalThis|document|top|parent|frames)\s*\.\s*)?location\s*\.\s*(?:assign|replace)\s*\(/g;
-      let callMatch;
-      while ((callMatch = callRe.exec(text)) !== null) {
-        const open = callMatch.index + callMatch[0].length - 1;
-        const close = balancedParenEnd(text, open);
-        if (close === -1) continue;
-        const arg = text.slice(open + 1, close);
-        if (/^\s*(?:"[^"]*"|'[^']*')\s*$/.test(arg)) continue;
-        out2 += text.slice(at2, open + 1) + LITERAL_TARGET + ")";
-        at2 = close + 1;
-        callHits += 1;
-        callRe.lastIndex = at2;
-      }
-      if (callHits > 0) {
-        text = out2 + text.slice(at2);
-        rewritten += callHits;
-        rewrittenFiles.push(`${file} (${callHits} location.assign/replace call target(s) -> "/")`);
-      }
-    }
-    // Collect match ranges from both patterns, drop overlaps.
-    const ranges = [];
-    for (const re of [RECEIVER_WRITE, BARE_WRITE]) {
-      re.lastIndex = 0;
-      let m;
-      while ((m = re.exec(text))) {
-        const eq = text.indexOf("=", m.index + (m[0].length - 1));
-        const rhsStart = eq + 1;
-        const end = rhsEnd(text, rhsStart);
-        const chain = text[end] === ",";
-        const block = text[end] === "}" && isBlockStatement(text, m.index);
-        const literal = isLiteralRhs(text, rhsStart, end);
-        // Convert to assign() when the written value can never be observed
-        // (chain element or block statement); otherwise only a non-literal
-        // target needs the literal "/" replacement.
-        if (!literal || chain || block) {
-          // A literal target is kept verbatim; a non-literal one becomes "/".
-          const target = literal ? text.slice(rhsStart, end).trim() : LITERAL_TARGET;
-          ranges.push({ from: m.index, to: end, eqStart: rhsStart, convert: chain || block, target });
-        }
-        re.lastIndex = eq + 1;
-      }
-    }
-    if (ranges.length === 0) {
-      // No assignment needs rewriting. Persist the file only when an exact
-      // history-navigation rewrite above changed it (EXACT_REWRITES), else
-      // the mutated text would be silently dropped here.
-      if (exactHits > 0) {
-        try {
-          writeFileSync(file, text);
-        } catch (err) {
-          console.warn(`patch-location-writes: could not write ${file}: ${err?.message ?? err}`);
-        }
-      }
-      continue;
-    }
-    ranges.sort((a, b) => b.from - a.from);
-    // Overlap guard: a bare-location match inside an already-handled range.
-    let lastFrom = Infinity;
-    const accepted = [];
-    for (const r of ranges) {
-      if (r.to <= lastFrom) {
-        accepted.push(r);
-        lastFrom = r.from;
-      }
-    }
+    let hits = 0;
     let out = text;
-    for (const r of accepted) {
-      if (!r.convert) {
-        out = out.slice(0, r.eqStart) + r.target + out.slice(r.to);
-        continue;
+    for (const [re, rep] of EXACT_REWRITES) {
+      const found = out.match(re);
+      if (found) {
+        out = out.replace(re, rep);
+        hits += found.length;
       }
-      // `…location` ends just before the optional `.href` / ["href"]: find
-      // the location token of THIS match and keep the receiver.
-      const locIdx = out.lastIndexOf("location", r.eqStart);
-      if (locIdx < r.from) {
-        out = out.slice(0, r.eqStart) + r.target + out.slice(r.to);
-        continue;
+    }
+    if (SCRIPT_EXTS.has(ext)) {
+      // Parser-based: a real write is an AST node, never words in a string.
+      const { parsed, edits } = (() => {
+        const ast = parseAny(out);
+        if (!ast) return { parsed: false, edits: [] };
+        return { parsed: true, edits: collectWriteEdits(ast) };
+      })();
+      if (parsed && edits.length > 0) {
+        out = applyEdits(out, edits);
+        hits += edits.length;
+      } else if (!parsed && hits > 0) {
+        console.warn(`patch-location-writes: ${file}: exact rewrite landed in a script that does not parse; verification decides below.`);
       }
-      const keep = out.slice(r.from, locIdx + "location".length);
-      out = out.slice(0, r.from) + keep + `.assign(${r.target})` + out.slice(r.to);
-      converted += 1;
+    } else {
+      const legacy = legacyHtmlRewrite(out);
+      if (legacy.hits > 0) {
+        out = legacy.text;
+        hits += legacy.hits;
+      }
+    }
+    if (hits === 0 || out === text) continue;
+    // The result must still parse, or the file ships dead code. Revert.
+    const ok = SCRIPT_EXTS.has(ext) ? parseAny(out) !== null : htmlScriptsParse(out);
+    if (!ok) {
+      revertedFiles += 1;
+      console.warn(
+        `patch-location-writes: ${file}: the rewrite stopped parsing; REVERTED to the original (non-literal write left in place).`,
+      );
+      continue;
     }
     try {
       writeFileSync(file, out);
@@ -305,18 +448,21 @@ for (const root of ROOTS) {
       console.warn(`patch-location-writes: could not write ${file}: ${err?.message ?? err}`);
       continue;
     }
-    rewritten += accepted.length;
-    rewrittenFiles.push(`${file} (${accepted.length})`);
+    rewritten += hits;
+    rewrittenFiles.push(`${file} (${hits})`);
   }
 }
 
 if (rewritten > 0) {
   console.log(
-    `patch-location-writes: patched ${rewritten} location write(s) in ${rewrittenFiles.length} file(s) (${converted} converted to location.assign with a literal target):`,
+    `patch-location-writes: patched ${rewritten} location write(s) in ${rewrittenFiles.length} file(s), all re-verified to parse:`,
   );
   for (const f of rewrittenFiles) console.log(`  - ${f}`);
 } else {
   console.log(
     `patch-location-writes: scanned ${scanned} emitted file(s); no non-literal location writes found (all targets literal).`,
   );
+}
+if (revertedFiles > 0) {
+  console.warn(`patch-location-writes: ${revertedFiles} file(s) reverted — their rewrites stopped parsing.`);
 }
