@@ -61,6 +61,16 @@ const EXACT_REWRITES = [
     /window\.history\.length\s*>\s*1\s*\?\s*window\.history\.back\(\)\s*:\s*window\.location\.href\s*=\s*(?:"\/"|'\/')/g,
     'window.location.assign("/")',
   ],
+  [
+    // Next's server-action redirect hands a computed URL (the response's
+    // canonical URL resolved against the current location) to its location
+    // adapter. This site is a static export with no server actions, so the
+    // branch is unreachable; the call is reduced to the no-op the
+    // non-redirect branch already takes, so no served chunk carries a
+    // navigation whose target is computed at run time (P29).
+    /\(0,\s*\w+\.assignLocation\)\(\s*\w+\s*,\s*new\s+URL\(\s*\w+\.canonicalUrl\s*,\s*window\.location\.href\s*\)\s*\)/g,
+    "void 0",
+  ],
 ];
 
 // Matches `<receiver>.location` (window/self/globalThis/document/top/
@@ -127,6 +137,34 @@ function isLiteralRhs(text, start, end) {
 
 // True when the write opens a block statement: the previous significant
 // character is `{` or `;` (a block body's value is never used).
+// End of a call's argument list: the `(` at `start`, scanned forward with
+// balanced nesting; strings skipped. Returns the index of the matching `)`.
+function balancedParenEnd(text, start) {
+  let depth = 0;
+  let i = start;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '"' || c === "'") {
+      const quote = c;
+      i += 1;
+      while (i < text.length) {
+        if (text[i] === "\\") i += 2;
+        else if (text[i] === quote) break;
+        else i += 1;
+      }
+      i += 1;
+      continue;
+    }
+    if (c === "(") depth += 1;
+    else if (c === ")") {
+      if (depth === 0) return i;
+      depth -= 1;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
 function isBlockStatement(text, writeStart) {
   let i = writeStart - 1;
   while (i >= 0 && /\s/.test(text[i])) i -= 1;
@@ -169,6 +207,34 @@ for (const root of ROOTS) {
     if (exactHits > 0) {
       rewritten += exactHits;
       rewrittenFiles.push(`${file} (${exactHits} exact history navigation(s) -> location.assign("/"))`);
+    }
+    // Call forms: `…location.assign(TARGET)` / `…location.replace(TARGET)`.
+    // A non-literal target becomes "/" at the write — the same rule the
+    // assignment shapes below follow. The argument is found by a
+    // balanced-paren scan, so nested calls inside the target cannot break
+    // the extraction.
+    let callHits = 0;
+    {
+      let out2 = "";
+      let at2 = 0;
+      const callRe = /(?:\b(?:window|self|globalThis|document|top|parent|frames)\s*\.\s*)?location\s*\.\s*(?:assign|replace)\s*\(/g;
+      let callMatch;
+      while ((callMatch = callRe.exec(text)) !== null) {
+        const open = callMatch.index + callMatch[0].length - 1;
+        const close = balancedParenEnd(text, open);
+        if (close === -1) continue;
+        const arg = text.slice(open + 1, close);
+        if (/^\s*(?:"[^"]*"|'[^']*')\s*$/.test(arg)) continue;
+        out2 += text.slice(at2, open + 1) + LITERAL_TARGET + ")";
+        at2 = close + 1;
+        callHits += 1;
+        callRe.lastIndex = at2;
+      }
+      if (callHits > 0) {
+        text = out2 + text.slice(at2);
+        rewritten += callHits;
+        rewrittenFiles.push(`${file} (${callHits} location.assign/replace call target(s) -> "/")`);
+      }
     }
     // Collect match ranges from both patterns, drop overlaps.
     const ranges = [];

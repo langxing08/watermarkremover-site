@@ -112,11 +112,32 @@ async function runSession(image, mask, size) {
   });
 }
 
+let probeMs = 0;
+// The device probe: one timed pass through the model on synthetic tensors
+// (the model's own fixed input size; the result is discarded). The main
+// thread sizes the working copy and the stage ETA from this measurement —
+// the working cap is never a fixed number. It runs once, right after the
+// engine is ready, before any real run can queue behind it.
+async function probeOnce() {
+  if (probeMs) return;
+  const side = 512;
+  const image = new Float32Array(3 * side * side);
+  const mask = new Float32Array(side * side);
+  for (let y = side >> 2; y < side >> 1; y++) {
+    for (let x = side >> 2; x < side >> 1; x++) mask[y * side + x] = 1;
+  }
+  const t0 = Date.now();
+  await runSession(image, mask, side);
+  probeMs = Date.now() - t0;
+  postMessage({ type: "probe", ms: probeMs });
+}
+
 onmessage = async (event) => {
   const msg = event.data;
   try {
     if (msg.type === "load") {
       await ensureReady();
+      await probeOnce();
       return;
     }
     if (msg.type === "run") {

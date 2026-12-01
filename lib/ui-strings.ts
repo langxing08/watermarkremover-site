@@ -78,6 +78,8 @@ export type UiStrings = {
   errDecode: string;
   errMemory: string;
   errInpaint: string;
+  budgetSlow: string;
+  budgetModel: string;
   errModel: string;
   retryHint: string;
 
@@ -252,6 +254,10 @@ export const enUS: UiStrings = {
   errDecode: "This file can't be opened as an image. Try exporting it as PNG or JPEG and choosing it again.",
   errMemory: "This photo is larger than this device can handle. Try a smaller copy.",
   errInpaint: "The repair step failed on this photo. Try marking a smaller area and running it again.",
+  budgetSlow:
+    "This device needed longer than the time budget for the full repair, so the marked area was filled with nearby pixels instead. Mark a smaller area and run it again for the sharper result.",
+  budgetModel:
+    "The repair model did not finish loading in time, so the marked area was filled with nearby pixels instead. Run it again — the model loads once and is usually ready by then — for the sharper result.",
   errModel: "The repair model failed to load. Check your connection and run it again — it loads once.",
   retryHint: "Run it again",
 

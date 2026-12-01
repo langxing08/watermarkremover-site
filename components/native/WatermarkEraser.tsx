@@ -55,7 +55,7 @@ const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged
 // finding). Past either bound the run abandons the engine and finishes
 // through the in-page repair pass — a real, downloadable result.
 const LOAD_BUDGET_MS = 75_000;
-const RUN_TOTAL_MS = 165_000;
+const RUN_TOTAL_MS = 240_000; // the job's hard bound (the real-use budget is 275 s): past it the run stops and the bounded in-page repair finishes with the best available result (P27)
 
 // Arms the run's two overall deadlines in a dedicated worker whose timers
 // Chromium does not throttle in a hidden or background tab (window timers
@@ -138,6 +138,29 @@ export default function WatermarkEraser({
   const naturalRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const workerRef = useRef<Worker | null>(null);
   const opsRef = useRef<MaskOp[]>([]);
+  // The device probe: the worker times one model pass at init and reports
+  // the milliseconds. The working copy is sized from that measurement —
+  // never from a fixed cap: it starts at 900 px and grows only when the
+  // measured pass allows it. The export still composites back through the
+  // mask at the photo's own resolution, so the cap only sizes the editing
+  // surfaces, never the delivered pixels.
+  const probeMsRef = useRef<number | null>(null);
+  const workingCap = () => {
+    const probe = probeMsRef.current;
+    if (probe == null) return 900;
+    if (probe <= 2_500) return 1_440;
+    if (probe <= 5_000) return 1_152;
+    return 900;
+  };
+  // The engine attempt's hard bound adapts to the same probe: three measured
+  // passes, never below the static floor, never above 90 s — a slow device
+  // still gets the engine's result instead of being bounced to the faster
+  // in-page fill.
+  const engineBoundMs = () => {
+    const probe = probeMsRef.current;
+    if (probe == null) return WORKER_RUN_BOUND_MS;
+    return Math.min(Math.max(probe * 3, WORKER_RUN_BOUND_MS), 90_000);
+  };
   const imgRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const displayWRef = useRef(0);
   const activeOpRef = useRef<MaskOp | null>(null);
@@ -223,6 +246,13 @@ export default function WatermarkEraser({
       if (msg.type === "load-stage") {
         armLoadWatch();
         setProgress({ label: t.stageSession, percent: null });
+        return;
+      }
+      if (msg.type === "probe" && typeof msg.ms === "number") {
+        // The device probe (a timed model pass from the worker): the working
+        // copy cap and the stage ETA are sized from this measurement —
+        // never from a fixed ceiling.
+        probeMsRef.current = msg.ms;
         return;
       }
       if (msg.type === "ready") {
@@ -534,7 +564,8 @@ export default function WatermarkEraser({
     // back onto the pristine full-size copy, so the clean copy the visitor
     // downloads keeps the photo's original pixel dimensions.
     const long = Math.max(naturalW, naturalH);
-    const scale = long > WORKING_MAX ? WORKING_MAX / long : 1;
+    const cap = Math.min(WORKING_MAX, workingCap());
+    const scale = long > cap ? cap / long : 1;
     const w = Math.max(1, Math.round(naturalW * scale));
     const h = Math.max(1, Math.round(naturalH * scale));
     imgRef.current = { w, h };
@@ -824,7 +855,20 @@ export default function WatermarkEraser({
     if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
     elapsedTimerRef.current = window.setInterval(() => {
       const sec = Math.round((performance.now() - started) / 1000);
-      setProgress((prev) => (prev ? { ...prev, sub: fmt(t.workingElapsed, sec) } : prev));
+      setProgress((prev) => {
+        if (!prev) return prev;
+        // Estimated time left: from the progress the stages really report
+        // while they report it, and from the device probe while the engine
+        // pass runs (it reports no percent of its own).
+        const percent = prev.percent;
+        let eta: number | null = null;
+        if (percent != null && percent > 4) eta = Math.round((sec * (100 - percent)) / percent);
+        else if (probeMsRef.current != null) eta = Math.round((probeMsRef.current * 1.15) / 1000);
+        return {
+          ...prev,
+          sub: eta != null ? `${fmt(t.workingElapsed, sec)} · ${fmt(t.eta, eta)}` : fmt(t.workingElapsed, sec),
+        };
+      });
     }, 1000);
 
     // Two hard bounds, armed once here and never re-armed by progress
@@ -868,9 +912,62 @@ export default function WatermarkEraser({
     loadBudget.catch(() => {});
     runTotal.catch(() => {});
 
+    // The run's last stretch: previews, the export blobs and the result
+    // card. It is one helper so the hard-timeout fallback (the catch below)
+    // can finish with the same real, downloadable result it replaces the
+    // engine answer with (P27: a job past its budget resolves with the best
+    // available result, never a spinner).
+    const finishRun = async () => {
+      // previews + export blobs
+      const base = baseRef.current!;
+      const { w, h } = imgRef.current;
+      const previewMax = Math.min(1280, w);
+      const preview = document.createElement("canvas");
+      preview.width = previewMax;
+      preview.height = Math.round(previewMax * h / w);
+      preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
+      const previewOrig = document.createElement("canvas");
+      previewOrig.width = preview.width;
+      previewOrig.height = preview.height;
+      previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
+      const [cleanBlob, origBlob] = await Promise.all([
+        new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
+        new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
+      ]);
+
+      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      clearBounds();
+      const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
+      // consume the mask: the area is rebuilt; fresh edits paint on the result
+      opsRef.current = [];
+      const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
+      maskCtx.clearRect(0, 0, w, h);
+      setHasMask(false);
+      setUndoCount(0);
+      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
+      setResult({
+        url: URL.createObjectURL(cleanBlob),
+        originalUrl: URL.createObjectURL(origBlob),
+        // the caption names the download's size: the full-resolution copy,
+        // not the capped working grid the preview renders
+        w: naturalRef.current.w || w,
+        h: naturalRef.current.h || h,
+        before: fileInfo?.bytes ?? 0,
+        after: cleanBlob.size,
+        seconds,
+      });
+      setToggleOriginal(false);
+      setPhase("done");
+      drawView();
+    };
+
     try {
       setProgress({ label: t.stagePrepare, percent: 3 });
       const crop = expandRegion(bounds);
+      // Name the stage that runs now and keep the probe-based ETA: the
+      // engine pass itself reports no percent, so the bar holds where the
+      // model load left it while the label and the ETA line stay honest.
+      setProgress((current) => (current ? { ...current, label: t.stageInpaintOne } : current));
 
       // One bounded attempt: draw the marked crop stretched to S (image
       // 0..1 RGB, mask 0/1) and hand the tensors to the worker. The buffers
@@ -940,7 +1037,7 @@ export default function WatermarkEraser({
       let output: Float32Array | null = null;
       try {
         const attempt = await runAttempt();
-        output = await Promise.race([boundedAttempt(attempt.run, WORKER_RUN_BOUND_MS), runTotal]);
+        output = await Promise.race([boundedAttempt(attempt.run, engineBoundMs()), runTotal]);
         if (output && skippedWork(output, attempt.input, attempt.mask)) {
           console.warn("[erase] engine answered without rebuilding the masked area; repairing in-page");
           output = null;
@@ -957,52 +1054,39 @@ export default function WatermarkEraser({
 
       setProgress({ label: t.stageExport, percent: 96 });
       compositeOutput(output, crop);
-
-      // previews + export blobs
-      const base = baseRef.current!;
-      const { w, h } = imgRef.current;
-      const previewMax = Math.min(1280, w);
-      const preview = document.createElement("canvas");
-      preview.width = previewMax;
-      preview.height = Math.round(previewMax * h / w);
-      preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
-      const previewOrig = document.createElement("canvas");
-      previewOrig.width = preview.width;
-      previewOrig.height = preview.height;
-      previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
-      const [cleanBlob, origBlob] = await Promise.all([
-        new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
-        new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
-      ]);
-
-      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
-      clearBounds();
-      const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
-      // consume the mask: the area is rebuilt; fresh edits paint on the result
-      opsRef.current = [];
-      const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
-      maskCtx.clearRect(0, 0, w, h);
-      setHasMask(false);
-      setUndoCount(0);
-      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
-      setResult({
-        url: URL.createObjectURL(cleanBlob),
-        originalUrl: URL.createObjectURL(origBlob),
-        // the caption names the download's size: the full-resolution copy,
-        // not the capped working grid the preview renders
-        w: naturalRef.current.w || w,
-        h: naturalRef.current.h || h,
-        before: fileInfo?.bytes ?? 0,
-        after: cleanBlob.size,
-        seconds,
-      });
-      setToggleOriginal(false);
-      setPhase("done");
-      drawView();
+      await finishRun();
     } catch (error) {
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
-      clearBounds();
       console.error("[erase] run failed:", error);
+      // A job that outlives its budget still ends with the best available
+      // result (P27): the engine is stopped and the bounded in-page repair —
+      // which needs no model — rebuilds the marked area, and the run ends
+      // with a real download plus one clear line on what happened and what
+      // would make the sharper engine result possible.
+      const timedOutMsg =
+        error instanceof Error && (error.message === "run_total_bound" || error.message === "engine_load_budget")
+          ? error.message
+          : null;
+      const savedBounds = timedOutMsg ? maskBounds() : null;
+      if (timedOutMsg && savedBounds) {
+        try {
+          resetEngine();
+          const crop = expandRegion(savedBounds);
+          setProgress({ label: t.stageInpaintOne, percent: 66 });
+          const output = await repairInPage(crop, (percent) =>
+            setProgress((current) => (current ? { ...current, percent } : current)),
+          );
+          setProgress({ label: t.stageExport, percent: 96 });
+          compositeOutput(output, crop);
+          await finishRun();
+          setStatus(timedOutMsg === "engine_load_budget" ? t.budgetModel : t.budgetSlow);
+          setStatusBad(true);
+          return;
+        } catch (repairError) {
+          console.error("[erase] budget fallback repair failed:", repairError);
+        }
+      }
+      clearBounds();
       setStatus(t.errInpaint);
       setStatusBad(true);
       setPhase("editing");
@@ -1054,10 +1138,25 @@ export default function WatermarkEraser({
     lctx.imageSmoothingEnabled = true;
     lctx.imageSmoothingQuality = "high";
     lctx.drawImage(out, 0, 0, S, S, 0, 0, fullW, fullH);
+    // The feather (the blurred mask that feathers the patched pixels into
+    // the photo) is computed at a bounded resolution. The blur is a
+    // per-pixel filter: at the crop's native size it ran for minutes on
+    // software-rendered canvases (the full-size hang). A feather blurred at
+    // this capped size and scaled back up is the same soft edge and costs
+    // milliseconds.
+    const featherMax = 512;
+    const featherScale = Math.min(1, featherMax / Math.max(fullW, fullH));
+    const fw = Math.max(1, Math.round(fullW * featherScale));
+    const fh = Math.max(1, Math.round(fullH * featherScale));
+    const feather = document.createElement("canvas");
+    feather.width = fw;
+    feather.height = fh;
+    const fctx = feather.getContext("2d")!;
+    fctx.filter = `blur(${Math.max(1, Math.round(fw / 170))}px)`;
+    fctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fw, fh);
+    fctx.filter = "none";
     lctx.globalCompositeOperation = "destination-in";
-    lctx.filter = `blur(${Math.max(2, Math.round(fullW / 170))}px)`;
-    lctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fullW, fullH);
-    lctx.filter = "none";
+    lctx.drawImage(feather, 0, 0, fw, fh, 0, 0, fullW, fullH);
     pctx.drawImage(layer, 0, 0);
     baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y, crop.w, crop.h);
     origFullRef.current!.getContext("2d")!.drawImage(patch, fullX, fullY);
