@@ -117,20 +117,18 @@ export function SiteHeader({
       >
         {open ? t.menuClose : t.menuOpen}
       </button>
-      {open ? (
-        <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
-          {[...links, ...(cta ? [cta] : [])].map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              {...currentProps(link.href, route)}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      ) : null}
+      <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile" hidden={!open}>
+        {[...links, ...(cta ? [cta] : [])].map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            onClick={() => setOpen(false)}
+            {...currentProps(link.href, route)}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }
@@ -156,6 +154,10 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
         </p>
       ) : null}
       <p className="fineprint">{config.footerNote}</p>
+      <p className="fineprint made-with">
+        Made with{" "}
+        <a href="https://shipsite.ai">ShipSite.ai</a>
+      </p>
     </footer>
   );
 }

@@ -18,6 +18,7 @@ export type UiStrings = {
   toolTitle: string;
   choosePhoto: string;
   choosePhotoFirst: string;
+  pickerOpenHint: string;
   dropNote: string;
   clearMask: string;
   readReportLink: string;
@@ -194,6 +195,7 @@ export const enUS: UiStrings = {
   toolTitle: "Watermark eraser",
   choosePhoto: "Choose a photo",
   choosePhotoFirst: "Choose a photo first",
+  pickerOpenHint: "Your file dialog is open — choose the photo you want to clean.",
   dropNote: "PNG, JPEG, WebP or BMP, up to 40 MP.",
   clearMask: "Clear mask",
   readReportLink: "Read metadata report",

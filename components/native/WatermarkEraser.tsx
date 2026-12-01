@@ -116,6 +116,14 @@ export default function WatermarkEraser({
   const [toggleOriginal, setToggleOriginal] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const clear = () => setPickerOpen(false);
+    window.addEventListener("focus", clear);
+    const timer = window.setTimeout(clear, 20000);
+    return () => { window.removeEventListener("focus", clear); window.clearTimeout(timer); };
+  }, [pickerOpen]);
   const viewRef = useRef<HTMLCanvasElement>(null);
   const baseRef = useRef<HTMLCanvasElement | null>(null);
   const origRef = useRef<HTMLCanvasElement | null>(null);
@@ -1105,6 +1113,7 @@ export default function WatermarkEraser({
 
   const startRun = useCallback(() => {
     if (phase === "empty") {
+      setPickerOpen(true);
       fileInputRef.current?.click();
       return;
     }
@@ -1309,6 +1318,9 @@ export default function WatermarkEraser({
           >
             {primaryLabel}
           </button>
+          {pickerOpen ? (
+            <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
+          ) : null}
         </div>
       )}
 
@@ -1347,6 +1359,7 @@ export default function WatermarkEraser({
         data-tool-input="source"
         onChange={(e) => {
           const file = e.target.files?.[0];
+          setPickerOpen(false);
           if (file) void loadFile(file);
         }}
       />
