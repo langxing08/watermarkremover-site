@@ -6,7 +6,7 @@
   "ctas": [
     {
       "label": "Strip the EXIF now",
-      "href": "/",
+      "href": "#tool",
       "primary": true
     },
     {

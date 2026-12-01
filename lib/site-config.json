@@ -385,6 +385,33 @@
       "lastModified": "2026-12-01"
     },
     {
+      "path": "/content-credentials-remover/",
+      "contentKey": "content-credentials-remover",
+      "title": "Content Credentials Remover — Strip C2PA Metadata, Free",
+      "description": "Content Credentials (C2PA) travel with a photo as signed metadata. Read the report, export a clean copy that carries none — free, in your browser, pixels untouched.",
+      "index": true,
+      "canonical": "/content-credentials-remover/",
+      "navLabel": "Content credentials",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-02"
+    },
+    {
       "path": "/chatgpt-image-watermark-remover/",
       "contentKey": "chatgpt-image-watermark-remover",
       "title": "ChatGPT Image Watermark Remover — Clean Copies, Free",
@@ -950,6 +977,33 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/linkedin-content-credentials/",
+      "contentKey": "linkedin-content-credentials",
+      "title": "LinkedIn Content Credentials — What They Show, How to Remove Yours",
+      "description": "LinkedIn displays Content Credentials when an uploaded photo carries a valid C2PA manifest. What the indicator means, and how to share your own photos without one.",
+      "index": true,
+      "canonical": "/linkedin-content-credentials/",
+      "navLabel": "LinkedIn credentials",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-02"
     },
     {
       "path": "/what-is-synthid/",
@@ -2169,6 +2223,14 @@
         {
           "label": "What is C2PA",
           "href": "/what-is-c2pa/"
+        },
+        {
+          "label": "Content credentials remover",
+          "href": "/content-credentials-remover/"
+        },
+        {
+          "label": "LinkedIn credentials",
+          "href": "/linkedin-content-credentials/"
         }
       ]
     },

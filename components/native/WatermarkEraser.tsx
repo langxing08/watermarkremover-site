@@ -86,10 +86,14 @@ export default function WatermarkEraser({
   strings,
   examples = [],
   metadataHref,
+  variantPreset,
 }: {
   strings: UiStrings;
   examples?: ToolExample[];
   metadataHref?: string;
+  // Inert by design: names the variant page the tool is mounted on
+  // (data attribute only). The state machine is shared with home, untouched.
+  variantPreset?: string;
 }) {
   const t = strings;
   const [phase, setPhase] = useState<Phase>("empty");
@@ -1248,7 +1252,7 @@ export default function WatermarkEraser({
   // budget), and the wording stays exactly FACT_LINE.
   return (
     <>
-      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark">
+      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark" data-variant-preset={variantPreset}>
       {phase === "empty" && (
         <div className="empty-wrap">
           <div

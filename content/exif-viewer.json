@@ -6,7 +6,7 @@
   "ctas": [
     {
       "label": "View a photo's metadata",
-      "href": "/",
+      "href": "#tool",
       "primary": true
     },
     {
