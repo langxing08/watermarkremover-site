@@ -60,6 +60,12 @@ database_id = "a453257a-06ba-4dbf-9ca1-1be73f2bd9d7"
 [env.production]
 name = "shipsite-site-prj-5b5219ab0a0138730e4436e1-wat"
 workers_dev = true
+# The owner's domain: attached (DNS included) by the go-live deploy, not before.
+# No route or record exists for these hosts until then.
+routes = [
+  { pattern = "watermarkrm.com", custom_domain = true },
+  { pattern = "www.watermarkrm.com", custom_domain = true }
+]
 
 [env.production.assets]
 directory = "dist"
@@ -74,7 +80,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://watermarkrm.com"
 SHIPSITE_ENVIRONMENT = "production"
 
 # Same database work for production (separate database, so QA's test rows

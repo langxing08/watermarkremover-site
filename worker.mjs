@@ -102,6 +102,32 @@ export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
 
+// - Once the site serves its own domain, its workers.dev address must not
+//   become a second, permanent copy of the site: every request that arrives
+//   on the workers.dev host moves once, permanently, to the same path and
+//   query on NEXT_PUBLIC_SITE_URL. Production only — the preview and the dev
+//   Worker keep answering their own workers.dev address directly, and the
+//   domain host itself is never redirected. GET and HEAD move with 301 like
+//   the http redirect does; any other method keeps its method and body with
+//   308. Local and IP hosts never match (only *.workers.dev does).
+export function domainRedirectFor(requestUrl, env) {
+  if (env?.SHIPSITE_ENVIRONMENT !== "production") return null;
+  const target = String(env.NEXT_PUBLIC_SITE_URL ?? "");
+  if (!target) return null;
+  let url, targetUrl;
+  try { url = new URL(requestUrl); targetUrl = new URL(target); } catch { return null; }
+  if (targetUrl.protocol !== "https:") return null;
+  const host = url.hostname.toLowerCase();
+  const targetHost = targetUrl.hostname.toLowerCase();
+  if (host === targetHost) return null;
+  if (!(host === "workers.dev" || host.endsWith(".workers.dev"))) return null;
+  if (targetHost === "workers.dev" || targetHost.endsWith(".workers.dev")) return null;
+  // new URL("//host/path") reads the path as protocol-relative and would
+  // redirect off-site: collapse any leading double slashes first.
+  const safePath = url.pathname.replace(/^\/{2,}/, "/");
+  return targetUrl.origin + safePath + url.search;
+}
+
 // - Next's hashed build output (/_next/static/), and the platform files
 //   emit-static-assets.mjs names by their hash (/__shipsite/static/), never
 //   change under their name, yet they were served max-age=0, so every page
@@ -119,6 +145,10 @@ export default {
       const redirectHeaders = { Location: secureUrl, "Cache-Control": "public, max-age=3600" };
       if (env.SHIPSITE_ENVIRONMENT === "preview") redirectHeaders["X-Robots-Tag"] = "noindex, nofollow";
       return new Response(null, { status: httpsRedirectStatus(request.method), headers: redirectHeaders });
+    }
+    const domainUrl = domainRedirectFor(request.url, env);
+    if (domainUrl) {
+      return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: domainUrl, "Cache-Control": "public, max-age=3600" } });
     }
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {

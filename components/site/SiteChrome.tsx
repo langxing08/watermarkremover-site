@@ -21,6 +21,7 @@ export type ChromeConfig = {
   navGroups?: { label: string; items: ChromeLink[] }[] | null;
   footerGroups?: { title: string; links: ChromeLink[] }[] | null;
   footerNote?: string | null;
+  contactEmail?: string | null;
   routes?: ChromeRoute[] | null;
 };
 
@@ -149,6 +150,11 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
           </ul>
         </nav>
       ))}
+      {config.contactEmail ? (
+        <p className="fineprint">
+          <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
+        </p>
+      ) : null}
       <p className="fineprint">{config.footerNote}</p>
     </footer>
   );
