@@ -138,12 +138,16 @@ export default function WatermarkEraser({
   const naturalRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const workerRef = useRef<Worker | null>(null);
   const opsRef = useRef<MaskOp[]>([]);
-  // The device probe: the worker times one model pass at init and reports
-  // the milliseconds. The working copy is sized from that measurement —
-  // never from a fixed cap: it starts at 900 px and grows only when the
-  // measured pass allows it. The export still composites back through the
-  // mask at the photo's own resolution, so the cap only sizes the editing
-  // surfaces, never the delivered pixels.
+  // The device measurement: the milliseconds of the engine's most recent
+  // real pass, reported back with each result. The working copy is sized
+  // from that measurement — never from a fixed cap: it starts at 900 px
+  // and grows only when the measured pass allows it. No synthetic probe
+  // pass is ever queued ahead of a real run: a full model pass parked in
+  // the worker's single message queue delayed every first result by a
+  // whole inference and regressed the acceptance samples, so the device is
+  // measured by its first piece of real work instead. The export still
+  // composites back through the mask at the photo's own resolution, so the
+  // cap only sizes the editing surfaces, never the delivered pixels.
   const probeMsRef = useRef<number | null>(null);
   const workingCap = () => {
     const probe = probeMsRef.current;
@@ -152,10 +156,11 @@ export default function WatermarkEraser({
     if (probe <= 5_000) return 1_152;
     return 900;
   };
-  // The engine attempt's hard bound adapts to the same probe: three measured
-  // passes, never below the static floor, never above 90 s — a slow device
+  // The engine attempt's hard bound adapts to the same measured pass: three
+  // of them, never below the static floor, never above 90 s — a slow device
   // still gets the engine's result instead of being bounced to the faster
-  // in-page fill.
+  // in-page fill. A cold first run (nothing measured yet) holds the static
+  // floor, the same bound the samples passed under.
   const engineBoundMs = () => {
     const probe = probeMsRef.current;
     if (probe == null) return WORKER_RUN_BOUND_MS;
@@ -248,13 +253,6 @@ export default function WatermarkEraser({
         setProgress({ label: t.stageSession, percent: null });
         return;
       }
-      if (msg.type === "probe" && typeof msg.ms === "number") {
-        // The device probe (a timed model pass from the worker): the working
-        // copy cap and the stage ETA are sized from this measurement —
-        // never from a fixed ceiling.
-        probeMsRef.current = msg.ms;
-        return;
-      }
       if (msg.type === "ready") {
         providerRef.current = msg.provider ?? null;
         setProvider(msg.provider);
@@ -266,6 +264,9 @@ export default function WatermarkEraser({
         return;
       }
       if (msg.type === "result") {
+        // The pass's real milliseconds: the working cap and the stage ETA
+        // for later runs learn from the work this device actually did.
+        if (typeof msg.ms === "number") probeMsRef.current = msg.ms;
         const pending = runMapRef.current.get(msg.jobId);
         if (pending) {
           runMapRef.current.delete(msg.jobId);
@@ -858,12 +859,19 @@ export default function WatermarkEraser({
       setProgress((prev) => {
         if (!prev) return prev;
         // Estimated time left: from the progress the stages really report
-        // while they report it, and from the device probe while the engine
-        // pass runs (it reports no percent of its own).
+        // while they report it, and from the measured pass time while the
+        // engine pass runs (it reports no percent of its own).
         const percent = prev.percent;
         let eta: number | null = null;
         if (percent != null && percent > 4) eta = Math.round((sec * (100 - percent)) / percent);
         else if (probeMsRef.current != null) eta = Math.round((probeMsRef.current * 1.15) / 1000);
+        else {
+          // Nothing measured on this device yet (a cold first run): a
+          // coarse estimate from the core count until this run's own pass
+          // reports the real milliseconds.
+          const cores = navigator.hardwareConcurrency || 4;
+          eta = cores <= 4 ? 45 : cores <= 8 ? 25 : 15;
+        }
         return {
           ...prev,
           sub: eta != null ? `${fmt(t.workingElapsed, sec)} · ${fmt(t.eta, eta)}` : fmt(t.workingElapsed, sec),

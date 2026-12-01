@@ -112,37 +112,24 @@ async function runSession(image, mask, size) {
   });
 }
 
-let probeMs = 0;
-// The device probe: one timed pass through the model on synthetic tensors
-// (the model's own fixed input size; the result is discarded). The main
-// thread sizes the working copy and the stage ETA from this measurement —
-// the working cap is never a fixed number. It runs once, right after the
-// engine is ready, before any real run can queue behind it.
-async function probeOnce() {
-  if (probeMs) return;
-  const side = 512;
-  const image = new Float32Array(3 * side * side);
-  const mask = new Float32Array(side * side);
-  for (let y = side >> 2; y < side >> 1; y++) {
-    for (let x = side >> 2; x < side >> 1; x++) mask[y * side + x] = 1;
-  }
-  const t0 = Date.now();
-  await runSession(image, mask, side);
-  probeMs = Date.now() - t0;
-  postMessage({ type: "probe", ms: probeMs });
-}
-
 onmessage = async (event) => {
   const msg = event.data;
   try {
     if (msg.type === "load") {
       await ensureReady();
-      await probeOnce();
       return;
     }
     if (msg.type === "run") {
       await ensureReady();
+      // The pass is timed where it runs and the milliseconds travel back
+      // with the result: the main thread sizes the working cap and the
+      // stage ETA for later runs from this real measurement. A synthetic
+      // probe pass run at "ready" parks this worker's single queue and
+      // delays every first result by a whole inference (the regression the
+      // acceptance samples caught), so the device is measured by its first
+      // piece of real work instead, at no extra cost.
       let out;
+      const passStart = Date.now();
       try {
         out = await runSession(msg.image, msg.mask, msg.size);
       } catch (error) {
@@ -155,7 +142,7 @@ onmessage = async (event) => {
         out = await runSession(msg.image, msg.mask, msg.size);
       }
       const output = out.output.data;
-      postMessage({ type: "result", jobId: msg.jobId, output, provider }, [output.buffer]);
+      postMessage({ type: "result", jobId: msg.jobId, output, provider, ms: Date.now() - passStart }, [output.buffer]);
     }
   } catch (error) {
     postMessage({ type: "error", jobId: msg?.jobId ?? null, message: String(error?.message ?? error) });
