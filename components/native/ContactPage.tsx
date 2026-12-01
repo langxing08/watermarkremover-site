@@ -6,6 +6,7 @@ import { Md } from "./md";
 import { ContactForm } from "./ContactForm";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
+import LastUpdated from "../site/LastUpdated";
 
 type Cta = { label: string; href: string; primary?: boolean };
 type Sec = { id: string; title?: string; body?: string; items?: { title: string; body?: string }[] };
@@ -85,6 +86,7 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
         </section>
 
         </article>
+        <LastUpdated content={content} />
       </main>
       <SiteFooter config={config} />
     </>

@@ -131,6 +131,7 @@ export type UiStrings = {
   examplePrintsAlt: string;
   exampleMetadataAlt: string;
   examplesCredit: string;
+  reportExamplesCredit: string;
 
   // -- cloud refine (the paid lane, one line) ------------------------------
   cloudRefineLine: string;
@@ -299,7 +300,8 @@ export const enUS: UiStrings = {
   exampleDeskAlt: "Sample photo with a date stamp",
   examplePrintsAlt: "Sample photo with a corner logo",
   exampleMetadataAlt: "Sample camera photo with EXIF",
-  examplesCredit: "Sample photos — site test images and a CC0-licensed camera sample; free to use.",
+  examplesCredit: "Sample photos — site test images; free to use.",
+  reportExamplesCredit: "Sample photo — a CC0-licensed camera shot with EXIF intact; free to use.",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
   cloudRefineCta: "Learn about cloud refine",
@@ -327,7 +329,7 @@ export const enUS: UiStrings = {
   contactPrivacyNote: "Stored only to answer you; ask and it is deleted.",
 
   checkoutPanelTitle: "Your plan",
-  checkoutComingSoon: "Payments aren't open yet — paid plans are coming soon. The free browser tool needs no account and no payment.",
+  checkoutComingSoon: "When billing opens, this step confirms the plan and the total before any charge, and the refund policy below applies from the first payment.",
   checkoutRefundLink: "Refund and cancellation policy",
   checkoutOtherPlans: "Other plans",
 

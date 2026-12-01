@@ -8,7 +8,6 @@ import { fmt, bytesShort } from "./fmt";
 
 import { useCallback, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
-import { FACT_LINE } from "./fact-line";
 
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
 
@@ -701,7 +700,10 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
         >
           <h3>{t.reportRead}</h3>
           <p>{t.dropHere}</p>
-          <p className="fine">{FACT_LINE}</p>
+          <p className="fine">
+            The report lists every row the file carries: camera and lens, capture date, GPS
+            coordinates, XMP tags and any C2PA software traces.
+          </p>
         </div>
       )}
       {phase === "ready" && pendingFile && (
@@ -818,7 +820,7 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
             </button>
           ))}
           <span className="example-credit" data-shipsite-example-credit>
-            {t.examplesCredit}
+            {t.reportExamplesCredit}
           </span>
         </div>
       )}

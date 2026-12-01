@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
 import { FACT_LINE } from "./fact-line";
 import { CheckoutPanel } from "./CheckoutPanel";
+import LastUpdated from "../site/LastUpdated";
 import type { NativeRouteProps } from "./registry";
 
 type Cta = { label: string; href: string; primary?: boolean };
@@ -68,6 +69,7 @@ export default function CheckoutPage({ route, content, config }: NativeRouteProp
           </section>
         ) : null}
 
+        <LastUpdated content={content} />
         </article>
       </main>
       <SiteFooter config={config} />

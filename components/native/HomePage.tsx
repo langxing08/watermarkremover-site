@@ -7,7 +7,7 @@ import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
 import { Md } from "./md";
-import { FACT_LINE } from "./fact-line";
+import LastUpdated from "../site/LastUpdated";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -64,8 +64,6 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 <div className="secondary-tool">
                   <MetadataReport strings={t} />
                 </div>
-                {/* the fact sheet's storage truth, word for word */}
-                <Md className="body-md fact-note" text={FACT_LINE} />
               </section>
             );
           }
@@ -149,6 +147,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             </section>
           );
         })}
+        <LastUpdated content={content} />
       </main>
       <SiteFooter config={config} />
     </div>
