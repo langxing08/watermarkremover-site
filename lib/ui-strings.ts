@@ -303,7 +303,7 @@ export const enUS: UiStrings = {
   examplesCredit:
     "Sample photos — this site's own test images, dedicated to the public domain (CC0): free for any use, including commercial use and adaptation.",
   reportExamplesCredit:
-    "Sample photo — this site's own test image, a camera shot with EXIF intact, dedicated to the public domain (CC0): free for any use, including commercial use and adaptation.",
+    "Sample photo — a real camera shot with the EXIF block intact: the report reads its GPS, lens and timestamps straight from the file. Same CC0 licence as the samples above.",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
   cloudRefineCta: "Learn about cloud refine",
