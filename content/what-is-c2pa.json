@@ -1,0 +1,49 @@
+{
+  "title": "What Is C2PA? Content Credentials, the Standard, Explained",
+  "description": "C2PA is the open standard behind Content Credentials: signed metadata recording how an image was made and edited. How a manifest works, who writes it, and what it cannot do.",
+  "h1": "What is C2PA?",
+  "heroText": "C2PA — the Coalition for Content Provenance and Authenticity — is the open standard behind Content Credentials: a cryptographically signed record, attached to a photo, that says how it was made and which tools edited it. Adobe, Microsoft, Google, OpenAI and others build it into their tools. This page explains what a manifest holds, what survives, and what the standard cannot promise.",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Strip credentials from a file",
+      "href": "/c2pa-remover/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-standard",
+      "title": "The standard and who is behind it",
+      "body": "The [C2PA](https://c2pa.org/) specification is developed by the Coalition for Content Provenance and Authenticity, founded by Adobe with Microsoft, Intel and others; its members now include OpenAI and Google. The public-facing layer you may have seen is [Content Credentials](https://contentcredentials.org/) — the badge readers display when a file carries a valid manifest."
+    },
+    {
+      "id": "how-a-manifest-works",
+      "title": "How a manifest works",
+      "body": "A manifest is a set of claims — what tool made the image, what edits followed — signed by the claimant and bound to the pixel data with hashes, so it cannot be detached quietly or faked onto a photo it does not describe. Firefly exports, ChatGPT and GPT Image outputs and DALL·E images carry one; cameras and phones are joining ([what gets reported here](/remove-metadata-from-photo/))."
+    },
+    {
+      "id": "what-it-cannot-do",
+      "title": "What the standard cannot do",
+      "body": "It cannot make a file unremovable: a manifest is metadata, and a file re-exported without one simply has none — readers show nothing, and no alarm rings. It does not certify that a photo with no credential is real, and it is not a pixel watermark: Google's SynthID is the invisible-mark kind ([what SynthID is](/what-is-synthid/)), a separate technology that answers a different question."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is C2PA the same as EXIF?",
+      "answer": "No. EXIF is plain camera metadata — any software can write or erase it, so it proves little. A C2PA manifest is signed and bound to the pixels, so it is tamper-evident: it records a chain of custody rather than a camera's settings ([EXIF in detail](/what-is-exif-data/))."
+    },
+    {
+      "question": "Is C2PA a watermark?",
+      "answer": "Not in the pixel sense. It is signed metadata travelling beside the image, which is why stripping it works and is undetectable from the file alone. SynthID, by contrast, is woven into the pixels themselves."
+    },
+    {
+      "question": "Can I remove C2PA credentials from my own photo?",
+      "answer": "Yes — the same tool here reads the manifest and exports a clean copy without it, free, in your browser ([how](/c2pa-remover/)). Use it on images you own or are licensed to edit."
+    }
+  ]
+}

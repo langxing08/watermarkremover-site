@@ -1,0 +1,49 @@
+{
+  "title": "AI Metadata Remover — Clear AI Tags From Images, Free",
+  "description": "See and remove the AI metadata an image carries — C2PA content credentials, IPTC digital-source tags, XMP — right in your browser, free, with the pixels untouched.",
+  "h1": "AI metadata remover",
+  "heroText": "AI tools leave traces in the file even when the picture looks ordinary: C2PA content credentials written by Firefly or ChatGPT, IPTC digital-source tags, XMP notes from an AI edit. This remover lists every AI-related tag it finds and exports a clean copy without them — on your device, free, pixels untouched.",
+  "ctas": [
+    {
+      "label": "Clean the file now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "What the tags mean",
+      "href": "/what-is-c2pa/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-counts-as-ai-metadata",
+      "title": "What counts as AI metadata",
+      "body": "Three families show up in practice: C2PA content credentials, the signed manifest standard behind Content Credentials that Adobe Firefly, OpenAI's ChatGPT and GPT Image write into their outputs; IPTC 'Digital Source Type' tags that record how an image was created; and plain XMP fields an editing tool wrote. The report names each row explicitly, so you can see exactly which traces the file carries before you decide."
+    },
+    {
+      "id": "how-removal-works",
+      "title": "How the removal works",
+      "body": "1. Drop the image in — the metadata report lists EXIF, XMP and AI-trace rows.\n2. Export the clean copy: provenance tags and metadata are stripped, pixels untouched.\n3. Share the clean file.\n\nThe loop runs entirely in your browser; the image is never uploaded."
+    },
+    {
+      "id": "limits",
+      "title": "What this can honestly do",
+      "body": "It removes the traces that live in the file. It does not touch a watermark woven into the pixels: Google's SynthID is the example everyone meets, and [this page](/what-is-synthid/) explains what can and cannot be done about it. It also does not control a platform's own labelling — Instagram and Pinterest apply their AI labels from detection as well as metadata ([more on that](/made-with-ai-label/))."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will removing AI metadata remove the 'AI info' label on Instagram?",
+      "answer": "Not by itself. The metadata is one documented signal platforms read, and their classifiers can decide from the pixels too. Cleaning the file removes the signal you control; [the label page](/made-with-ai-label/) covers what the platforms do."
+    },
+    {
+      "question": "Does the clean export lose quality?",
+      "answer": "No. Metadata removal copies the pixels untouched — the image keeps its full original resolution. Only the erase tool rewrites pixels, and only where you masked."
+    },
+    {
+      "question": "Which tools write AI metadata?",
+      "answer": "Adobe Firefly writes Content Credentials on export; OpenAI's ChatGPT and GPT Image outputs carry C2PA metadata, and DALL·E images do too. Each generator has [its own page](/chatgpt-image-watermark-remover/) here with what to expect and how to clean it."
+    }
+  ]
+}

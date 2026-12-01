@@ -1,0 +1,49 @@
+{
+  "title": "EXIF Remover — Strip EXIF Metadata From Photos, Free",
+  "description": "Strip EXIF metadata from a photo in your browser: see which tags the file carries, export a clean copy with the pixels untouched. Free, no sign-up, nothing uploaded.",
+  "h1": "EXIF remover",
+  "heroText": "EXIF is the block of metadata a camera writes beside the pixels: exposure, lens, timestamps — and sometimes the GPS coordinates of where you took the shot. This remover reads the file on your own device, lists every EXIF, XMP, IPTC and C2PA tag it finds, and exports a clean copy with the metadata stripped and the pixels untouched. Free, no sign-up, and the photo never leaves your browser.",
+  "ctas": [
+    {
+      "label": "Strip the EXIF now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the EXIF first",
+      "href": "/exif-viewer/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-removes",
+      "title": "What gets removed — and what does not",
+      "body": "The clean export drops the EXIF block and the other metadata travelling beside the pixels: camera and lens fields, capture and edit timestamps, GPS coordinates, XMP tags an editor added, and any C2PA content credentials the file carries. The image itself is the same picture: same resolution, same pixels, no recompression. A visible watermark is a different job — that needs the [erase tool](/)."
+    },
+    {
+      "id": "how-to-strip-exif",
+      "title": "How to strip EXIF from a photo",
+      "body": "1. Drop the photo in — the metadata report lists what the file carries.\n2. Check the report: GPS coordinates and AI-trace rows are called out explicitly.\n3. Export the clean copy. The metadata is gone, the pixels stay untouched.\n\nThe whole loop runs on your device. Nothing is uploaded, which matters precisely because the file you are cleaning may carry data you would rather not send anywhere."
+    },
+    {
+      "id": "why-it-matters",
+      "title": "Why people strip EXIF before sharing",
+      "body": "Phone photos carry GPS coordinates by default, so a full-resolution share can give strangers the place the picture was taken at. Timestamps tell a story you may not intend to publish, and software tags reveal which tools edited the file. Stripping EXIF is ordinary hygiene before posting, selling or sending a photo — and it costs nothing here."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removing EXIF reduce image quality?",
+      "answer": "No. The clean export copies the pixels untouched and writes the file without the metadata block, so the image keeps its full original resolution. That is a different export from the erase tool's, which rebuilds masked pixels."
+    },
+    {
+      "question": "Is my photo uploaded anywhere?",
+      "answer": "No. Reading and stripping the metadata happens in your browser; the file never leaves your device. The report you see is produced locally — there is no upload step to break or misuse."
+    },
+    {
+      "question": "Does EXIF removal also clear an 'AI made' tag?",
+      "answer": "It clears the tags that travel in the file, including AI provenance metadata such as C2PA content credentials. A label a platform applies from its own detection is a separate decision — [this page](/made-with-ai-label/) explains the difference."
+    }
+  ]
+}

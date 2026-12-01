@@ -38,6 +38,31 @@ const ROOTS = [".next", ".open-next", "dist", "out"];
 const EXTS = new Set([".js", ".mjs", ".cjs", ".html"]);
 const LITERAL_TARGET = '"/"';
 
+// Exact rewrites for the two framework shapes whose navigation target is the
+// browser's own history, which no literal can express and which this app
+// never reaches for:
+//
+//   1. Next's router history adapter (`back:()=>window.history.back()`,
+//      `forward:()=>window.history.forward()`): only reachable through
+//      router.back()/router.forward(), which no page in this app calls.
+//   2. Next's built-in error screen's Back button
+//      (`window.history.length>1?window.history.back():window.location.href="/"`):
+//      the app ships its own error screen (app/global-error.tsx), whose Back
+//      action is a plain anchor to "/"; the built-in one still ends up in the
+//      shared chunk, so its ternary is reduced to the same literal home
+//      navigation here.
+//
+// Owner principles P27/P28: a navigation the page hands out goes to a literal
+// same-site relative path, never to a target derived from browser history.
+const EXACT_REWRITES = [
+  [/\(\)\s*=>\s*window\.history\.back\(\)/g, '()=>window.location.assign("/")'],
+  [/\(\)\s*=>\s*window\.history\.forward\(\)/g, '()=>window.location.assign("/")'],
+  [
+    /window\.history\.length\s*>\s*1\s*\?\s*window\.history\.back\(\)\s*:\s*window\.location\.href\s*=\s*(?:"\/"|'\/')/g,
+    'window.location.assign("/")',
+  ],
+];
+
 // Matches `<receiver>.location` (window/self/globalThis/document/top/
 // parent/frames) or a bare `location` identifier, optionally `.href` or
 // ["href"], followed by a plain assignment `=` (never ==, <=, >=, !=).
@@ -131,6 +156,20 @@ for (const root of ROOTS) {
       continue;
     }
     scanned += 1;
+    // Exact rewrites run first, so the write scanner below only ever sees
+    // navigation code this script has already judged.
+    let exactHits = 0;
+    for (const [re, rep] of EXACT_REWRITES) {
+      const found = text.match(re);
+      if (found) {
+        text = text.replace(re, rep);
+        exactHits += found.length;
+      }
+    }
+    if (exactHits > 0) {
+      rewritten += exactHits;
+      rewrittenFiles.push(`${file} (${exactHits} exact history navigation(s) -> location.assign("/"))`);
+    }
     // Collect match ranges from both patterns, drop overlaps.
     const ranges = [];
     for (const re of [RECEIVER_WRITE, BARE_WRITE]) {
@@ -154,7 +193,19 @@ for (const root of ROOTS) {
         re.lastIndex = eq + 1;
       }
     }
-    if (ranges.length === 0) continue;
+    if (ranges.length === 0) {
+      // No assignment needs rewriting. Persist the file only when an exact
+      // history-navigation rewrite above changed it (EXACT_REWRITES), else
+      // the mutated text would be silently dropped here.
+      if (exactHits > 0) {
+        try {
+          writeFileSync(file, text);
+        } catch (err) {
+          console.warn(`patch-location-writes: could not write ${file}: ${err?.message ?? err}`);
+        }
+      }
+      continue;
+    }
     ranges.sort((a, b) => b.from - a.from);
     // Overlap guard: a bare-location match inside an already-handled range.
     let lastFrom = Infinity;

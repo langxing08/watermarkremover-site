@@ -1,0 +1,49 @@
+{
+  "title": "Pinterest 'AI modified' Label — Why Pins Get It, What To Do",
+  "description": "Why Pinterest marks a pin 'AI modified', how Content Credentials and Pinterest's own detection decide it, and what a creator can honestly change before re-pinning.",
+  "h1": "Pinterest's 'AI modified' label",
+  "heroText": "Pinterest marks pins it judges AI-created or AI-altered with an 'AI modified' label. The judgement draws on the Content Credentials a file carries — the C2PA standard — and on Pinterest's own detection. The credentials half is something you can clean before you pin, free, in your browser; the detection half is Pinterest's.",
+  "ctas": [
+    {
+      "label": "Clean the file before you pin",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "AI labels across platforms",
+      "href": "/made-with-ai-label/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "where-the-label-comes-from",
+      "title": "Where the label comes from",
+      "body": "Pinterest is a member of the C2PA initiative and reads Content Credentials when an upload carries them, applying the 'AI modified' label when the manifest says the image was generated or altered by AI ([Pinterest's help centre](https://help.pinterest.com/) describes the label, and [the C2PA standard](https://c2pa.org/) defines the manifest). Pinterest's own systems can also flag pins as AI-modified, and viewers can choose to see fewer AI images in their feeds."
+    },
+    {
+      "id": "what-you-can-change",
+      "title": "What a creator can change",
+      "body": "If a pin was labelled because the file carried Content Credentials from an AI editing step, cleaning the file removes that signal: read the report, export the clean copy with the manifest stripped, and pin the clean export. If Pinterest's detection labels the pixels instead, no file edit changes that — the same split as on [Instagram](/made-with-ai-tag-instagram/)."
+    },
+    {
+      "id": "what-no-tool-can-do",
+      "title": "What no tool can do",
+      "body": "A label already on a live pin is Pinterest's, and no file edit retracts it. A mislabelled pin can be reported from the pin's options for Pinterest to review. Metadata cleaning removes the credential signal the standard defines — it is not a cloak against a platform's own classifiers."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why did my ordinary photo get 'AI modified'?",
+      "answer": "The usual cause is an AI editing step — generative fill, a background remover, an AI filter — whose Content Credentials stayed in the file. Pinterest reads that manifest and labels the pin. Strip the credentials and re-pin from the clean export."
+    },
+    {
+      "question": "Can I remove the label from an existing pin?",
+      "answer": "No tool can. Edit the pin or report it for review if the label is wrong; the practical fix is re-pinning a clean export whose file carries no credentials."
+    },
+    {
+      "question": "Is stripping Content Credentials allowed?",
+      "answer": "Use it on images you own or are licensed to edit. Removing provenance from someone else's work to pass it off as untouched can infringe their rights — the credentials exist to record authorship and edits."
+    }
+  ]
+}

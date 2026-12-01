@@ -26,6 +26,8 @@ export type NativeRouteProps = {
   config: SiteConfig;
 };
 
+import GuidePage from "./GuidePage";
+
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/account/": AccountPage,
@@ -38,5 +40,30 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/refund-policy/": RefundPolicyPage,
   "/synthid-remover/": SynthidRemoverPage,
   "/terms/": TermsPage,
+
+	"/adobe-firefly-watermark-remover/": GuidePage,
+	"/ai-metadata-remover/": GuidePage,
+	"/c2pa-remover/": GuidePage,
+	"/chatgpt-image-watermark-remover/": GuidePage,
+	"/copilot-watermark-remover/": GuidePage,
+	"/dall-e-watermark-remover/": GuidePage,
+	"/exif-remover/": GuidePage,
+	"/exif-viewer/": GuidePage,
+	"/gemini-watermark-remover/": GuidePage,
+	"/gpt-image-watermark-remover/": GuidePage,
+	"/grok-watermark-remover/": GuidePage,
+	"/made-with-ai-label/": GuidePage,
+	"/made-with-ai-tag-instagram/": GuidePage,
+	"/meta-ai-watermark-remover/": GuidePage,
+	"/midjourney-watermark-remover/": GuidePage,
+	"/nano-banana-watermark-remover/": GuidePage,
+	"/pinterest-ai-modified/": GuidePage,
+	"/remove-chatgpt-metadata/": GuidePage,
+	"/remove-location-from-photo/": GuidePage,
+	"/remove-metadata-from-photo/": GuidePage,
+	"/what-is-c2pa/": GuidePage,
+	"/what-is-exif-data/": GuidePage,
+	"/what-is-synthid/": GuidePage,
+	"/whisk-watermark-remover/": GuidePage,
 };
 

@@ -1,0 +1,49 @@
+{
+  "title": "EXIF Viewer — See a Photo's Metadata Online, Free",
+  "description": "Read the EXIF a photo carries — camera, settings, timestamps, GPS coordinates — before you share it. Free viewer that runs in your browser; the file never leaves your device.",
+  "h1": "EXIF viewer",
+  "heroText": "Before you share a photo, see what travels with it. This viewer reads the file in your browser and lists the EXIF block — camera and lens, exposure settings, capture time, GPS coordinates — plus the XMP tags and C2PA content credentials an editor may have added. Free, no sign-up, and nothing is uploaded.",
+  "ctas": [
+    {
+      "label": "View a photo's metadata",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Strip it instead",
+      "href": "/exif-remover/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see",
+      "title": "What the viewer shows",
+      "body": "The report groups what it finds: EXIF fields the camera wrote (make, model, lens, exposure, ISO, capture time), GPS coordinates when they are present, XMP tags software added, and C2PA content credentials when the file carries a manifest. The rows people most often want gone — location, AI traces — are called out explicitly instead of buried."
+    },
+    {
+      "id": "why-check",
+      "title": "Why check before sharing",
+      "body": "Phone photos carry GPS by default, so a full-resolution upload can reveal where the picture was taken. Timestamps and software tags can tell a story you did not intend to publish, and a buyer or editor may ask what a file contains before using it. A ten-second look answers all of it — on your device, without uploading the file anywhere."
+    },
+    {
+      "id": "how-to-view",
+      "title": "How to view a photo's EXIF",
+      "body": "1. Drop the photo in — the report appears beside the tool.\n2. Read the rows: camera fields, GPS, XMP, C2PA, each named.\n3. If you want them gone, export the clean copy from the same report ([how the remover works](/exif-remover/))."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the file uploaded?",
+      "answer": "No. The viewer reads the file in your browser and shows the report locally. That is also why it is fast on a full-size photo: there is no round trip."
+    },
+    {
+      "question": "Why does a photo show no EXIF at all?",
+      "answer": "Many platforms strip EXIF when they process an upload, and screenshots never carry camera data. A file with no EXIF is common — it usually means something already removed it, not that the viewer missed it."
+    },
+    {
+      "question": "Can the viewer detect an invisible AI watermark like SynthID?",
+      "answer": "No. SynthID is woven into pixel values, not stored as metadata, and detecting it needs Google's own readers ([what SynthID is](/what-is-synthid/)). The viewer reports what is stored in the file beside the pixels."
+    }
+  ]
+}

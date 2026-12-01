@@ -1,0 +1,49 @@
+{
+  "title": "Remove the 'Made with AI' Tag on Instagram — What Works",
+  "description": "Why Instagram labels a photo 'AI info', what you can change on your side before re-uploading, and what no tool can do about the label itself. Explained honestly.",
+  "h1": "The 'made with AI' tag on Instagram",
+  "heroText": "Instagram applies its AI label — shown as 'AI info' since Meta renamed it in 2024 — from two kinds of signals: provenance metadata inside the file, and Meta's own detection. You control the first signal and not the second. This page separates the two, so you know what cleaning the file can and cannot change.",
+  "ctas": [
+    {
+      "label": "Strip the metadata before you re-upload",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "The label across platforms",
+      "href": "/made-with-ai-label/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "where-the-tag-comes-from",
+      "title": "Where the tag comes from",
+      "body": "Meta's systems read the industry metadata a file carries — C2PA content credentials and IPTC digital-source tags ([Meta's transparency centre](https://transparency.meta.com/) documents reading such metadata) — and label the post when they indicate AI generation or editing. Meta's classifiers can also decide from the pixels alone. The label was called 'Made with AI' until July 2024, when Meta renamed it 'AI info' after photographers showed real photos being labelled because an AI editing step had signed the file."
+    },
+    {
+      "id": "what-you-can-change",
+      "title": "What you can change on your side",
+      "body": "The metadata half is yours. If a real photo picked up the label because one editing step used AI — a background remover, a generative fill — the tool that edited it may have written provenance tags into the file. Read the report, export the clean copy with the tags stripped, and re-upload; that removes the documented metadata signal. The classifier half is not yours: if Meta's detection still decides the pixels are AI, no file edit changes that."
+    },
+    {
+      "id": "what-no-tool-can-do",
+      "title": "What no tool can do",
+      "body": "No file edit can delete the label from an existing post — the label is Instagram's, applied after upload, and there is no one-click removal for it. If a label is wrong, your practical options are reporting the post for review from its menu and re-sharing a clean export. Be wary of any tool promising to remove the tag itself; [what platforms actually read](/made-with-ai-label/) is the part you can clean."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I remove the 'Made with AI' tag from a post that is already up?",
+      "answer": "Instagram gives you no control that deletes the label. If it is wrong, report the post for review from its options menu, and consider re-sharing a version whose file carries no AI metadata — that removes one of the two signals the label is based on."
+    },
+    {
+      "question": "My photo is real. Why did it get the label?",
+      "answer": "Most often an AI editing step — a filter, a background removal, a generative fill — wrote provenance metadata into the file, and Meta reads that industry metadata. Clean the tags and re-upload. If the label persists, the classifier decided from the pixels."
+    },
+    {
+      "question": "Does your tool remove the tag?",
+      "answer": "It removes the metadata that feeds it, before you upload. The label itself is Instagram's decision, made after upload — no honest tool can promise to switch that off."
+    }
+  ]
+}
