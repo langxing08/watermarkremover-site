@@ -16,6 +16,8 @@ import "./tool-loop.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { FACT_LINE } from "./fact-line";
+import { downloadBlob } from "../../lib/safe-download";
+import { trackTask, trackTaskError } from "../../lib/analytics";
 
 type Phase = "empty" | "editing" | "working" | "done";
 type PaintTool = "brush" | "rect" | "eraser";
@@ -40,6 +42,7 @@ const MORE_OPTIONS = "More options";
 
 const S = 512; // model input size
 const MAX_PIXELS = 40_000_000; // original-resolution canvas budget
+const WORKING_MAX = 4096; // working-copy cap at load (P27): detection, the mask read and the engine crop run on this size — the export composites back to the photo's own resolution (origFullRef)
 const DISPLAY_MAX = 560; // display canvas width in CSS px
 const DISPLAY_MAX_H = 300; // display canvas height cap — the measured-budget gate: the loop must fit 900px at 1440x900 (420 measured the loop at 992px)
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,image/webp,image/bmp";
@@ -53,6 +56,25 @@ const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged
 // through the in-page repair pass — a real, downloadable result.
 const LOAD_BUDGET_MS = 75_000;
 const RUN_TOTAL_MS = 165_000;
+
+// Arms the run's two overall deadlines in a dedicated worker whose timers
+// Chromium does not throttle in a hidden or background tab (window timers
+// there can be delayed to once a minute, which once let a run outlive every
+// bound with nothing on screen — the ~275 s real-use hang). Returns null
+// when workers are unavailable; the window timers remain as the fallback.
+function startWatchdog(onFire: (id: string) => void): Worker | null {
+  let w: Worker;
+  try {
+    w = new Worker("/workers/watchdog.worker.js");
+  } catch {
+    return null;
+  }
+  w.onmessage = (event: MessageEvent) => {
+    const msg = event.data as { type?: string; id?: string } | null;
+    if (msg?.type === "fire" && typeof msg.id === "string") onFire(msg.id);
+  };
+  return w;
+}
 
 type Progress = {
   label: string;
@@ -100,6 +122,12 @@ export default function WatermarkEraser({
   const maskRef = useRef<HTMLCanvasElement | null>(null);
   const scratchARef = useRef<HTMLCanvasElement | null>(null);
   const scratchBRef = useRef<HTMLCanvasElement | null>(null);
+  // the pristine full-resolution copy of the loaded photo: never painted on,
+  // only receives the repaired patch at its native scale — the download's
+  // source, so the clean copy keeps the photo's own pixel dimensions while
+  // the bounded working copy keeps the run inside its budget
+  const origFullRef = useRef<HTMLCanvasElement | null>(null);
+  const naturalRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const workerRef = useRef<Worker | null>(null);
   const opsRef = useRef<MaskOp[]>([]);
   const imgRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
@@ -126,6 +154,7 @@ export default function WatermarkEraser({
     if (!maskRef.current) maskRef.current = document.createElement("canvas");
     if (!scratchARef.current) scratchARef.current = document.createElement("canvas");
     if (!scratchBRef.current) scratchBRef.current = document.createElement("canvas");
+    if (!origFullRef.current) origFullRef.current = document.createElement("canvas");
   }, []);
 
   // ---- worker wiring ----------------------------------------------------
@@ -488,17 +517,34 @@ export default function WatermarkEraser({
 
   const applyImage = useCallback((bitmap: ImageBitmap | HTMLImageElement, name: string, bytes: number) => {
     ensureScratch();
-    const w = "width" in bitmap ? bitmap.width : 0;
-    const h = "height" in bitmap ? bitmap.height : 0;
+    const naturalW = "width" in bitmap ? bitmap.width : 0;
+    const naturalH = "height" in bitmap ? bitmap.height : 0;
+    // The working copy is capped at load (P27): detection, the mask read and
+    // the engine crop all run on this size, so a 40 MP photo cannot own the
+    // run loop or push it past its bounds. Long edge ≤ WORKING_MAX pixels.
+    // The export is not capped: compositeOutput paints the repaired pixels
+    // back onto the pristine full-size copy, so the clean copy the visitor
+    // downloads keeps the photo's original pixel dimensions.
+    const long = Math.max(naturalW, naturalH);
+    const scale = long > WORKING_MAX ? WORKING_MAX / long : 1;
+    const w = Math.max(1, Math.round(naturalW * scale));
+    const h = Math.max(1, Math.round(naturalH * scale));
     imgRef.current = { w, h };
+    naturalRef.current = { w: naturalW, h: naturalH };
     const base = baseRef.current!;
     base.width = w;
     base.height = h;
-    base.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
+    base.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0, naturalW, naturalH, 0, 0, w, h);
+    // one full-resolution draw at load; untouched afterwards except by the
+    // composite step
+    const origFull = origFullRef.current!;
+    origFull.width = naturalW;
+    origFull.height = naturalH;
+    origFull.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
     const orig = origRef.current!;
     orig.width = w;
     orig.height = h;
-    orig.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
+    orig.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0, naturalW, naturalH, 0, 0, w, h);
     const mask = maskRef.current!;
     mask.width = w;
     mask.height = h;
@@ -683,8 +729,10 @@ export default function WatermarkEraser({
     setResult({
       url: URL.createObjectURL(cleanBlob),
       originalUrl: URL.createObjectURL(origBlob),
-      w,
-      h,
+      // the caption names the download's size: the full-resolution copy,
+      // not the capped working grid the preview renders
+      w: naturalRef.current.w || w,
+      h: naturalRef.current.h || h,
       before: fileInfo?.bytes ?? 0,
       after: cleanBlob.size,
       seconds,
@@ -778,17 +826,36 @@ export default function WatermarkEraser({
     // hang on a full-size photo; P25).
     let loadTimer: number | null = null;
     let totalTimer: number | null = null;
+    // Throttle-proof deadlines: Chromium delays window timers in a hidden or
+    // background tab (after five minutes hidden, callbacks run at most once
+    // a minute), which is how a run could once outlive every bound with
+    // nothing on screen (the ~275 s real-use hang). The same deadlines are
+    // also armed in a dedicated worker (public/workers/watchdog.worker.js)
+    // whose timers are not throttled; its "fire" message is never delayed.
+    const watchdog = startWatchdog((id) => {
+      if (id === "load") loadDeadline();
+      else if (id === "total") totalDeadline();
+    });
     const clearBounds = () => {
       if (loadTimer != null) window.clearTimeout(loadTimer);
       if (totalTimer != null) window.clearTimeout(totalTimer);
       loadTimer = null;
       totalTimer = null;
+      watchdog?.postMessage({ type: "clear", id: "load" });
+      watchdog?.postMessage({ type: "clear", id: "total" });
+      watchdog?.terminate();
     };
+    let loadDeadline = () => {};
+    let totalDeadline = () => {};
     const loadBudget = new Promise<never>((_, reject) => {
-      loadTimer = window.setTimeout(() => reject(new Error("engine_load_budget")), LOAD_BUDGET_MS);
+      loadDeadline = () => reject(new Error("engine_load_budget"));
+      loadTimer = window.setTimeout(loadDeadline, LOAD_BUDGET_MS);
+      watchdog?.postMessage({ type: "arm", id: "load", ms: LOAD_BUDGET_MS });
     });
     const runTotal = new Promise<never>((_, reject) => {
-      totalTimer = window.setTimeout(() => reject(new Error("run_total_bound")), RUN_TOTAL_MS);
+      totalDeadline = () => reject(new Error("run_total_bound"));
+      totalTimer = window.setTimeout(totalDeadline, RUN_TOTAL_MS);
+      watchdog?.postMessage({ type: "arm", id: "total", ms: RUN_TOTAL_MS });
     });
     loadBudget.catch(() => {});
     runTotal.catch(() => {});
@@ -913,8 +980,10 @@ export default function WatermarkEraser({
       setResult({
         url: URL.createObjectURL(cleanBlob),
         originalUrl: URL.createObjectURL(origBlob),
-        w,
-        h,
+        // the caption names the download's size: the full-resolution copy,
+        // not the capped working grid the preview renders
+        w: naturalRef.current.w || w,
+        h: naturalRef.current.h || h,
         before: fileInfo?.bytes ?? 0,
         after: cleanBlob.size,
         seconds,
@@ -949,41 +1018,58 @@ export default function WatermarkEraser({
     }
     octx.putImageData(id, 0, 0);
 
+    // The repaired crop composites back at the photo's own resolution: the
+    // patch is built at the marked region's native scale, painted into the
+    // pristine full-size copy (what the visitor downloads) and scaled onto
+    // the capped working copy (the on-screen grid). So the export keeps the
+    // original pixel dimensions while the bounded working copy keeps the run
+    // inside its budget (P27 + the original-resolution export promise).
+    const nat = naturalRef.current;
+    const iw = imgRef.current.w || nat.w;
+    const ih = imgRef.current.h || nat.h;
+    const fx = iw ? nat.w / iw : 1;
+    const fy = ih ? nat.h / ih : 1;
+    const fullX = Math.max(0, Math.round(crop.x * fx));
+    const fullY = Math.max(0, Math.round(crop.y * fy));
+    const fullW = Math.max(1, Math.min(nat.w - fullX, Math.round(crop.w * fx)));
+    const fullH = Math.max(1, Math.min(nat.h - fullY, Math.round(crop.h * fy)));
     // patch canvas: original crop underneath, patched pixels feathered on top
     const patch = document.createElement("canvas");
-    patch.width = crop.w;
-    patch.height = crop.h;
+    patch.width = fullW;
+    patch.height = fullH;
     const pctx = patch.getContext("2d")!;
-    pctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    pctx.drawImage(origFullRef.current!, fullX, fullY, fullW, fullH, 0, 0, fullW, fullH);
     const layer = document.createElement("canvas");
-    layer.width = crop.w;
-    layer.height = crop.h;
+    layer.width = fullW;
+    layer.height = fullH;
     const lctx = layer.getContext("2d")!;
     lctx.imageSmoothingEnabled = true;
     lctx.imageSmoothingQuality = "high";
-    lctx.drawImage(out, 0, 0, S, S, 0, 0, crop.w, crop.h);
+    lctx.drawImage(out, 0, 0, S, S, 0, 0, fullW, fullH);
     lctx.globalCompositeOperation = "destination-in";
-    lctx.filter = `blur(${Math.max(2, Math.round(crop.w / 170))}px)`;
-    lctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    lctx.filter = `blur(${Math.max(2, Math.round(fullW / 170))}px)`;
+    lctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fullW, fullH);
     lctx.filter = "none";
     pctx.drawImage(layer, 0, 0);
-    baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y);
+    baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y, crop.w, crop.h);
+    origFullRef.current!.getContext("2d")!.drawImage(patch, fullX, fullY);
   }, []);
 
   // ---- exports / compare / reset ----------------------------------------
 
   const exportBlob = useCallback(async (type: "image/png" | "image/jpeg") => {
-    const base = baseRef.current;
+    // the download is the pristine full-resolution copy with the repaired
+    // pixels composited in — the photo's own dimensions, not the capped
+    // working grid the editor draws on
+    const base = origFullRef.current ?? baseRef.current;
     if (!base || !result) return;
     const blob = await new Promise<Blob>((resolve) => base.toBlob((b) => resolve(b!), type, type === "image/jpeg" ? 0.92 : undefined));
     const name = (fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${name}-clean.${type === "image/png" ? "png" : "jpg"}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    // The one guarded download path (lib/safe-download.ts): the anchor's
+    // target is always a verified blob: object URL, never a computed
+    // location write.
+    downloadBlob(blob, `${name}-clean.${type === "image/png" ? "png" : "jpg"}`);
+    trackTask("erase-watermark", "export", { type });
   }, [result, fileInfo]);
 
   const fixMore = useCallback(() => {
@@ -1393,7 +1479,21 @@ async function diffuseLevel(level: FillLevel, iterations: number, onIteration: (
     }
     onIteration();
     // yield between passes so stage progress stays live during the repair
-    if (it % 4 === 3) await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    // Yield between passes so stage progress stays live during the repair —
+    // but not with window timers: a hidden tab throttles setTimeout to once
+    // a minute, which would stall this pass for hours. A MessageChannel turn
+    // is a macrotask Chromium never throttles.
+    if (it % 4 === 3) {
+      await new Promise<void>((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
+          channel.port2.close();
+          resolve();
+        };
+        channel.port2.postMessage(null);
+      });
+    }
   }
 }
 

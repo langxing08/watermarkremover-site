@@ -300,8 +300,10 @@ export const enUS: UiStrings = {
   exampleDeskAlt: "Sample photo with a date stamp",
   examplePrintsAlt: "Sample photo with a corner logo",
   exampleMetadataAlt: "Sample camera photo with EXIF",
-  examplesCredit: "Sample photos — site test images; free to use.",
-  reportExamplesCredit: "Sample photo — a CC0-licensed camera shot with EXIF intact; free to use.",
+  examplesCredit:
+    "Sample photos — this site's own test images, dedicated to the public domain (CC0): free for any use, including commercial use and adaptation.",
+  reportExamplesCredit:
+    "Sample photo — this site's own test image, a camera shot with EXIF intact, dedicated to the public domain (CC0): free for any use, including commercial use and adaptation.",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
   cloudRefineCta: "Learn about cloud refine",

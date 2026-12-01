@@ -4,6 +4,7 @@
   "brandName": "WatermarkRemover",
   "domain": "watermarkremover.shipsite-preview.dev",
   "language": "en",
+  "analyticsTags": [],
   "locales": [],
   "routes": [
     {
