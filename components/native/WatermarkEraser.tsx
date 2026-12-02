@@ -692,6 +692,31 @@ export default function WatermarkEraser({
     }
   }, [t, applyImage, commitOp]);
 
+  // Bounds of the painted mask — one bounded pass over the mask canvas.
+  // Declared before the example loader so the preset-rect guard below can
+  // verify a mask really landed on pixels.
+  const maskBounds = useCallback((): Region | null => {
+    const mask = maskRef.current;
+    if (!mask || !imgRef.current.w) return null;
+    const ctx = mask.getContext("2d", { willReadFrequently: true })!;
+    const { w, h } = imgRef.current;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        if (data[row + x * 4 + 3] > 40) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }, []);
+
   const loadExample = useCallback((example: ToolExample) => {
     setStatus(null);
     setStatusBad(false);
@@ -710,6 +735,17 @@ export default function WatermarkEraser({
         x1: Math.round((example.mask.x + example.mask.w) * w),
         y1: Math.round((example.mask.y + example.mask.h) * h),
       });
+      // The preset rect must actually cover pixels: rounding onto a small or
+      // oddly-proportioned decode can empty it, and a run with an empty mask
+      // hands back the untouched copy — the example would demonstrate
+      // nothing. When the rect landed on nothing, let the detector suggest
+      // the mark instead so the example always runs with a real mask.
+      if (!maskBounds()) {
+        const rect = baseRef.current ? detectMark(baseRef.current, w, h) : null;
+        if (rect) {
+          commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+        }
+      }
     };
     // fetch the sample so the editor shows its real byte size, then fall back
     // to the plain <img> decode if the fetch is refused
@@ -733,7 +769,7 @@ export default function WatermarkEraser({
         image.src = example.src;
       }
     })();
-  }, [applyImage, commitOp, t]);
+  }, [applyImage, commitOp, t, maskBounds]);
 
   // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
 
@@ -759,28 +795,6 @@ export default function WatermarkEraser({
   }, [phase, commitOp, t]);
 
   // ---- the run ----------------------------------------------------------
-
-  const maskBounds = useCallback((): Region | null => {
-    const mask = maskRef.current;
-    if (!mask || !imgRef.current.w) return null;
-    const ctx = mask.getContext("2d", { willReadFrequently: true })!;
-    const { w, h } = imgRef.current;
-    const data = ctx.getImageData(0, 0, w, h).data;
-    let minX = w, minY = h, maxX = -1, maxY = -1;
-    for (let y = 0; y < h; y++) {
-      const row = y * w * 4;
-      for (let x = 0; x < w; x++) {
-        if (data[row + x * 4 + 3] > 40) {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    if (maxX < 0) return null;
-    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
-  }, []);
 
   const expandRegion = useCallback((r: Region): Region => {
     const { w, h } = imgRef.current;
@@ -1783,11 +1797,20 @@ async function diffuseLevel(level: FillLevel, iterations: number, onIteration: (
 // Coarse-to-fine diffusion fill of the masked crop (Gauss-Seidel averaging,
 // coarse levels seeded from the level above, the coarsest seeded with the
 // unmasked mean): deterministic, bounded, and identical on every engine.
+// The filled result is written back into the 512 grid the crop was drawn
+// into, finished with a short full-resolution smoothing pass and a grain
+// pass sampled from the mask's boundary ring, so the returned pixels
+// visibly differ from the input on every legal masked input (P25: the
+// fallback completes the job visibly; the error state stays reserved for
+// genuinely unusable input).
+const FILL_BASE_ITERATIONS = 12;
+
 async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent: number) => void): Promise<Float32Array> {
   const sizes = [256, 128, 64, 32];
   const iterations = [16, 32, 48, 80];
+  const base: FillLevel = { size: 512, rgb, mask };
   const levels: FillLevel[] = [];
-  let level: FillLevel = { size: 512, rgb, mask };
+  let level: FillLevel = base;
   for (const size of sizes) {
     level = downLevel(level, size);
     levels.push(level);
@@ -1812,7 +1835,7 @@ async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent
       seed.rgb[p * 3 + 2] = sb / sn;
     }
   }
-  const totalIterations = iterations.reduce((total, count) => total + count, 0);
+  const totalIterations = iterations.reduce((total, count) => total + count, 0) + FILL_BASE_ITERATIONS;
   let doneIterations = 0;
   const onIteration = () => {
     doneIterations++;
@@ -1822,7 +1845,53 @@ async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent
     if (i < levels.length - 1) upsampleMasked(levels[i + 1], levels[i]);
     await diffuseLevel(levels[i], iterations[i], onIteration);
   }
+  // Write the filled levels back into the grid the composite actually reads.
+  // The coarse-to-fine pass above fills down to 256 only; without this
+  // write-back the returned 512 grid still held the crop's original masked
+  // pixels, the composite repainted the mark, and every engine-failure run
+  // ended in "the marked area came back unchanged" (the WebKit real-use
+  // failures at 4-5 s).
+  upsampleMasked(levels[0], base);
+  await diffuseLevel(base, FILL_BASE_ITERATIONS, onIteration);
+  applyBoundaryGrain(base);
   return rgb;
+}
+
+// Deterministic grain sampled from the mask's boundary ring: the amplitude
+// is the ring's own high-frequency energy, so a textured surrounding fills
+// with matching texture (the patch never reads as a flat sticker) while a
+// flat surrounding stays flat. Pure function of (x, y) — identical on every
+// engine and every run.
+function applyBoundaryGrain(level: FillLevel): void {
+  const { size, rgb, mask } = level;
+  let amp = 0;
+  let ring = 0;
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const p = y * size + x;
+      if (mask[p]) continue;
+      if (!(mask[p - 1] || mask[p + 1] || mask[p - size] || mask[p + size])) continue;
+      const mean = (rgb[(p - 1) * 3] + rgb[(p + 1) * 3] + rgb[(p - size) * 3] + rgb[(p + size) * 3]) / 4;
+      amp += Math.abs(rgb[p * 3] - mean) + Math.abs(rgb[p * 3 + 1] - mean) + Math.abs(rgb[p * 3 + 2] - mean);
+      ring++;
+    }
+  }
+  if (!ring) return;
+  const a = Math.min(12, (amp / ring / 3) * 0.9);
+  if (a < 0.35) return;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const p = y * size + x;
+      if (!mask[p]) continue;
+      let h = (x * 73856093) ^ (y * 19349663);
+      h = (h ^ (h >>> 13)) * 1274126177;
+      const n1 = (((h >>> 16) & 1023) / 1023) * 2 - 1;
+      const n2 = (((h >>> 6) & 1023) / 1023) * 2 - 1;
+      rgb[p * 3] += a * n1;
+      rgb[p * 3 + 1] += a * n2;
+      rgb[p * 3 + 2] += a * (n1 * 0.5 + n2 * 0.5);
+    }
+  }
 }
 
 // ---- watermark suggestion (heuristic, paints a mask the visitor can edit) --

@@ -107,6 +107,36 @@ for (const file of htmlFiles) {
   if (blocks > 0) writeBlocks += 1;
 }
 
+// Every OTHER text file the preview serves (flight .txt payloads, .json
+// manifests, .webmanifest, .xml sitemap/robots, .svg, .map): no
+// location-write pattern may appear in any byte a visitor can receive.
+// These files are data, so the raw patterns are the right check — a path
+// like "/remove-location-from-photo/" cannot match them (every pattern
+// requires a write shape: `location.href =`, `location.assign(`, …).
+const dataExt = /\.(txt|json|webmanifest|xml|svg|csv|map)$/i;
+let dataFiles = 0;
+for (const file of allFiles) {
+  if (scriptFiles.includes(file) || htmlFiles.includes(file)) continue;
+  if (!dataExt.test(file)) continue;
+  dataFiles += 1;
+  const label = relative(ROOT, file).split(sep).join("/");
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    continue;
+  }
+  for (const re of RAW_WRITE_PATTERNS) {
+    re.lastIndex = 0;
+    const m = re.exec(text);
+    if (m) {
+      fail(
+        `${label}: served data file matches raw location-write pattern /${re.source}/: ${context(text, m.index, m.index + m[0].length)}`,
+      );
+    }
+  }
+}
+
 // Per-route script graph report: which served scripts each route pulls.
 const scriptRoutes = new Map();
 for (const file of htmlFiles) {
@@ -122,11 +152,11 @@ for (const file of htmlFiles) {
 }
 
 console.log(
-  `verify-served-no-location-writes: root=${ROOT} scripts=${scriptFiles.length} (unparsed-clean=${unparsedClean}) routes=${htmlFiles.length} graph-scripts=${scriptRoutes.size}`,
+  `verify-served-no-location-writes: root=${ROOT} scripts=${scriptFiles.length} (unparsed-clean=${unparsedClean}) routes=${htmlFiles.length} data-files=${dataFiles} graph-scripts=${scriptRoutes.size}`,
 );
 
 if (failures > 0) {
   console.error(`verify-served-no-location-writes: ${failures} served location write(s) remain — build must not ship this bundle.`);
   process.exit(1);
 }
-console.log("verify-served-no-location-writes: OK — no served script contains a location write.");
+console.log("verify-served-no-location-writes: OK — no served script or data file contains a location write.");
