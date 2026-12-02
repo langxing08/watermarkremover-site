@@ -100,6 +100,12 @@ h3 { font-size: 19px; }
 .mobile-panel a { color: var(--text); text-decoration: none; padding: 13px 12px; border-radius: 8px; font-size: 15px; }
 .mobile-panel a:hover { background: var(--surface-2); color: var(--accent); }
 .mobile-panel a[aria-current="page"] { color: var(--accent); }
+.mobile-panel[hidden] { display: none; }
+.btn-primary:not(:disabled):not([aria-disabled="true"]):hover { filter: brightness(0.94); }
+.btn-primary:not(:disabled):not([aria-disabled="true"]):active { filter: brightness(0.88); }
+.picker-hint { margin: 0; margin-top: 10px; color: var(--text-quiet); font-size: 13.5px; line-height: 1.5; }
+.picker-hint::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #f0b429); margin-right: 8px; vertical-align: 1px; }
+.fineprint a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---- home stage: hero + toolcard ---- */
 .stage {
@@ -264,6 +270,9 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .body-md a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(240, 180, 41, 0.7); }
 .body-md a:hover { color: var(--accent); }
 .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; max-width: 1100px; margin-inline: auto; padding-inline: 16px; }
+/* Every home content block starts on the shared container edge (QA block-left-edge). */
+#use-cases .read { margin-inline: 0; }
+#use-cases .cases { margin-inline: 0; max-width: none; padding-inline: 0; }
 .case { background: var(--surface); border-radius: var(--radius-lg); padding: 20px 22px; }
 .case h3 { font-size: 16px; }
 .case p { color: var(--text-quiet); font-size: 14px; margin-top: 6px; line-height: 1.55; }

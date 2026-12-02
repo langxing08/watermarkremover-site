@@ -8,6 +8,7 @@ import { fmt, bytesShort } from "./fmt";
 
 import { useCallback, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
+import { downloadBlob } from "../../lib/safe-download";
 
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
 
@@ -643,13 +644,10 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
       }
       const base = load.file.name.replace(/\.[^.]+$/, "");
       const name = `${base}-clean.${target.ext}`;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(target.blob);
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      // The one guarded download path (lib/safe-download.ts): the anchor's
+      // target is always a verified blob: object URL, never a computed
+      // location write.
+      downloadBlob(target.blob, name);
       setCleanBytes(target.blob.size);
       setExportMsg(fmt(t.reportExportDone));
     } finally {

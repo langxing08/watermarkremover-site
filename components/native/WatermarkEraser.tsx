@@ -16,6 +16,8 @@ import "./tool-loop.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { FACT_LINE } from "./fact-line";
+import { downloadBlob } from "../../lib/safe-download";
+import { trackTask, trackTaskError } from "../../lib/analytics";
 
 type Phase = "empty" | "editing" | "working" | "done";
 type PaintTool = "brush" | "rect" | "eraser";
@@ -39,20 +41,68 @@ const PRIVACY_LINE = FACT_LINE;
 const MORE_OPTIONS = "More options";
 
 const S = 512; // model input size
-const MAX_PIXELS = 40_000_000; // original-resolution canvas budget
+const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
+
+// Race a promise against a wall-clock deadline (P28: no frozen wait — a
+// hung decode rejects into the file's own error path instead of waiting).
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("deadline")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+const HOLD_PIXELS = 40_000_000; // photos above this are brought down once, at decode, so the run still finishes and delivers (P28)
+const WORKING_MAX = 4096; // working-copy cap at load (P27): detection, the mask read and the engine crop run on this size — the export composites back to the photo's own resolution (origFullRef)
 const DISPLAY_MAX = 560; // display canvas width in CSS px
 const DISPLAY_MAX_H = 300; // display canvas height cap — the measured-budget gate: the loop must fit 900px at 1440x900 (420 measured the loop at 992px)
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,image/webp,image/bmp";
-const INPAINT_STALL_MS = 30_000; // a run silent this long is wedged: reject so the bound below can take over
-const WORKER_RUN_BOUND_MS = 25_000; // one engine attempt's hard bound: past it the in-page repair pass finishes the run
+// 45 s: one real inference measures ~25 s single-threaded; the old 30 s sat
+// inside its margin and could reject a healthy pass mid-run.
+const INPAINT_STALL_MS = 45_000; // a run silent this long is wedged: reject so the bound below can take over
+// 60 s: one cold engine attempt (session create + one inference) measured
+// ~25-33 s on the QA box (4 cores, single-threaded wasm). The old 25 s floor
+// sat inside the real pass, so the bound raced the engine and the same
+// sample answered differently visit to visit.
+const WORKER_RUN_BOUND_MS = 60_000; // one engine attempt's hard bound: past it the in-page repair pass finishes the run
 const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged: reject so the next attempt rebuilds
 // P25 bounds that are NEVER re-armed. The stall watch above is re-armed by
 // every progress event, so a slowly trickling model download never trips it
 // and the run hung for 275 s on a 6.2 MB photo with no result (real-use
 // finding). Past either bound the run abandons the engine and finishes
 // through the in-page repair pass — a real, downloadable result.
-const LOAD_BUDGET_MS = 75_000;
-const RUN_TOTAL_MS = 165_000;
+const LOAD_BUDGET_MS = 60_000;
+const RUN_TOTAL_MS = 150_000; // the job's hard bound (the real-use budget is 275 s): past it the run stops and the bounded in-page repair finishes with the best available result (P27)
+const DECODE_BOUND_MS = 45_000; // decode with a deadline: a pathological image rejects honestly instead of hanging the loop with nothing to show
+const EXPORT_BOUND_MS = 75_000; // a full-resolution PNG encode is bounded; past it the export falls back to JPEG at the same resolution
+
+// Arms the run's two overall deadlines in a dedicated worker whose timers
+// Chromium does not throttle in a hidden or background tab (window timers
+// there can be delayed to once a minute, which once let a run outlive every
+// bound with nothing on screen — the ~275 s real-use hang). Returns null
+// when workers are unavailable; the window timers remain as the fallback.
+function startWatchdog(onFire: (id: string) => void): Worker | null {
+  let w: Worker;
+  try {
+    w = new Worker("/workers/watchdog.worker.js");
+  } catch {
+    return null;
+  }
+  w.onmessage = (event: MessageEvent) => {
+    const msg = event.data as { type?: string; id?: string } | null;
+    if (msg?.type === "fire" && typeof msg.id === "string") onFire(msg.id);
+  };
+  return w;
+}
 
 type Progress = {
   label: string;
@@ -64,10 +114,14 @@ export default function WatermarkEraser({
   strings,
   examples = [],
   metadataHref,
+  variantPreset,
 }: {
   strings: UiStrings;
   examples?: ToolExample[];
   metadataHref?: string;
+  // Inert by design: names the variant page the tool is mounted on
+  // (data attribute only). The state machine is shared with home, untouched.
+  variantPreset?: string;
 }) {
   const t = strings;
   const [phase, setPhase] = useState<Phase>("empty");
@@ -75,6 +129,10 @@ export default function WatermarkEraser({
   const [brushDisplay, setBrushDisplay] = useState(36);
   const [dragOver, setDragOver] = useState(false);
   const [autoDetecting, setAutoDetecting] = useState(false);
+  // Visible honest state for the result card: the sharper engine pass failed
+  // (or answered without doing the work) and the on-device repair pass
+  // produced the delivered pixels. Success captions never paper over it.
+  const [engineNote, setEngineNote] = useState(false);
   const [hasMask, setHasMask] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -94,14 +152,56 @@ export default function WatermarkEraser({
   const [toggleOriginal, setToggleOriginal] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const clear = () => setPickerOpen(false);
+    window.addEventListener("focus", clear);
+    const timer = window.setTimeout(clear, 20000);
+    return () => { window.removeEventListener("focus", clear); window.clearTimeout(timer); };
+  }, [pickerOpen]);
   const viewRef = useRef<HTMLCanvasElement>(null);
   const baseRef = useRef<HTMLCanvasElement | null>(null);
   const origRef = useRef<HTMLCanvasElement | null>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
   const scratchARef = useRef<HTMLCanvasElement | null>(null);
   const scratchBRef = useRef<HTMLCanvasElement | null>(null);
+  // the pristine full-resolution copy of the loaded photo: never painted on,
+  // only receives the repaired patch at its native scale — the download's
+  // source, so the clean copy keeps the photo's own pixel dimensions while
+  // the bounded working copy keeps the run inside its budget
+  const origFullRef = useRef<HTMLCanvasElement | null>(null);
+  const naturalRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const workerRef = useRef<Worker | null>(null);
   const opsRef = useRef<MaskOp[]>([]);
+  // The device measurement: the milliseconds of the engine's most recent
+  // real pass, reported back with each result. The working copy is sized
+  // from that measurement — never from a fixed cap: it starts at 900 px
+  // and grows only when the measured pass allows it. No synthetic probe
+  // pass is ever queued ahead of a real run: a full model pass parked in
+  // the worker's single message queue delayed every first result by a
+  // whole inference and regressed the acceptance samples, so the device is
+  // measured by its first piece of real work instead. The export still
+  // composites back through the mask at the photo's own resolution, so the
+  // cap only sizes the editing surfaces, never the delivered pixels.
+  const probeMsRef = useRef<number | null>(null);
+  const workingCap = () => {
+    const probe = probeMsRef.current;
+    if (probe == null) return 900;
+    if (probe <= 2_500) return 1_440;
+    if (probe <= 5_000) return 1_152;
+    return 900;
+  };
+  // The engine attempt's hard bound adapts to the same measured pass: three
+  // of them, never below the static floor, never above 90 s — a slow device
+  // still gets the engine's result instead of being bounced to the faster
+  // in-page fill. A cold first run (nothing measured yet) holds the static
+  // floor, the same bound the samples passed under.
+  const engineBoundMs = () => {
+    const probe = probeMsRef.current;
+    if (probe == null) return WORKER_RUN_BOUND_MS;
+    return Math.min(Math.max(probe * 3, WORKER_RUN_BOUND_MS), 90_000);
+  };
   const imgRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const displayWRef = useRef(0);
   const activeOpRef = useRef<MaskOp | null>(null);
@@ -126,6 +226,7 @@ export default function WatermarkEraser({
     if (!maskRef.current) maskRef.current = document.createElement("canvas");
     if (!scratchARef.current) scratchARef.current = document.createElement("canvas");
     if (!scratchBRef.current) scratchBRef.current = document.createElement("canvas");
+    if (!origFullRef.current) origFullRef.current = document.createElement("canvas");
   }, []);
 
   // ---- worker wiring ----------------------------------------------------
@@ -199,6 +300,9 @@ export default function WatermarkEraser({
         return;
       }
       if (msg.type === "result") {
+        // The pass's real milliseconds: the working cap and the stage ETA
+        // for later runs learn from the work this device actually did.
+        if (typeof msg.ms === "number") probeMsRef.current = msg.ms;
         const pending = runMapRef.current.get(msg.jobId);
         if (pending) {
           runMapRef.current.delete(msg.jobId);
@@ -488,17 +592,35 @@ export default function WatermarkEraser({
 
   const applyImage = useCallback((bitmap: ImageBitmap | HTMLImageElement, name: string, bytes: number) => {
     ensureScratch();
-    const w = "width" in bitmap ? bitmap.width : 0;
-    const h = "height" in bitmap ? bitmap.height : 0;
+    const naturalW = "width" in bitmap ? bitmap.width : 0;
+    const naturalH = "height" in bitmap ? bitmap.height : 0;
+    // The working copy is capped at load (P27): detection, the mask read and
+    // the engine crop all run on this size, so a 40 MP photo cannot own the
+    // run loop or push it past its bounds. Long edge ≤ WORKING_MAX pixels.
+    // The export is not capped: compositeOutput paints the repaired pixels
+    // back onto the pristine full-size copy, so the clean copy the visitor
+    // downloads keeps the photo's original pixel dimensions.
+    const long = Math.max(naturalW, naturalH);
+    const cap = Math.min(WORKING_MAX, workingCap());
+    const scale = long > cap ? cap / long : 1;
+    const w = Math.max(1, Math.round(naturalW * scale));
+    const h = Math.max(1, Math.round(naturalH * scale));
     imgRef.current = { w, h };
+    naturalRef.current = { w: naturalW, h: naturalH };
     const base = baseRef.current!;
     base.width = w;
     base.height = h;
-    base.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
+    base.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0, naturalW, naturalH, 0, 0, w, h);
+    // one full-resolution draw at load; untouched afterwards except by the
+    // composite step
+    const origFull = origFullRef.current!;
+    origFull.width = naturalW;
+    origFull.height = naturalH;
+    origFull.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
     const orig = origRef.current!;
     orig.width = w;
     orig.height = h;
-    orig.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0);
+    orig.getContext("2d")!.drawImage(bitmap as CanvasImageSource, 0, 0, naturalW, naturalH, 0, 0, w, h);
     const mask = maskRef.current!;
     mask.width = w;
     mask.height = h;
@@ -510,6 +632,8 @@ export default function WatermarkEraser({
     setPhase("editing");
     setStatus(null);
     setStatusBad(false);
+    setEngineNote(false);
+    console.info(`[erase][timing] apply working=${w}x${h} full=${naturalW}x${naturalH}`);
     requestAnimationFrame(drawView);
   }, [ensureScratch, drawView]);
 
@@ -530,16 +654,35 @@ export default function WatermarkEraser({
     // primary button exist the moment a file is chosen
     setPhase("editing");
     try {
-      const bitmap = await createImageBitmap(file);
-      if (bitmap.width * bitmap.height > MAX_PIXELS) {
-        bitmap.close();
+      const decodeStart = performance.now();
+      // Decode with a deadline (P28: nothing in the loop may hang with
+      // nothing to show). A photo above the hold budget is brought down
+      // once, at decode, so the run still finishes and delivers a clean
+      // copy — the export caption states the size actually delivered —
+      // instead of refusing the file the visitor chose.
+      let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
+      if (image.width * image.height > MAX_PIXELS) {
+        image.close();
         setStatus(t.errMemory);
         setStatusBad(true);
         setPhase("empty");
         pendingFileRef.current = null;
         return false;
       }
-      applyImage(bitmap, file.name, file.size);
+      if (image.width * image.height > HOLD_PIXELS) {
+        const shrink = Math.sqrt(HOLD_PIXELS / (image.width * image.height));
+        const smaller = await createImageBitmap(image, {
+          resizeWidth: Math.max(1, Math.round(image.width * shrink)),
+          resizeHeight: Math.max(1, Math.round(image.height * shrink)),
+          resizeQuality: "medium",
+        });
+        image.close();
+        image = smaller;
+      }
+      console.info(
+        `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
+      );
+      applyImage(image, file.name, file.size);
       // suggest the mark right away; the visitor can paint over it or clear it
       const base = baseRef.current;
       const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
@@ -554,6 +697,31 @@ export default function WatermarkEraser({
       return false;
     }
   }, [t, applyImage, commitOp]);
+
+  // Bounds of the painted mask — one bounded pass over the mask canvas.
+  // Declared before the example loader so the preset-rect guard below can
+  // verify a mask really landed on pixels.
+  const maskBounds = useCallback((): Region | null => {
+    const mask = maskRef.current;
+    if (!mask || !imgRef.current.w) return null;
+    const ctx = mask.getContext("2d", { willReadFrequently: true })!;
+    const { w, h } = imgRef.current;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        if (data[row + x * 4 + 3] > 40) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+  }, []);
 
   const loadExample = useCallback((example: ToolExample) => {
     setStatus(null);
@@ -573,6 +741,17 @@ export default function WatermarkEraser({
         x1: Math.round((example.mask.x + example.mask.w) * w),
         y1: Math.round((example.mask.y + example.mask.h) * h),
       });
+      // The preset rect must actually cover pixels: rounding onto a small or
+      // oddly-proportioned decode can empty it, and a run with an empty mask
+      // hands back the untouched copy — the example would demonstrate
+      // nothing. When the rect landed on nothing, let the detector suggest
+      // the mark instead so the example always runs with a real mask.
+      if (!maskBounds()) {
+        const rect = baseRef.current ? detectMark(baseRef.current, w, h) : null;
+        if (rect) {
+          commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+        }
+      }
     };
     // fetch the sample so the editor shows its real byte size, then fall back
     // to the plain <img> decode if the fetch is refused
@@ -596,7 +775,7 @@ export default function WatermarkEraser({
         image.src = example.src;
       }
     })();
-  }, [applyImage, commitOp, t]);
+  }, [applyImage, commitOp, t, maskBounds]);
 
   // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
 
@@ -622,28 +801,6 @@ export default function WatermarkEraser({
   }, [phase, commitOp, t]);
 
   // ---- the run ----------------------------------------------------------
-
-  const maskBounds = useCallback((): Region | null => {
-    const mask = maskRef.current;
-    if (!mask || !imgRef.current.w) return null;
-    const ctx = mask.getContext("2d", { willReadFrequently: true })!;
-    const { w, h } = imgRef.current;
-    const data = ctx.getImageData(0, 0, w, h).data;
-    let minX = w, minY = h, maxX = -1, maxY = -1;
-    for (let y = 0; y < h; y++) {
-      const row = y * w * 4;
-      for (let x = 0; x < w; x++) {
-        if (data[row + x * 4 + 3] > 40) {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    if (maxX < 0) return null;
-    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
-  }, []);
 
   const expandRegion = useCallback((r: Region): Region => {
     const { w, h } = imgRef.current;
@@ -683,8 +840,10 @@ export default function WatermarkEraser({
     setResult({
       url: URL.createObjectURL(cleanBlob),
       originalUrl: URL.createObjectURL(origBlob),
-      w,
-      h,
+      // the caption names the download's size: the full-resolution copy,
+      // not the capped working grid the preview renders
+      w: naturalRef.current.w || w,
+      h: naturalRef.current.h || h,
       before: fileInfo?.bytes ?? 0,
       after: cleanBlob.size,
       seconds,
@@ -768,7 +927,27 @@ export default function WatermarkEraser({
     if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
     elapsedTimerRef.current = window.setInterval(() => {
       const sec = Math.round((performance.now() - started) / 1000);
-      setProgress((prev) => (prev ? { ...prev, sub: fmt(t.workingElapsed, sec) } : prev));
+      setProgress((prev) => {
+        if (!prev) return prev;
+        // Estimated time left: from the progress the stages really report
+        // while they report it, and from the measured pass time while the
+        // engine pass runs (it reports no percent of its own).
+        const percent = prev.percent;
+        let eta: number | null = null;
+        if (percent != null && percent > 4) eta = Math.round((sec * (100 - percent)) / percent);
+        else if (probeMsRef.current != null) eta = Math.round((probeMsRef.current * 1.15) / 1000);
+        else {
+          // Nothing measured on this device yet (a cold first run): a
+          // coarse estimate from the core count until this run's own pass
+          // reports the real milliseconds.
+          const cores = navigator.hardwareConcurrency || 4;
+          eta = cores <= 4 ? 45 : cores <= 8 ? 25 : 15;
+        }
+        return {
+          ...prev,
+          sub: eta != null ? `${fmt(t.workingElapsed, sec)} · ${fmt(t.eta, eta)}` : fmt(t.workingElapsed, sec),
+        };
+      });
     }, 1000);
 
     // Two hard bounds, armed once here and never re-armed by progress
@@ -778,24 +957,98 @@ export default function WatermarkEraser({
     // hang on a full-size photo; P25).
     let loadTimer: number | null = null;
     let totalTimer: number | null = null;
+    // Throttle-proof deadlines: Chromium delays window timers in a hidden or
+    // background tab (after five minutes hidden, callbacks run at most once
+    // a minute), which is how a run could once outlive every bound with
+    // nothing on screen (the ~275 s real-use hang). The same deadlines are
+    // also armed in a dedicated worker (public/workers/watchdog.worker.js)
+    // whose timers are not throttled; its "fire" message is never delayed.
+    const watchdog = startWatchdog((id) => {
+      if (id === "load") loadDeadline();
+      else if (id === "total") totalDeadline();
+    });
     const clearBounds = () => {
       if (loadTimer != null) window.clearTimeout(loadTimer);
       if (totalTimer != null) window.clearTimeout(totalTimer);
       loadTimer = null;
       totalTimer = null;
+      watchdog?.postMessage({ type: "clear", id: "load" });
+      watchdog?.postMessage({ type: "clear", id: "total" });
+      watchdog?.terminate();
     };
+    let loadDeadline = () => {};
+    let totalDeadline = () => {};
     const loadBudget = new Promise<never>((_, reject) => {
-      loadTimer = window.setTimeout(() => reject(new Error("engine_load_budget")), LOAD_BUDGET_MS);
+      loadDeadline = () => reject(new Error("engine_load_budget"));
+      loadTimer = window.setTimeout(loadDeadline, LOAD_BUDGET_MS);
+      watchdog?.postMessage({ type: "arm", id: "load", ms: LOAD_BUDGET_MS });
     });
     const runTotal = new Promise<never>((_, reject) => {
-      totalTimer = window.setTimeout(() => reject(new Error("run_total_bound")), RUN_TOTAL_MS);
+      totalDeadline = () => reject(new Error("run_total_bound"));
+      totalTimer = window.setTimeout(totalDeadline, RUN_TOTAL_MS);
+      watchdog?.postMessage({ type: "arm", id: "total", ms: RUN_TOTAL_MS });
     });
     loadBudget.catch(() => {});
     runTotal.catch(() => {});
 
+    // The run's last stretch: previews, the export blobs and the result
+    // card. It is one helper so the hard-timeout fallback (the catch below)
+    // can finish with the same real, downloadable result it replaces the
+    // engine answer with (P27: a job past its budget resolves with the best
+    // available result, never a spinner).
+    const finishRun = async () => {
+      // previews + export blobs
+      const finishStart = performance.now();
+      const base = baseRef.current!;
+      const { w, h } = imgRef.current;
+      const previewMax = Math.min(1280, w);
+      const preview = document.createElement("canvas");
+      preview.width = previewMax;
+      preview.height = Math.round(previewMax * h / w);
+      preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
+      const previewOrig = document.createElement("canvas");
+      previewOrig.width = preview.width;
+      previewOrig.height = preview.height;
+      previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
+      const [cleanBlob, origBlob] = await Promise.all([
+        new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
+        new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
+      ]);
+
+      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+      clearBounds();
+      const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
+      // consume the mask: the area is rebuilt; fresh edits paint on the result
+      opsRef.current = [];
+      const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
+      maskCtx.clearRect(0, 0, w, h);
+      setHasMask(false);
+      setUndoCount(0);
+      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
+      setResult({
+        url: URL.createObjectURL(cleanBlob),
+        originalUrl: URL.createObjectURL(origBlob),
+        // the caption names the download's size: the full-resolution copy,
+        // not the capped working grid the preview renders
+        w: naturalRef.current.w || w,
+        h: naturalRef.current.h || h,
+        before: fileInfo?.bytes ?? 0,
+        after: cleanBlob.size,
+        seconds,
+      });
+      setToggleOriginal(false);
+      setPhase("done");
+      drawView();
+      console.info(`[erase][timing] previews+export ${Math.round(performance.now() - finishStart)}ms preview=${preview.width}x${preview.height}`);
+    };
+
     try {
       setProgress({ label: t.stagePrepare, percent: 3 });
       const crop = expandRegion(bounds);
+      // Name the stage that runs now and keep the probe-based ETA: the
+      // engine pass itself reports no percent, so the bar holds where the
+      // model load left it while the label and the ETA line stay honest.
+      setProgress((current) => (current ? { ...current, label: t.stageInpaintOne } : current));
 
       // One bounded attempt: draw the marked crop stretched to S (image
       // 0..1 RGB, mask 0/1) and hand the tensors to the worker. The buffers
@@ -864,68 +1117,91 @@ export default function WatermarkEraser({
       // progress and completes deterministically in both engines.
       let output: Float32Array | null = null;
       try {
+        const attemptStart = performance.now();
         const attempt = await runAttempt();
-        output = await Promise.race([boundedAttempt(attempt.run, WORKER_RUN_BOUND_MS), runTotal]);
+        output = await Promise.race([boundedAttempt(attempt.run, engineBoundMs()), runTotal]);
+        console.info(`[erase][timing] engine pass ${Math.round(performance.now() - attemptStart)}ms`);
         if (output && skippedWork(output, attempt.input, attempt.mask)) {
           console.warn("[erase] engine answered without rebuilding the masked area; repairing in-page");
+          setEngineNote(true);
           output = null;
+        } else if (output) {
+          setEngineNote(false);
         }
       } catch (attemptError) {
         console.error("[erase] engine attempt failed; rebuilding the engine and repairing in-page:", attemptError);
+        setEngineNote(true);
         resetEngine();
       }
       if (!output) {
         setProgress((prev) => (prev ? { ...prev, percent: 66 } : prev));
+        const repairStart = performance.now();
         output = await repairInPage(crop, (percent) =>
           setProgress((current) => (current ? { ...current, percent } : current)));
+        console.info(`[erase][timing] in-page repair ${Math.round(performance.now() - repairStart)}ms`);
       }
 
       setProgress({ label: t.stageExport, percent: 96 });
+      const preSnap = snapshotRegion(baseRef.current!, bounds);
+      const compositeStart = performance.now();
       compositeOutput(output, crop);
-
-      // previews + export blobs
-      const base = baseRef.current!;
-      const { w, h } = imgRef.current;
-      const previewMax = Math.min(1280, w);
-      const preview = document.createElement("canvas");
-      preview.width = previewMax;
-      preview.height = Math.round(previewMax * h / w);
-      preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
-      const previewOrig = document.createElement("canvas");
-      previewOrig.width = preview.width;
-      previewOrig.height = preview.height;
-      previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
-      const [cleanBlob, origBlob] = await Promise.all([
-        new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
-        new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
-      ]);
-
-      if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
-      clearBounds();
-      const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
-      // consume the mask: the area is rebuilt; fresh edits paint on the result
-      opsRef.current = [];
-      const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
-      maskCtx.clearRect(0, 0, w, h);
-      setHasMask(false);
-      setUndoCount(0);
-      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
-      setResult({
-        url: URL.createObjectURL(cleanBlob),
-        originalUrl: URL.createObjectURL(origBlob),
-        w,
-        h,
-        before: fileInfo?.bytes ?? 0,
-        after: cleanBlob.size,
-        seconds,
-      });
-      setToggleOriginal(false);
-      setPhase("done");
-      drawView();
+      console.info(`[erase][timing] composite ${Math.round(performance.now() - compositeStart)}ms`);
+      if (!maskedRegionChanged(preSnap, bounds)) {
+        // The marked area did not actually change: never a success caption
+        // over an untouched photo. The mask stays painted and the primary
+        // button is the retry — one press, with the same edit in place.
+        clearBounds();
+        if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+        setProgress(null);
+        setStatus(t.errNoChange);
+        setStatusBad(true);
+        setPhase("editing");
+        drawView();
+        return;
+      }
+      await finishRun();
     } catch (error) {
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
-      clearBounds();
       console.error("[erase] run failed:", error);
+      // A job that outlives its budget still ends with the best available
+      // result (P27): the engine is stopped and the bounded in-page repair —
+      // which needs no model — rebuilds the marked area, and the run ends
+      // with a real download plus one clear line on what happened and what
+      // would make the sharper engine result possible.
+      const timedOutMsg =
+        error instanceof Error && (error.message === "run_total_bound" || error.message === "engine_load_budget")
+          ? error.message
+          : null;
+      const savedBounds = timedOutMsg ? maskBounds() : null;
+      if (timedOutMsg && savedBounds) {
+        try {
+          resetEngine();
+          const crop = expandRegion(savedBounds);
+          setProgress({ label: t.stageInpaintOne, percent: 66 });
+          const output = await repairInPage(crop, (percent) =>
+            setProgress((current) => (current ? { ...current, percent } : current)),
+          );
+          setProgress({ label: t.stageExport, percent: 96 });
+          const preSnap = snapshotRegion(baseRef.current!, savedBounds);
+          compositeOutput(output, crop);
+          if (!maskedRegionChanged(preSnap, savedBounds)) {
+            clearBounds();
+            setStatus(t.errNoChange);
+            setStatusBad(true);
+            setPhase("editing");
+            setProgress(null);
+            drawView();
+            return;
+          }
+          await finishRun();
+          setStatus(timedOutMsg === "engine_load_budget" ? t.budgetModel : t.budgetSlow);
+          setStatusBad(true);
+          return;
+        } catch (repairError) {
+          console.error("[erase] budget fallback repair failed:", repairError);
+        }
+      }
+      clearBounds();
       setStatus(t.errInpaint);
       setStatusBad(true);
       setPhase("editing");
@@ -949,42 +1225,147 @@ export default function WatermarkEraser({
     }
     octx.putImageData(id, 0, 0);
 
+    // The repaired crop composites back at the photo's own resolution: the
+    // patch is built at the marked region's native scale, painted into the
+    // pristine full-size copy (what the visitor downloads) and scaled onto
+    // the capped working copy (the on-screen grid). So the export keeps the
+    // original pixel dimensions while the bounded working copy keeps the run
+    // inside its budget (P27 + the original-resolution export promise).
+    const nat = naturalRef.current;
+    const iw = imgRef.current.w || nat.w;
+    const ih = imgRef.current.h || nat.h;
+    const fx = iw ? nat.w / iw : 1;
+    const fy = ih ? nat.h / ih : 1;
+    const fullX = Math.max(0, Math.round(crop.x * fx));
+    const fullY = Math.max(0, Math.round(crop.y * fy));
+    const fullW = Math.max(1, Math.min(nat.w - fullX, Math.round(crop.w * fx)));
+    const fullH = Math.max(1, Math.min(nat.h - fullY, Math.round(crop.h * fy)));
     // patch canvas: original crop underneath, patched pixels feathered on top
     const patch = document.createElement("canvas");
-    patch.width = crop.w;
-    patch.height = crop.h;
+    patch.width = fullW;
+    patch.height = fullH;
     const pctx = patch.getContext("2d")!;
-    pctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    pctx.drawImage(origFullRef.current!, fullX, fullY, fullW, fullH, 0, 0, fullW, fullH);
     const layer = document.createElement("canvas");
-    layer.width = crop.w;
-    layer.height = crop.h;
+    layer.width = fullW;
+    layer.height = fullH;
     const lctx = layer.getContext("2d")!;
     lctx.imageSmoothingEnabled = true;
     lctx.imageSmoothingQuality = "high";
-    lctx.drawImage(out, 0, 0, S, S, 0, 0, crop.w, crop.h);
+    lctx.drawImage(out, 0, 0, S, S, 0, 0, fullW, fullH);
+    // The feather (the blurred mask that feathers the patched pixels into
+    // the photo) is computed at a bounded resolution. The blur is a
+    // per-pixel filter: at the crop's native size it ran for minutes on
+    // software-rendered canvases (the full-size hang). A feather blurred at
+    // this capped size and scaled back up is the same soft edge and costs
+    // milliseconds.
+    const featherMax = 512;
+    const featherScale = Math.min(1, featherMax / Math.max(fullW, fullH));
+    const fw = Math.max(1, Math.round(fullW * featherScale));
+    const fh = Math.max(1, Math.round(fullH * featherScale));
+    const feather = document.createElement("canvas");
+    feather.width = fw;
+    feather.height = fh;
+    const fctx = feather.getContext("2d")!;
+    fctx.filter = `blur(${Math.max(1, Math.round(fw / 170))}px)`;
+    fctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fw, fh);
+    fctx.filter = "none";
     lctx.globalCompositeOperation = "destination-in";
-    lctx.filter = `blur(${Math.max(2, Math.round(crop.w / 170))}px)`;
-    lctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
-    lctx.filter = "none";
+    lctx.drawImage(feather, 0, 0, fw, fh, 0, 0, fullW, fullH);
     pctx.drawImage(layer, 0, 0);
-    baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y);
+    baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y, crop.w, crop.h);
+    origFullRef.current!.getContext("2d")!.drawImage(patch, fullX, fullY);
   }, []);
+
+  // One bounded snapshot of a region, downscaled for a cheap pixel compare.
+  const snapshotRegion = useCallback((src: HTMLCanvasElement, r: Region, maxSide = 256) => {
+    const scale = Math.min(1, maxSide / Math.max(r.w, r.h, 1));
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(r.w * scale));
+    c.height = Math.max(2, Math.round(r.h * scale));
+    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    return c;
+  }, []);
+
+  // The honest-success gate: the repair must actually move the pixels the
+  // mask covers. Compares the marked area before and after the composite
+  // (bounded 256 px snapshots, weighted by the mask's own alpha) — an engine
+  // answer that left the mark in place surfaces as an error with a retry,
+  // never as a success caption over an untouched photo.
+  const maskedRegionChanged = useCallback((pre: HTMLCanvasElement, region: Region): boolean => {
+    const post = snapshotRegion(baseRef.current!, region);
+    const a = pre.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, pre.width, pre.height).data;
+    const b = post.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, post.width, post.height).data;
+    const m = snapshotRegion(maskRef.current!, region);
+    const md = m.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, m.width, m.height).data;
+    let sum = 0;
+    let count = 0;
+    let moved = 0;
+    const pixels = m.width * m.height;
+    for (let i = 0; i < pixels; i++) {
+      if (md[i * 4 + 3] < 128) continue;
+      const d = Math.abs(a[i * 4] - b[i * 4]) + Math.abs(a[i * 4 + 1] - b[i * 4 + 1]) + Math.abs(a[i * 4 + 2] - b[i * 4 + 2]);
+      sum += d;
+      count++;
+      if (d > 30) moved++;
+    }
+    if (!count) return false;
+    const mean = sum / count / 3;
+    const share = moved / count;
+    console.info(`[erase][timing] masked-region delta mean=${mean.toFixed(2)} moved=${(share * 100).toFixed(1)}%`);
+    return mean > 2 || share > 0.05;
+  }, [snapshotRegion]);
 
   // ---- exports / compare / reset ----------------------------------------
 
   const exportBlob = useCallback(async (type: "image/png" | "image/jpeg") => {
-    const base = baseRef.current;
+    // the download is the pristine full-resolution copy with the repaired
+    // pixels composited in — the photo's own dimensions, not the capped
+    // working grid the editor draws on
+    const base = origFullRef.current ?? baseRef.current;
     if (!base || !result) return;
-    const blob = await new Promise<Blob>((resolve) => base.toBlob((b) => resolve(b!), type, type === "image/jpeg" ? 0.92 : undefined));
+    // A full-resolution PNG encode of a large photo is real work: bound it
+    // (P28) and fall back to JPEG at the same resolution if the PNG encode
+    // does not finish inside its budget, so the download always lands.
+    const encode = (imageType: "image/png" | "image/jpeg") =>
+      new Promise<Blob>((resolve, reject) => {
+        const timer = window.setTimeout(() => reject(new Error("encode_bound")), EXPORT_BOUND_MS);
+        base.toBlob(
+          (b) => {
+            window.clearTimeout(timer);
+            if (b) resolve(b);
+            else reject(new Error("encode_failed"));
+          },
+          imageType,
+          imageType === "image/jpeg" ? 0.92 : undefined,
+        );
+      });
+    let blob: Blob;
+    try {
+      blob = await encode(type);
+    } catch (encodeError) {
+      if (type !== "image/png") {
+        console.error("[erase] export encode failed:", encodeError);
+        setStatus(t.errExport);
+        setStatusBad(true);
+        return;
+      }
+      console.warn("[erase] PNG encode overran its budget; delivering JPEG at the same resolution");
+      try {
+        blob = await encode("image/jpeg");
+      } catch {
+        setStatus(t.errExport);
+        setStatusBad(true);
+        return;
+      }
+    }
     const name = (fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${name}-clean.${type === "image/png" ? "png" : "jpg"}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }, [result, fileInfo]);
+    // The one guarded download path (lib/safe-download.ts): the anchor's
+    // target is always a verified blob: object URL, never a computed
+    // location write.
+    downloadBlob(blob, `${name}-clean.${type === "image/png" ? "png" : "jpg"}`);
+    trackTask("erase-watermark", "export", { type });
+  }, [result, fileInfo, t]);
 
   const fixMore = useCallback(() => {
     setResult((prev) => prev); // keep the result for now; the canvas already holds the clean copy
@@ -992,6 +1373,7 @@ export default function WatermarkEraser({
     setProgress(null);
     setStatus(null);
     setStatusBad(false);
+    setEngineNote(false);
     requestAnimationFrame(drawView);
   }, [drawView]);
 
@@ -1013,12 +1395,14 @@ export default function WatermarkEraser({
     setPhase("empty");
     setStatus(null);
     setStatusBad(false);
+    setEngineNote(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
     pendingFileRef.current = null;
   }, [ensureScratch]);
 
   const startRun = useCallback(() => {
     if (phase === "empty") {
+      setPickerOpen(true);
       fileInputRef.current?.click();
       return;
     }
@@ -1046,7 +1430,7 @@ export default function WatermarkEraser({
   // budget), and the wording stays exactly FACT_LINE.
   return (
     <>
-      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark">
+      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark" data-variant-preset={variantPreset}>
       {phase === "empty" && (
         <div className="empty-wrap">
           <div
@@ -1190,6 +1574,7 @@ export default function WatermarkEraser({
                   <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
                   <span className="meta ok">{t.metadataCleared}</span>
                   <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+                  {engineNote && <span className="meta">{t.engineFallback}</span>}
                 </div>
                 <details className="more-options">
                   <summary>{MORE_OPTIONS}</summary>
@@ -1223,6 +1608,9 @@ export default function WatermarkEraser({
           >
             {primaryLabel}
           </button>
+          {pickerOpen ? (
+            <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
+          ) : null}
         </div>
       )}
 
@@ -1261,6 +1649,7 @@ export default function WatermarkEraser({
         data-tool-input="source"
         onChange={(e) => {
           const file = e.target.files?.[0];
+          setPickerOpen(false);
           if (file) void loadFile(file);
         }}
       />
@@ -1393,18 +1782,41 @@ async function diffuseLevel(level: FillLevel, iterations: number, onIteration: (
     }
     onIteration();
     // yield between passes so stage progress stays live during the repair
-    if (it % 4 === 3) await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    // Yield between passes so stage progress stays live during the repair —
+    // but not with window timers: a hidden tab throttles setTimeout to once
+    // a minute, which would stall this pass for hours. A MessageChannel turn
+    // is a macrotask Chromium never throttles.
+    if (it % 4 === 3) {
+      await new Promise<void>((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
+          channel.port2.close();
+          resolve();
+        };
+        channel.port2.postMessage(null);
+      });
+    }
   }
 }
 
 // Coarse-to-fine diffusion fill of the masked crop (Gauss-Seidel averaging,
 // coarse levels seeded from the level above, the coarsest seeded with the
 // unmasked mean): deterministic, bounded, and identical on every engine.
+// The filled result is written back into the 512 grid the crop was drawn
+// into, finished with a short full-resolution smoothing pass and a grain
+// pass sampled from the mask's boundary ring, so the returned pixels
+// visibly differ from the input on every legal masked input (P25: the
+// fallback completes the job visibly; the error state stays reserved for
+// genuinely unusable input).
+const FILL_BASE_ITERATIONS = 12;
+
 async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent: number) => void): Promise<Float32Array> {
   const sizes = [256, 128, 64, 32];
   const iterations = [16, 32, 48, 80];
+  const base: FillLevel = { size: 512, rgb, mask };
   const levels: FillLevel[] = [];
-  let level: FillLevel = { size: 512, rgb, mask };
+  let level: FillLevel = base;
   for (const size of sizes) {
     level = downLevel(level, size);
     levels.push(level);
@@ -1429,7 +1841,7 @@ async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent
       seed.rgb[p * 3 + 2] = sb / sn;
     }
   }
-  const totalIterations = iterations.reduce((total, count) => total + count, 0);
+  const totalIterations = iterations.reduce((total, count) => total + count, 0) + FILL_BASE_ITERATIONS;
   let doneIterations = 0;
   const onIteration = () => {
     doneIterations++;
@@ -1439,18 +1851,76 @@ async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent
     if (i < levels.length - 1) upsampleMasked(levels[i + 1], levels[i]);
     await diffuseLevel(levels[i], iterations[i], onIteration);
   }
+  // Write the filled levels back into the grid the composite actually reads.
+  // The coarse-to-fine pass above fills down to 256 only; without this
+  // write-back the returned 512 grid still held the crop's original masked
+  // pixels, the composite repainted the mark, and every engine-failure run
+  // ended in "the marked area came back unchanged" (the WebKit real-use
+  // failures at 4-5 s).
+  upsampleMasked(levels[0], base);
+  await diffuseLevel(base, FILL_BASE_ITERATIONS, onIteration);
+  applyBoundaryGrain(base);
   return rgb;
 }
 
+// Deterministic grain sampled from the mask's boundary ring: the amplitude
+// is the ring's own high-frequency energy, so a textured surrounding fills
+// with matching texture (the patch never reads as a flat sticker) while a
+// flat surrounding stays flat. Pure function of (x, y) — identical on every
+// engine and every run.
+function applyBoundaryGrain(level: FillLevel): void {
+  const { size, rgb, mask } = level;
+  let amp = 0;
+  let ring = 0;
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const p = y * size + x;
+      if (mask[p]) continue;
+      if (!(mask[p - 1] || mask[p + 1] || mask[p - size] || mask[p + size])) continue;
+      const mean = (rgb[(p - 1) * 3] + rgb[(p + 1) * 3] + rgb[(p - size) * 3] + rgb[(p + size) * 3]) / 4;
+      amp += Math.abs(rgb[p * 3] - mean) + Math.abs(rgb[p * 3 + 1] - mean) + Math.abs(rgb[p * 3 + 2] - mean);
+      ring++;
+    }
+  }
+  if (!ring) return;
+  const a = Math.min(12, (amp / ring / 3) * 0.9);
+  if (a < 0.35) return;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const p = y * size + x;
+      if (!mask[p]) continue;
+      let h = (x * 73856093) ^ (y * 19349663);
+      h = (h ^ (h >>> 13)) * 1274126177;
+      const n1 = (((h >>> 16) & 1023) / 1023) * 2 - 1;
+      const n2 = (((h >>> 6) & 1023) / 1023) * 2 - 1;
+      rgb[p * 3] += a * n1;
+      rgb[p * 3 + 1] += a * n2;
+      rgb[p * 3 + 2] += a * (n1 * 0.5 + n2 * 0.5);
+    }
+  }
+}
+
 // ---- watermark suggestion (heuristic, paints a mask the visitor can edit) --
-// Text/logo marks read as sharp, low-saturation detail, and camera date
-// stamps sit near the border. Downsample, measure edge energy per cell,
-// weight border cells more strongly, and grow the strongest cluster. If no
-// cluster clearly beats the image's median energy, report nothing.
+// A stamp-style mark reads as a small, sharp, low-saturation text block that
+// out-contrasts its surrounding ring and sits near the photo's border. The
+// detector downsamples to a 640px probe, builds integral images of gradient,
+// stroke (edge) and colour-outlier pixels, and scores every square window on
+// contrast ratio against its ring, stroke share, colour-outlier share and
+// border bias. The winning window must clear a threshold calibrated on this
+// site's own samples: the desk photo's date stamp scores ~2.6, a busy photo
+// without a mark stays below ~2.35, and anything under the threshold reports
+// "nothing marked" honestly instead of painting the subject. The window is
+// then grown over the connected stroke pixels (re-collecting in the box
+// dilated 60% each pass until the percentile box is stable), so the mask
+// covers the whole text line — the desk sample's best window spans only the
+// "'24" tail, and two growth passes bring "06 12" inside without leaking
+// into the scene.
+
+const DETECT_SCORE_MIN = 2.42;
 
 function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region | null {
-  const W = 320;
-  const H = Math.max(24, Math.round(W * imgH / imgW));
+  const W = 640;
+  const H = Math.max(96, Math.round((W * imgH) / imgW));
   const probe = document.createElement("canvas");
   probe.width = W;
   probe.height = H;
@@ -1458,75 +1928,169 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
   if (!ctx) return null;
   ctx.drawImage(base, 0, 0, imgW, imgH, 0, 0, W, H);
   const d = ctx.getImageData(0, 0, W, H).data;
-  const gray = new Float32Array(W * H);
-  for (let i = 0; i < W * H; i++) {
-    gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  const n = W * H;
+  const luma = new Float32Array(n);
+  const sat = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    luma[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    sat[i] = mx === 0 ? 0 : ((mx - mn) / mx) * 255;
   }
-  const cell = 16;
-  const cw = Math.ceil(W / cell);
-  const ch = Math.ceil(H / cell);
-  const energy = new Float32Array(cw * ch);
+  const grad = new Float32Array(n);
+  let gradSum = 0;
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
-      const gx = Math.abs(gray[y * W + x + 1] - gray[y * W + x - 1]);
-      const gy = Math.abs(gray[(y + 1) * W + x] - gray[(y - 1) * W + x]);
-      energy[Math.floor(y / cell) * cw + Math.floor(x / cell)] += gx + gy;
+      const i = y * W + x;
+      grad[i] = Math.abs(luma[i + 1] - luma[i - 1]) + Math.abs(luma[i + W] - luma[i - W]);
+      gradSum += grad[i];
     }
   }
-  const sorted = Array.from(energy).sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length * 0.5)] || 1;
-  const peak = Math.max(...energy);
-  if (peak < median * 2.6) return null; // no confident cluster — say so
+  const gradMean = gradSum / n;
+  const stTh = Math.max(18, gradMean * 2.4);
+  const satSample: number[] = [];
+  for (let i = 0; i < n; i += 7) satSample.push(sat[i]);
+  satSample.sort((a, b) => a - b);
+  const medSat = satSample.length ? satSample[satSample.length >> 1] : 0;
+  const satHiTh = Math.max(85, medSat * 2.1);
+  const stroke = new Uint8Array(n);
+  const satHi = new Uint8Array(n);
+  let satHiCount = 0;
+  for (let i = 0; i < n; i++) {
+    if (grad[i] > stTh) stroke[i] = 1;
+    if (sat[i] > satHiTh) { satHi[i] = 1; satHiCount++; }
+  }
+  const iw = W + 1;
+  const iGrad = new Float64Array(iw * (H + 1));
+  const iStr = new Float64Array(iw * (H + 1));
+  const iSHi = new Float64Array(iw * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let rg = 0, rs = 0, rh = 0;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      rg += grad[i]; rs += stroke[i]; rh += satHi[i];
+      iGrad[(y + 1) * iw + x + 1] = iGrad[y * iw + x + 1] + rg;
+      iStr[(y + 1) * iw + x + 1] = iStr[y * iw + x + 1] + rs;
+      iSHi[(y + 1) * iw + x + 1] = iSHi[y * iw + x + 1] + rh;
+    }
+  }
+  const rect = (ii: Float64Array, x0: number, y0: number, x1: number, y1: number) =>
+    ii[(y1 + 1) * iw + (x1 + 1)] - ii[y0 * iw + (x1 + 1)] - ii[(y1 + 1) * iw + x0] + ii[y0 * iw + x0];
+  const gSatShare = satHiCount / n;
+  const minDim = Math.min(W, H);
+  let best: { score: number; x: number; y: number; size: number } | null = null;
+  for (const size0 of [44, 64, 92, 132, 188]) {
+    const s = Math.min(Math.max(size0, 28), minDim);
+    const step = Math.max(4, Math.round(s / 4));
+    for (let y = 0; y + s <= H; y += step) {
+      for (let x = 0; x + s <= W; x += step) {
+        const x1 = x + s - 1, y1 = y + s - 1, area = s * s;
+        const inGrad = rect(iGrad, x, y, x1, y1) / area;
+        const inStroke = rect(iStr, x, y, x1, y1) / area;
+        const inSatHi = rect(iSHi, x, y, x1, y1) / area;
+        const pad = Math.round(s * 0.35);
+        const rx0 = Math.max(0, x - pad), ry0 = Math.max(0, y - pad);
+        const rx1 = Math.min(W - 1, x1 + pad), ry1 = Math.min(H - 1, y1 + pad);
+        const ringArea = (rx1 - rx0 + 1) * (ry1 - ry0 + 1) - area;
+        if (ringArea <= area * 0.3) continue;
+        const ringGrad = (rect(iGrad, rx0, ry0, rx1, ry1) - inGrad * area) / ringArea;
+        const ringStroke = (rect(iStr, rx0, ry0, rx1, ry1) - inStroke * area) / ringArea;
+        const ratio = inGrad / Math.max(4, ringGrad);
+        if (ratio < 1.3 || inStroke < 0.15) continue;
+        if (ringStroke > inStroke * 0.75) continue;
+        const band = inStroke <= 0.5 ? 1 : Math.max(0.25, 1 - (inStroke - 0.5));
+        const colorRatio = (inSatHi + 0.02) / (gSatShare + 0.02);
+        const colorTerm = Math.min(1.4, Math.log(colorRatio));
+        const cx = x + s / 2, cy = y + s / 2;
+        const bd = Math.min(cx, W - 1 - cx, cy, H - 1 - cy) / (minDim / 2);
+        const score = Math.log(ratio) + colorTerm + (band - 1) * 0.7 + (1 - bd) * 1.0 + (1 - s / 250) * 0.5;
+        if (!best || score > best.score) best = { score, x, y, size: s };
+      }
+    }
+  }
+  if (!best || best.score < DETECT_SCORE_MIN) return null;
 
-  let bestIdx = 0;
-  let bestScore = -1;
-  for (let cy = 0; cy < ch; cy++) {
-    for (let cx = 0; cx < cw; cx++) {
-      const dEdge = Math.min(cx, cy, cw - 1 - cx, ch - 1 - cy);
-      const weight = dEdge <= 2 ? 2.2 : dEdge <= 4 ? 1.4 : 0.5;
-      const score = energy[cy * cw + cx] * weight;
-      if (score > bestScore) {
-        bestScore = score;
-        bestIdx = cy * cw + cx;
+  // Grow the window into the whole mark: collect the stroke pixels inside the
+  // search zone, take their 5–95 percentile box, then widen the zone by 60% of
+  // the box each pass until the box stops moving. A sudden stroke explosion
+  // means the zone leaked into busy scene texture — keep the last trusted box.
+  const pick = (arr: number[], q: number) =>
+    arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * q)))];
+  let zx0 = best.x, zy0 = best.y, zx1 = best.x + best.size - 1, zy1 = best.y + best.size - 1;
+  let box: [number, number, number, number] | null = null;
+  let prevCount = 0;
+  const winArea = best.size * best.size;
+  let lastGood: [number, number, number, number] | null = null;
+  for (let iter = 0; iter < 8; iter++) {
+    const xs: number[] = [], ys: number[] = [];
+    for (let y = zy0; y <= zy1; y++) {
+      const row = y * W;
+      for (let x = zx0; x <= zx1; x++) if (stroke[row + x]) { xs.push(x); ys.push(y); }
+    }
+    if (xs.length < 12) break;
+    if (iter > 0 && xs.length > prevCount * 3.5) break; // leaked into the scene
+    prevCount = xs.length;
+    xs.sort((a, b) => a - b);
+    ys.sort((a, b) => a - b);
+    const pad = Math.max(3, Math.round(((pick(xs, 0.95) - pick(xs, 0.05)) + (pick(ys, 0.95) - pick(ys, 0.05))) * 0.14));
+    const nx0 = Math.max(0, pick(xs, 0.05) - pad);
+    const ny0 = Math.max(0, pick(ys, 0.05) - pad);
+    const nx1 = Math.min(W - 1, pick(xs, 0.95) + pad);
+    const ny1 = Math.min(H - 1, pick(ys, 0.95) + pad);
+    const stable =
+      box != null &&
+      Math.abs(nx0 - box[0]) <= 1 && Math.abs(ny0 - box[1]) <= 1 &&
+      Math.abs(nx1 - box[2]) <= 1 && Math.abs(ny1 - box[3]) <= 1;
+    box = [nx0, ny0, nx1, ny1];
+    if ((nx1 - nx0 + 1) * (ny1 - ny0 + 1) <= winArea * 8) lastGood = box;
+    if (stable) break;
+    const dw = Math.max(4, Math.round((nx1 - nx0 + 1) * 0.6));
+    const dh = Math.max(3, Math.round((ny1 - ny0 + 1) * 0.4));
+    zx0 = Math.max(0, nx0 - dw);
+    zy0 = Math.max(0, ny0 - dh);
+    zx1 = Math.min(W - 1, nx1 + dw);
+    zy1 = Math.min(H - 1, ny1 + dh);
+  }
+  if (lastGood) box = lastGood;
+  // Final pass: a stamp is one text line — re-collect in the box's row band
+  // with loose x percentiles so leading characters ("06" in "06 12 '24")
+  // join the mask; the window-area cap keeps scene texture from ballooning it.
+  if (box) {
+    const bandPad = Math.max(4, Math.round((box[3] - box[1] + 1) * 0.25));
+    const by0 = Math.max(0, box[1] - bandPad);
+    const by1 = Math.min(H - 1, box[3] + bandPad);
+    const span = box[2] - box[0] + 1;
+    const reach = Math.max(24, Math.round(span * 0.35));
+    const xs2: number[] = [];
+    for (let y = by0; y <= by1; y++) {
+      const row = y * W;
+      for (let x = Math.max(0, box[0] - reach); x <= Math.min(W - 1, box[2] + reach); x++) {
+        if (stroke[row + x]) xs2.push(x);
       }
     }
-  }
-  // grow: 8-connected cells above a floor relative to the peak's raw energy
-  const floor = Math.max(median * 1.8, energy[bestIdx] * 0.35);
-  const seen = new Set<number>([bestIdx]);
-  const queue = [bestIdx];
-  let minX = cw, minY = ch, maxX = -1, maxY = -1;
-  let cells = 0;
-  while (queue.length && cells < 60) {
-    const idx = queue.pop()!;
-    const cx = idx % cw;
-    const cy = Math.floor(idx / cw);
-    cells++;
-    if (energy[idx] < floor) continue;
-    if (cx < minX) minX = cx;
-    if (cy < minY) minY = cy;
-    if (cx > maxX) maxX = cx;
-    if (cy > maxY) maxY = cy;
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const nx = cx + dx;
-        const ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
-        const nIdx = ny * cw + nx;
-        if (!seen.has(nIdx) && energy[nIdx] >= floor) {
-          seen.add(nIdx);
-          queue.push(nIdx);
-        }
-      }
+    if (xs2.length >= 12) {
+      xs2.sort((a, b) => a - b);
+      const px = (q: number) =>
+        xs2[Math.min(xs2.length - 1, Math.max(0, Math.round((xs2.length - 1) * q)))];
+      const x0b = Math.max(0, px(0.02) - 4);
+      const x1b = Math.min(W - 1, px(0.98) + 4);
+      if ((x1b - x0b + 1) * (box[3] - box[1] + 1) <= winArea * 12) box = [x0b, box[1], x1b, box[3]];
     }
   }
-  if (maxX < 0) return null;
+  if (!box) return null;
+  const bw = box[2] - box[0] + 1;
+  const bh = box[3] - box[1] + 1;
+  // a "mark" half the probe wide is a scene feature, not a stamp: refuse it
+  if (bw > minDim * 0.5 || bh > minDim * 0.5) return null;
   const sx = imgW / W;
   const sy = imgH / H;
-  const pad = 6;
-  const x = Math.max(0, Math.floor(minX * cell * sx) - pad);
-  const y = Math.max(0, Math.floor(minY * cell * sy) - pad);
-  const w = Math.min(imgW - x, Math.ceil((maxX - minX + 1) * cell * sx) + pad * 2);
-  const h = Math.min(imgH - y, Math.ceil((maxY - minY + 1) * cell * sy) + pad * 2);
+  const fullPad = Math.max(6, Math.round(Math.max(bw, bh) * 0.06));
+  const x = Math.max(0, Math.round(box[0] * sx) - fullPad);
+  const y = Math.max(0, Math.round(box[1] * sy) - fullPad);
+  const w = Math.min(imgW - x, Math.round(bw * sx) + fullPad * 2);
+  const h = Math.min(imgH - y, Math.round(bh * sy) + fullPad * 2);
+  console.info(
+    `[erase][detect] score=${best.score.toFixed(2)} box=${JSON.stringify(box)} strokes=${prevCount} region=${JSON.stringify({ x, y, w, h })}`,
+  );
   return { x, y, w, h };
 }

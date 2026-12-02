@@ -108,16 +108,17 @@ export function SiteHeader({
           {cta.label}
         </a>
       ) : null}
-      <button
-        className="menu-btn"
-        type="button"
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        onClick={() => setOpen((value) => !value)}
+      {/* Native <details> drawer: the Menu toggle works before hydration
+          (static export), so a first-paint click still opens the menu. */}
+      <details
+        className="mobile-wrap"
+        open={open}
+        onToggle={(event) => setOpen(event.currentTarget.open)}
       >
-        {open ? t.menuClose : t.menuOpen}
-      </button>
-      {open ? (
+        <summary className="menu-btn" aria-expanded={open} aria-controls="mobile-menu">
+          <span className="menu-label-closed">{t.menuOpen}</span>
+          <span className="menu-label-open">{t.menuClose}</span>
+        </summary>
         <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
           {[...links, ...(cta ? [cta] : [])].map((link) => (
             <a
@@ -130,7 +131,7 @@ export function SiteHeader({
             </a>
           ))}
         </nav>
-      ) : null}
+      </details>
     </header>
   );
 }
@@ -156,6 +157,10 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
         </p>
       ) : null}
       <p className="fineprint">{config.footerNote}</p>
+      <p className="fineprint made-with">
+        Made with{" "}
+        <a href="https://shipsite.ai">ShipSite.ai</a>
+      </p>
     </footer>
   );
 }

@@ -5,8 +5,8 @@
   "heroText": "SynthID is Google DeepMind's mark for AI-generated content: a pattern embedded in the pixels when an image is created, too faint for a person to notice, built to survive cropping, filters and compression. This page tells you what a tool like ours can honestly do about it — and what nobody can, so you do not pay for a claim no tool can keep.",
   "ctas": [
     {
-      "label": "Clean visible marks in your browser",
-      "href": "/",
+      "label": "Remove the watermark now",
+      "href": "#tool",
       "primary": true
     },
     {

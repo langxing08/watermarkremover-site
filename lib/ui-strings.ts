@@ -18,6 +18,7 @@ export type UiStrings = {
   toolTitle: string;
   choosePhoto: string;
   choosePhotoFirst: string;
+  pickerOpenHint: string;
   dropNote: string;
   clearMask: string;
   readReportLink: string;
@@ -77,8 +78,13 @@ export type UiStrings = {
   errDecode: string;
   errMemory: string;
   errInpaint: string;
+  budgetSlow: string;
+  budgetModel: string;
   errModel: string;
   retryHint: string;
+  errNoChange: string;
+  engineFallback: string;
+  errExport: string;
 
   // -- metadata report ----------------------------------------------------
   reportTitle: string;
@@ -194,7 +200,8 @@ export const enUS: UiStrings = {
   toolTitle: "Watermark eraser",
   choosePhoto: "Choose a photo",
   choosePhotoFirst: "Choose a photo first",
-  dropNote: "PNG, JPEG, WebP or BMP, up to 40 MP.",
+  pickerOpenHint: "Your file dialog is open — choose the photo you want to clean.",
+  dropNote: "PNG, JPEG, WebP or BMP, up to 80 MP.",
   clearMask: "Clear mask",
   readReportLink: "Read metadata report",
   changePhoto: "Choose a different photo",
@@ -250,8 +257,15 @@ export const enUS: UiStrings = {
   errDecode: "This file can't be opened as an image. Try exporting it as PNG or JPEG and choosing it again.",
   errMemory: "This photo is larger than this device can handle. Try a smaller copy.",
   errInpaint: "The repair step failed on this photo. Try marking a smaller area and running it again.",
+  budgetSlow:
+    "This device needed longer than the time budget for the full repair, so the marked area was filled with nearby pixels instead. Mark a smaller area and run it again for the sharper result.",
+  budgetModel:
+    "The repair model did not finish loading in time, so the marked area was filled with nearby pixels instead. Run it again — the model loads once and is usually ready by then — for the sharper result.",
   errModel: "The repair model failed to load. Check your connection and run it again — it loads once.",
   retryHint: "Run it again",
+  errNoChange: "The repair ran, but the marked area came back unchanged. Paint the mask wider over the mark, then run it again.",
+  engineFallback: "The sharper engine pass didn't finish here — the marked area was rebuilt by the on-device repair pass instead.",
+  errExport: "The clean copy could not be written as a download. Try the other format, then run it again.",
 
   reportTitle: "Metadata report",
   reportPrimary: "Read metadata & remove it",
@@ -300,10 +314,12 @@ export const enUS: UiStrings = {
   exampleDeskAlt: "Sample photo with a date stamp",
   examplePrintsAlt: "Sample photo with a corner logo",
   exampleMetadataAlt: "Sample camera photo with EXIF",
-  examplesCredit: "Sample photos — site test images; free to use.",
-  reportExamplesCredit: "Sample photo — a CC0-licensed camera shot with EXIF intact; free to use.",
+  examplesCredit:
+    "Sample photos: this site's own test images, dedicated to the public domain (CC0) — free for any use.",
+  reportExamplesCredit:
+    "Sample photo — a real camera shot with the EXIF block intact: the report reads its GPS, lens and timestamps straight from the file. Same CC0 licence as the samples above.",
 
-  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
+  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
   cloudRefineCta: "Learn about cloud refine",
 
   billingMonthly: "Monthly",

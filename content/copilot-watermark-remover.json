@@ -6,7 +6,7 @@
   "ctas": [
     {
       "label": "Remove the watermark now",
-      "href": "/",
+      "href": "#tool",
       "primary": true
     },
     {

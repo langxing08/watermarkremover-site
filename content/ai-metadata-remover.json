@@ -6,7 +6,7 @@
   "ctas": [
     {
       "label": "Clean the file now",
-      "href": "/",
+      "href": "#tool",
       "primary": true
     },
     {

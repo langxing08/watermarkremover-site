@@ -80,7 +80,14 @@ async function loadModel() {
     }
     if ((await sha256Hex(joined)) !== manifest.sha256) throw new Error("model checksum mismatch after download");
     postMessage({ type: "load-progress", stage: "verify", loaded: total, total });
-    writeCache(joined);
+    // Await the cache write: a page closed mid-write used to leave a partial
+    // file whose checksum failed on the next visit. And hand the joined bytes
+    // to the session — this path used to leave buf null, so createSession
+    // threw on every first visit and every press rebuilt the engine inside
+    // the run bound, racing the repair pass (the sample answered differently
+    // visit to visit).
+    await writeCache(joined);
+    buf = joined.buffer;
     cached = false;
   }
   modelBuffer = buf;
@@ -121,7 +128,15 @@ onmessage = async (event) => {
     }
     if (msg.type === "run") {
       await ensureReady();
+      // The pass is timed where it runs and the milliseconds travel back
+      // with the result: the main thread sizes the working cap and the
+      // stage ETA for later runs from this real measurement. A synthetic
+      // probe pass run at "ready" parks this worker's single queue and
+      // delays every first result by a whole inference (the regression the
+      // acceptance samples caught), so the device is measured by its first
+      // piece of real work instead, at no extra cost.
       let out;
+      const passStart = Date.now();
       try {
         out = await runSession(msg.image, msg.mask, msg.size);
       } catch (error) {
@@ -134,7 +149,7 @@ onmessage = async (event) => {
         out = await runSession(msg.image, msg.mask, msg.size);
       }
       const output = out.output.data;
-      postMessage({ type: "result", jobId: msg.jobId, output, provider }, [output.buffer]);
+      postMessage({ type: "result", jobId: msg.jobId, output, provider, ms: Date.now() - passStart }, [output.buffer]);
     }
   } catch (error) {
     postMessage({ type: "error", jobId: msg?.jobId ?? null, message: String(error?.message ?? error) });

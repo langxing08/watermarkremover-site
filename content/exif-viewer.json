@@ -1,12 +1,12 @@
 {
   "title": "EXIF Viewer — See a Photo's Metadata Online, Free",
-  "description": "Read the EXIF a photo carries — camera, settings, timestamps, GPS coordinates — before you share it. Free viewer that runs in your browser; the file never leaves your device.",
+  "description": "Read the EXIF a photo carries — camera, settings, timestamps, GPS — before you share it. Free browser viewer; the file never leaves your device.",
   "h1": "EXIF viewer",
   "heroText": "Before you share a photo, see what travels with it. This viewer reads the file in your browser and lists the EXIF block — camera and lens, exposure settings, capture time, GPS coordinates — plus the XMP tags and C2PA content credentials an editor may have added. Free, no sign-up, and nothing is uploaded.",
   "ctas": [
     {
       "label": "View a photo's metadata",
-      "href": "/",
+      "href": "#tool",
       "primary": true
     },
     {

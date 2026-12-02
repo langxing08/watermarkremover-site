@@ -59,7 +59,7 @@ export default function CheckoutPage({ route, content, config }: NativeRouteProp
             <div className="read">
               <div className="faq-list">
                 {faq.map((q) => (
-                  <details key={q.question}>
+                  <details key={q.question} className="faq-item">
                     <summary>{q.question}</summary>
                     <Md className="body-md" text={q.answer} />
                   </details>

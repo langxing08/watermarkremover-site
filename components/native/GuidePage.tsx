@@ -14,7 +14,8 @@ type GuideCta = { label: string; href: string; primary?: boolean };
 // Section bodies may carry numbered steps as lines ("1. …"). Render those as
 // a real ordered list instead of one collapsed paragraph; everything else
 // goes through the shared markdown renderer (links, paragraphs).
-function Prose({ text }: { text: string }) {
+// Exported for the variant tool pages, which render the same step lists.
+export function Prose({ text }: { text: string }) {
   const lines = text.split("\n").map((s) => s.trim()).filter(Boolean);
   if (!lines.some((line) => /^\d+\./.test(line))) return <Md text={text} />;
   const blocks: Array<{ kind: "ol"; items: string[]; start: number } | { kind: "p"; text: string }> = [];

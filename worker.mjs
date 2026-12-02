@@ -135,7 +135,7 @@ export function domainRedirectFor(requestUrl, env) {
 //   a year, on a 304 too, since a revalidation answer replaces the cached
 //   headers.
 export function cacheControlFor(pathname, status) {
-  return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
+  return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/") || pathname.startsWith("/runtime/")) ? "public, max-age=31536000, immutable" : null;
 }
 
 export default {
