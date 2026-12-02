@@ -315,7 +315,7 @@ export const enUS: UiStrings = {
   examplePrintsAlt: "Sample photo with a corner logo",
   exampleMetadataAlt: "Sample camera photo with EXIF",
   examplesCredit:
-    "Sample photos — this site's own test images, dedicated to the public domain (CC0): free for any use, including commercial use and adaptation.",
+    "Sample photos: this site's own test images, dedicated to the public domain (CC0) — free for any use.",
   reportExamplesCredit:
     "Sample photo — a real camera shot with the EXIF block intact: the report reads its GPS, lens and timestamps straight from the file. Same CC0 licence as the samples above.",
 

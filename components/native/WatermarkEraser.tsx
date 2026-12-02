@@ -66,8 +66,14 @@ const WORKING_MAX = 4096; // working-copy cap at load (P27): detection, the mask
 const DISPLAY_MAX = 560; // display canvas width in CSS px
 const DISPLAY_MAX_H = 300; // display canvas height cap — the measured-budget gate: the loop must fit 900px at 1440x900 (420 measured the loop at 992px)
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/png,image/jpeg,image/webp,image/bmp";
-const INPAINT_STALL_MS = 30_000; // a run silent this long is wedged: reject so the bound below can take over
-const WORKER_RUN_BOUND_MS = 25_000; // one engine attempt's hard bound: past it the in-page repair pass finishes the run
+// 45 s: one real inference measures ~25 s single-threaded; the old 30 s sat
+// inside its margin and could reject a healthy pass mid-run.
+const INPAINT_STALL_MS = 45_000; // a run silent this long is wedged: reject so the bound below can take over
+// 60 s: one cold engine attempt (session create + one inference) measured
+// ~25-33 s on the QA box (4 cores, single-threaded wasm). The old 25 s floor
+// sat inside the real pass, so the bound raced the engine and the same
+// sample answered differently visit to visit.
+const WORKER_RUN_BOUND_MS = 60_000; // one engine attempt's hard bound: past it the in-page repair pass finishes the run
 const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged: reject so the next attempt rebuilds
 // P25 bounds that are NEVER re-armed. The stall watch above is re-armed by
 // every progress event, so a slowly trickling model download never trips it

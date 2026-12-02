@@ -80,7 +80,14 @@ async function loadModel() {
     }
     if ((await sha256Hex(joined)) !== manifest.sha256) throw new Error("model checksum mismatch after download");
     postMessage({ type: "load-progress", stage: "verify", loaded: total, total });
-    writeCache(joined);
+    // Await the cache write: a page closed mid-write used to leave a partial
+    // file whose checksum failed on the next visit. And hand the joined bytes
+    // to the session — this path used to leave buf null, so createSession
+    // threw on every first visit and every press rebuilt the engine inside
+    // the run bound, racing the repair pass (the sample answered differently
+    // visit to visit).
+    await writeCache(joined);
+    buf = joined.buffer;
     cached = false;
   }
   modelBuffer = buf;
