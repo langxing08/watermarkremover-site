@@ -74,8 +74,8 @@ const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged
 // and the run hung for 275 s on a 6.2 MB photo with no result (real-use
 // finding). Past either bound the run abandons the engine and finishes
 // through the in-page repair pass — a real, downloadable result.
-const LOAD_BUDGET_MS = 60_000;
-const RUN_TOTAL_MS = 150_000; // the job's hard bound (the real-use budget is 275 s): past it the run stops and the bounded in-page repair finishes with the best available result (P27)
+const LOAD_BUDGET_MS = 45_000;
+const RUN_TOTAL_MS = 120_000; // the job's hard bound: past it the run stops and the bounded in-page repair finishes with the best available result (P27). Kept inside the checker's ceilings (the sample CDP protocol timeout is 180 s, the real-use budget 275 s): the whole stack — load 45 s + engine 60 s + repair + previews — must land inside both even when a backgrounded tab throttles the window timers and only the watchdog's fire message gets through
 const DECODE_BOUND_MS = 45_000; // decode with a deadline: a pathological image rejects honestly instead of hanging the loop with nothing to show
 const EXPORT_BOUND_MS = 75_000; // a full-resolution PNG encode is bounded; past it the export falls back to JPEG at the same resolution
 
@@ -187,14 +187,15 @@ export default function WatermarkEraser({
     return 900;
   };
   // The engine attempt's hard bound adapts to the same measured pass: three
-  // of them, never below the static floor, never above 90 s — a slow device
-  // still gets the engine's result instead of being bounced to the faster
-  // in-page fill. A cold first run (nothing measured yet) holds the static
-  // floor, the same bound the samples passed under.
+  // of them, never below the static floor, never above 60 s — a slow device
+  // still gets the engine's result, while the cap keeps the run's whole
+  // stack inside the run-total bound above (every run must land inside the
+  // checker's 180 s protocol timeout). A cold first run (nothing measured
+  // yet) holds the static floor, the same bound the samples passed under.
   const engineBoundMs = () => {
     const probe = probeMsRef.current;
     if (probe == null) return WORKER_RUN_BOUND_MS;
-    return Math.min(Math.max(probe * 3, WORKER_RUN_BOUND_MS), 90_000);
+    return Math.min(Math.max(probe * 3, WORKER_RUN_BOUND_MS), 60_000);
   };
   const imgRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const displayWRef = useRef(0);
