@@ -82,6 +82,9 @@ export type UiStrings = {
   budgetModel: string;
   errModel: string;
   retryHint: string;
+  errNoChange: string;
+  engineFallback: string;
+  errExport: string;
 
   // -- metadata report ----------------------------------------------------
   reportTitle: string;
@@ -198,7 +201,7 @@ export const enUS: UiStrings = {
   choosePhoto: "Choose a photo",
   choosePhotoFirst: "Choose a photo first",
   pickerOpenHint: "Your file dialog is open — choose the photo you want to clean.",
-  dropNote: "PNG, JPEG, WebP or BMP, up to 40 MP.",
+  dropNote: "PNG, JPEG, WebP or BMP, up to 80 MP.",
   clearMask: "Clear mask",
   readReportLink: "Read metadata report",
   changePhoto: "Choose a different photo",
@@ -260,6 +263,9 @@ export const enUS: UiStrings = {
     "The repair model did not finish loading in time, so the marked area was filled with nearby pixels instead. Run it again — the model loads once and is usually ready by then — for the sharper result.",
   errModel: "The repair model failed to load. Check your connection and run it again — it loads once.",
   retryHint: "Run it again",
+  errNoChange: "The repair ran, but the marked area came back unchanged. Paint the mask wider over the mark, then run it again.",
+  engineFallback: "The sharper engine pass didn't finish here — the marked area was rebuilt by the on-device repair pass instead.",
+  errExport: "The clean copy could not be written as a download. Try the other format, then run it again.",
 
   reportTitle: "Metadata report",
   reportPrimary: "Read metadata & remove it",
@@ -313,7 +319,7 @@ export const enUS: UiStrings = {
   reportExamplesCredit:
     "Sample photo — a real camera shot with the EXIF block intact: the report reads its GPS, lens and timestamps straight from the file. Same CC0 licence as the samples above.",
 
-  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Pro, from $6 first month.",
+  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
   cloudRefineCta: "Learn about cloud refine",
 
   billingMonthly: "Monthly",

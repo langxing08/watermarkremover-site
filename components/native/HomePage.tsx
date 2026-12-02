@@ -8,6 +8,7 @@ import WatermarkEraser from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
 import { Md } from "./md";
 import LastUpdated from "../site/LastUpdated";
+import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -27,18 +28,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
   const cut = heroText.indexOf(". ");
   const heroLead = cut > 0 ? heroText.slice(0, cut + 1) : heroText;
   const heroRest = cut > 0 ? heroText.slice(cut + 2) : "";
-  const examples = [
-    {
-      src: "/images/examples/desk-stamped.png",
-      alt: t.exampleDeskAlt,
-      mask: { x: 0.69, y: 0.85, w: 0.31, h: 0.14 },
-    },
-    {
-      src: "/images/examples/prints-stamped.png",
-      alt: t.examplePrintsAlt,
-      mask: { x: 0.0, y: 0.93, w: 0.2, h: 0.07 },
-    },
-  ];
+  const examples = eraseExamples(t);
 
   return (
     <div className="page">

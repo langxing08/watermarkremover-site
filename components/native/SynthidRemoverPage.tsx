@@ -6,6 +6,7 @@
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
 import { Md } from "./md";
+import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -23,30 +24,11 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
             {content.heroText && (
               <Md text={content.heroText} className="lede article-lede" />
             )}
-            {content.ctas && content.ctas.length > 0 && (
-              <div className="cta-row">
-                {content.ctas.map((c, i) => {
-                  const variant = c.primary ? "primary" : "outline";
-                  if (variant === "primary") {
-                    return (
-                      <a key={c.label ?? i} className="btn-primary" href={c.href ?? "/"}>
-                        {c.label}
-                      </a>
-                    );
-                  }
-                  return (
-                    <a key={c.label ?? i} className="btn-outline" href={c.href ?? "/"}>
-                      {c.label}
-                    </a>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
 
-        <div className="hero-tool">
-          <WatermarkEraser strings={t} />
+        <div className="hero-tool" id="tool">
+          <WatermarkEraser strings={t} examples={eraseExamples(t)} />
         </div>
 
         {content.sections?.map((s) => {
@@ -111,6 +93,24 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
                       {qa.answer ? <Md text={qa.answer} /> : null}
                     </details>
               ))}
+            </div>
+          </section>
+        )}
+
+        {content.ctas && content.ctas.length > 0 && (
+          <section className="section guide-close" aria-label="Next step">
+            <div className="read">
+              <div className="cta-row">
+                {content.ctas.map((c, i) => (
+                  <a
+                    key={c.label ?? i}
+                    className={c.primary ? "btn-primary" : "btn-outline"}
+                    href={c.href ?? "/"}
+                  >
+                    {c.label}
+                  </a>
+                ))}
+              </div>
             </div>
           </section>
         )}

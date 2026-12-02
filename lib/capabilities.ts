@@ -115,9 +115,9 @@ export const capabilityContracts: CapabilityContract[] = [
     },
     "validation": [
       { "id": "format", "rule": "png, jpeg, webp or bmp (heic where the browser decodes it)", "message": "That format isn't supported. Choose a PNG, JPEG, WebP or BMP photo (HEIC works too)." },
-      { "id": "pixels", "rule": "at most 40 megapixels", "message": "This photo is larger than the browser can hold. Try a version under 40 MP." }
+      { "id": "pixels", "rule": "at most 80 megapixels", "message": "This photo is larger than the browser can hold. Try a version under 80 MP." }
     ],
-    "limits": { "maxInputBytes": 40000000, "notes": "Up to 40 MP stated in the dropzone; the export keeps the input's full resolution." },
+    "limits": { "maxInputBytes": 40000000, "notes": "Up to 80 MP stated in the dropzone; a photo between 40 and 80 MP is brought down to 40 MP once, at decode, so the run still delivers, and the result states the size it exported. At or under 40 MP the export keeps the input's full resolution." },
     "telemetry": ["erase-watermark-run"]
   },
   {

@@ -10,6 +10,7 @@ import { Md, renderCopy } from "./md";
 import { Prose } from "./GuidePage";
 import WatermarkEraser from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
+import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -47,7 +48,11 @@ function VariantToolArticle({
             </div>
           </header>
           <div className="hero-tool" id="tool">
-            {tool === "erase" ? <WatermarkEraser strings={t} variantPreset={route.path} /> : <MetadataReport strings={t} />}
+            {tool === "erase" ? (
+              <WatermarkEraser strings={t} variantPreset={route.path} examples={eraseExamples(t)} />
+            ) : (
+              <MetadataReport strings={t} />
+            )}
           </div>
           <div className="doc-body">
             {sections.map((section) => (

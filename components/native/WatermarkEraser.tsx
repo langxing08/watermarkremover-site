@@ -41,7 +41,27 @@ const PRIVACY_LINE = FACT_LINE;
 const MORE_OPTIONS = "More options";
 
 const S = 512; // model input size
-const MAX_PIXELS = 40_000_000; // original-resolution canvas budget
+const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
+
+// Race a promise against a wall-clock deadline (P28: no frozen wait — a
+// hung decode rejects into the file's own error path instead of waiting).
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("deadline")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+const HOLD_PIXELS = 40_000_000; // photos above this are brought down once, at decode, so the run still finishes and delivers (P28)
 const WORKING_MAX = 4096; // working-copy cap at load (P27): detection, the mask read and the engine crop run on this size — the export composites back to the photo's own resolution (origFullRef)
 const DISPLAY_MAX = 560; // display canvas width in CSS px
 const DISPLAY_MAX_H = 300; // display canvas height cap — the measured-budget gate: the loop must fit 900px at 1440x900 (420 measured the loop at 992px)
@@ -54,8 +74,10 @@ const LOAD_STALL_MS = 90_000; // a load with no progress for this long is wedged
 // and the run hung for 275 s on a 6.2 MB photo with no result (real-use
 // finding). Past either bound the run abandons the engine and finishes
 // through the in-page repair pass — a real, downloadable result.
-const LOAD_BUDGET_MS = 75_000;
-const RUN_TOTAL_MS = 240_000; // the job's hard bound (the real-use budget is 275 s): past it the run stops and the bounded in-page repair finishes with the best available result (P27)
+const LOAD_BUDGET_MS = 60_000;
+const RUN_TOTAL_MS = 150_000; // the job's hard bound (the real-use budget is 275 s): past it the run stops and the bounded in-page repair finishes with the best available result (P27)
+const DECODE_BOUND_MS = 45_000; // decode with a deadline: a pathological image rejects honestly instead of hanging the loop with nothing to show
+const EXPORT_BOUND_MS = 75_000; // a full-resolution PNG encode is bounded; past it the export falls back to JPEG at the same resolution
 
 // Arms the run's two overall deadlines in a dedicated worker whose timers
 // Chromium does not throttle in a hidden or background tab (window timers
@@ -101,6 +123,10 @@ export default function WatermarkEraser({
   const [brushDisplay, setBrushDisplay] = useState(36);
   const [dragOver, setDragOver] = useState(false);
   const [autoDetecting, setAutoDetecting] = useState(false);
+  // Visible honest state for the result card: the sharper engine pass failed
+  // (or answered without doing the work) and the on-device repair pass
+  // produced the delivered pixels. Success captions never paper over it.
+  const [engineNote, setEngineNote] = useState(false);
   const [hasMask, setHasMask] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -600,6 +626,8 @@ export default function WatermarkEraser({
     setPhase("editing");
     setStatus(null);
     setStatusBad(false);
+    setEngineNote(false);
+    console.info(`[erase][timing] apply working=${w}x${h} full=${naturalW}x${naturalH}`);
     requestAnimationFrame(drawView);
   }, [ensureScratch, drawView]);
 
@@ -620,16 +648,35 @@ export default function WatermarkEraser({
     // primary button exist the moment a file is chosen
     setPhase("editing");
     try {
-      const bitmap = await createImageBitmap(file);
-      if (bitmap.width * bitmap.height > MAX_PIXELS) {
-        bitmap.close();
+      const decodeStart = performance.now();
+      // Decode with a deadline (P28: nothing in the loop may hang with
+      // nothing to show). A photo above the hold budget is brought down
+      // once, at decode, so the run still finishes and delivers a clean
+      // copy — the export caption states the size actually delivered —
+      // instead of refusing the file the visitor chose.
+      let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
+      if (image.width * image.height > MAX_PIXELS) {
+        image.close();
         setStatus(t.errMemory);
         setStatusBad(true);
         setPhase("empty");
         pendingFileRef.current = null;
         return false;
       }
-      applyImage(bitmap, file.name, file.size);
+      if (image.width * image.height > HOLD_PIXELS) {
+        const shrink = Math.sqrt(HOLD_PIXELS / (image.width * image.height));
+        const smaller = await createImageBitmap(image, {
+          resizeWidth: Math.max(1, Math.round(image.width * shrink)),
+          resizeHeight: Math.max(1, Math.round(image.height * shrink)),
+          resizeQuality: "medium",
+        });
+        image.close();
+        image = smaller;
+      }
+      console.info(
+        `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
+      );
+      applyImage(image, file.name, file.size);
       // suggest the mark right away; the visitor can paint over it or clear it
       const base = baseRef.current;
       const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
@@ -931,6 +978,7 @@ export default function WatermarkEraser({
     // available result, never a spinner).
     const finishRun = async () => {
       // previews + export blobs
+      const finishStart = performance.now();
       const base = baseRef.current!;
       const { w, h } = imgRef.current;
       const previewMax = Math.min(1280, w);
@@ -971,6 +1019,7 @@ export default function WatermarkEraser({
       setToggleOriginal(false);
       setPhase("done");
       drawView();
+      console.info(`[erase][timing] previews+export ${Math.round(performance.now() - finishStart)}ms preview=${preview.width}x${preview.height}`);
     };
 
     try {
@@ -1048,24 +1097,48 @@ export default function WatermarkEraser({
       // progress and completes deterministically in both engines.
       let output: Float32Array | null = null;
       try {
+        const attemptStart = performance.now();
         const attempt = await runAttempt();
         output = await Promise.race([boundedAttempt(attempt.run, engineBoundMs()), runTotal]);
+        console.info(`[erase][timing] engine pass ${Math.round(performance.now() - attemptStart)}ms`);
         if (output && skippedWork(output, attempt.input, attempt.mask)) {
           console.warn("[erase] engine answered without rebuilding the masked area; repairing in-page");
+          setEngineNote(true);
           output = null;
+        } else if (output) {
+          setEngineNote(false);
         }
       } catch (attemptError) {
         console.error("[erase] engine attempt failed; rebuilding the engine and repairing in-page:", attemptError);
+        setEngineNote(true);
         resetEngine();
       }
       if (!output) {
         setProgress((prev) => (prev ? { ...prev, percent: 66 } : prev));
+        const repairStart = performance.now();
         output = await repairInPage(crop, (percent) =>
           setProgress((current) => (current ? { ...current, percent } : current)));
+        console.info(`[erase][timing] in-page repair ${Math.round(performance.now() - repairStart)}ms`);
       }
 
       setProgress({ label: t.stageExport, percent: 96 });
+      const preSnap = snapshotRegion(baseRef.current!, bounds);
+      const compositeStart = performance.now();
       compositeOutput(output, crop);
+      console.info(`[erase][timing] composite ${Math.round(performance.now() - compositeStart)}ms`);
+      if (!maskedRegionChanged(preSnap, bounds)) {
+        // The marked area did not actually change: never a success caption
+        // over an untouched photo. The mask stays painted and the primary
+        // button is the retry — one press, with the same edit in place.
+        clearBounds();
+        if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
+        setProgress(null);
+        setStatus(t.errNoChange);
+        setStatusBad(true);
+        setPhase("editing");
+        drawView();
+        return;
+      }
       await finishRun();
     } catch (error) {
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
@@ -1089,7 +1162,17 @@ export default function WatermarkEraser({
             setProgress((current) => (current ? { ...current, percent } : current)),
           );
           setProgress({ label: t.stageExport, percent: 96 });
+          const preSnap = snapshotRegion(baseRef.current!, savedBounds);
           compositeOutput(output, crop);
+          if (!maskedRegionChanged(preSnap, savedBounds)) {
+            clearBounds();
+            setStatus(t.errNoChange);
+            setStatusBad(true);
+            setPhase("editing");
+            setProgress(null);
+            drawView();
+            return;
+          }
           await finishRun();
           setStatus(timedOutMsg === "engine_load_budget" ? t.budgetModel : t.budgetSlow);
           setStatusBad(true);
@@ -1174,6 +1257,45 @@ export default function WatermarkEraser({
     origFullRef.current!.getContext("2d")!.drawImage(patch, fullX, fullY);
   }, []);
 
+  // One bounded snapshot of a region, downscaled for a cheap pixel compare.
+  const snapshotRegion = useCallback((src: HTMLCanvasElement, r: Region, maxSide = 256) => {
+    const scale = Math.min(1, maxSide / Math.max(r.w, r.h, 1));
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(r.w * scale));
+    c.height = Math.max(2, Math.round(r.h * scale));
+    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    return c;
+  }, []);
+
+  // The honest-success gate: the repair must actually move the pixels the
+  // mask covers. Compares the marked area before and after the composite
+  // (bounded 256 px snapshots, weighted by the mask's own alpha) — an engine
+  // answer that left the mark in place surfaces as an error with a retry,
+  // never as a success caption over an untouched photo.
+  const maskedRegionChanged = useCallback((pre: HTMLCanvasElement, region: Region): boolean => {
+    const post = snapshotRegion(baseRef.current!, region);
+    const a = pre.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, pre.width, pre.height).data;
+    const b = post.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, post.width, post.height).data;
+    const m = snapshotRegion(maskRef.current!, region);
+    const md = m.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, m.width, m.height).data;
+    let sum = 0;
+    let count = 0;
+    let moved = 0;
+    const pixels = m.width * m.height;
+    for (let i = 0; i < pixels; i++) {
+      if (md[i * 4 + 3] < 128) continue;
+      const d = Math.abs(a[i * 4] - b[i * 4]) + Math.abs(a[i * 4 + 1] - b[i * 4 + 1]) + Math.abs(a[i * 4 + 2] - b[i * 4 + 2]);
+      sum += d;
+      count++;
+      if (d > 30) moved++;
+    }
+    if (!count) return false;
+    const mean = sum / count / 3;
+    const share = moved / count;
+    console.info(`[erase][timing] masked-region delta mean=${mean.toFixed(2)} moved=${(share * 100).toFixed(1)}%`);
+    return mean > 2 || share > 0.05;
+  }, [snapshotRegion]);
+
   // ---- exports / compare / reset ----------------------------------------
 
   const exportBlob = useCallback(async (type: "image/png" | "image/jpeg") => {
@@ -1182,14 +1304,48 @@ export default function WatermarkEraser({
     // working grid the editor draws on
     const base = origFullRef.current ?? baseRef.current;
     if (!base || !result) return;
-    const blob = await new Promise<Blob>((resolve) => base.toBlob((b) => resolve(b!), type, type === "image/jpeg" ? 0.92 : undefined));
+    // A full-resolution PNG encode of a large photo is real work: bound it
+    // (P28) and fall back to JPEG at the same resolution if the PNG encode
+    // does not finish inside its budget, so the download always lands.
+    const encode = (imageType: "image/png" | "image/jpeg") =>
+      new Promise<Blob>((resolve, reject) => {
+        const timer = window.setTimeout(() => reject(new Error("encode_bound")), EXPORT_BOUND_MS);
+        base.toBlob(
+          (b) => {
+            window.clearTimeout(timer);
+            if (b) resolve(b);
+            else reject(new Error("encode_failed"));
+          },
+          imageType,
+          imageType === "image/jpeg" ? 0.92 : undefined,
+        );
+      });
+    let blob: Blob;
+    try {
+      blob = await encode(type);
+    } catch (encodeError) {
+      if (type !== "image/png") {
+        console.error("[erase] export encode failed:", encodeError);
+        setStatus(t.errExport);
+        setStatusBad(true);
+        return;
+      }
+      console.warn("[erase] PNG encode overran its budget; delivering JPEG at the same resolution");
+      try {
+        blob = await encode("image/jpeg");
+      } catch {
+        setStatus(t.errExport);
+        setStatusBad(true);
+        return;
+      }
+    }
     const name = (fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "");
     // The one guarded download path (lib/safe-download.ts): the anchor's
     // target is always a verified blob: object URL, never a computed
     // location write.
     downloadBlob(blob, `${name}-clean.${type === "image/png" ? "png" : "jpg"}`);
     trackTask("erase-watermark", "export", { type });
-  }, [result, fileInfo]);
+  }, [result, fileInfo, t]);
 
   const fixMore = useCallback(() => {
     setResult((prev) => prev); // keep the result for now; the canvas already holds the clean copy
@@ -1197,6 +1353,7 @@ export default function WatermarkEraser({
     setProgress(null);
     setStatus(null);
     setStatusBad(false);
+    setEngineNote(false);
     requestAnimationFrame(drawView);
   }, [drawView]);
 
@@ -1218,6 +1375,7 @@ export default function WatermarkEraser({
     setPhase("empty");
     setStatus(null);
     setStatusBad(false);
+    setEngineNote(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
     pendingFileRef.current = null;
   }, [ensureScratch]);
@@ -1396,6 +1554,7 @@ export default function WatermarkEraser({
                   <span className="meta">{fmt(t.resultMeta, bytesShort(result.before), bytesShort(result.after))}</span>
                   <span className="meta ok">{t.metadataCleared}</span>
                   <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
+                  {engineNote && <span className="meta">{t.engineFallback}</span>}
                 </div>
                 <details className="more-options">
                   <summary>{MORE_OPTIONS}</summary>
