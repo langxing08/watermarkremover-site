@@ -108,27 +108,30 @@ export function SiteHeader({
           {cta.label}
         </a>
       ) : null}
-      <button
-        className="menu-btn"
-        type="button"
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        onClick={() => setOpen((value) => !value)}
+      {/* Native <details> drawer: the Menu toggle works before hydration
+          (static export), so a first-paint click still opens the menu. */}
+      <details
+        className="mobile-wrap"
+        open={open}
+        onToggle={(event) => setOpen(event.currentTarget.open)}
       >
-        {open ? t.menuClose : t.menuOpen}
-      </button>
-      <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile" hidden={!open}>
-        {[...links, ...(cta ? [cta] : [])].map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            onClick={() => setOpen(false)}
-            {...currentProps(link.href, route)}
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
+        <summary className="menu-btn" aria-expanded={open} aria-controls="mobile-menu">
+          <span className="menu-label-closed">{t.menuOpen}</span>
+          <span className="menu-label-open">{t.menuClose}</span>
+        </summary>
+        <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
+          {[...links, ...(cta ? [cta] : [])].map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              {...currentProps(link.href, route)}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </details>
     </header>
   );
 }
