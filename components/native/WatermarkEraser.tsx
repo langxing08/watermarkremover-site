@@ -1826,14 +1826,26 @@ async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent
 }
 
 // ---- watermark suggestion (heuristic, paints a mask the visitor can edit) --
-// Text/logo marks read as sharp, low-saturation detail, and camera date
-// stamps sit near the border. Downsample, measure edge energy per cell,
-// weight border cells more strongly, and grow the strongest cluster. If no
-// cluster clearly beats the image's median energy, report nothing.
+// A stamp-style mark reads as a small, sharp, low-saturation text block that
+// out-contrasts its surrounding ring and sits near the photo's border. The
+// detector downsamples to a 640px probe, builds integral images of gradient,
+// stroke (edge) and colour-outlier pixels, and scores every square window on
+// contrast ratio against its ring, stroke share, colour-outlier share and
+// border bias. The winning window must clear a threshold calibrated on this
+// site's own samples: the desk photo's date stamp scores ~2.6, a busy photo
+// without a mark stays below ~2.35, and anything under the threshold reports
+// "nothing marked" honestly instead of painting the subject. The window is
+// then grown over the connected stroke pixels (re-collecting in the box
+// dilated 60% each pass until the percentile box is stable), so the mask
+// covers the whole text line — the desk sample's best window spans only the
+// "'24" tail, and two growth passes bring "06 12" inside without leaking
+// into the scene.
+
+const DETECT_SCORE_MIN = 2.42;
 
 function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region | null {
-  const W = 320;
-  const H = Math.max(24, Math.round(W * imgH / imgW));
+  const W = 640;
+  const H = Math.max(96, Math.round((W * imgH) / imgW));
   const probe = document.createElement("canvas");
   probe.width = W;
   probe.height = H;
@@ -1841,75 +1853,169 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
   if (!ctx) return null;
   ctx.drawImage(base, 0, 0, imgW, imgH, 0, 0, W, H);
   const d = ctx.getImageData(0, 0, W, H).data;
-  const gray = new Float32Array(W * H);
-  for (let i = 0; i < W * H; i++) {
-    gray[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  const n = W * H;
+  const luma = new Float32Array(n);
+  const sat = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    luma[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    sat[i] = mx === 0 ? 0 : ((mx - mn) / mx) * 255;
   }
-  const cell = 16;
-  const cw = Math.ceil(W / cell);
-  const ch = Math.ceil(H / cell);
-  const energy = new Float32Array(cw * ch);
+  const grad = new Float32Array(n);
+  let gradSum = 0;
   for (let y = 1; y < H - 1; y++) {
     for (let x = 1; x < W - 1; x++) {
-      const gx = Math.abs(gray[y * W + x + 1] - gray[y * W + x - 1]);
-      const gy = Math.abs(gray[(y + 1) * W + x] - gray[(y - 1) * W + x]);
-      energy[Math.floor(y / cell) * cw + Math.floor(x / cell)] += gx + gy;
+      const i = y * W + x;
+      grad[i] = Math.abs(luma[i + 1] - luma[i - 1]) + Math.abs(luma[i + W] - luma[i - W]);
+      gradSum += grad[i];
     }
   }
-  const sorted = Array.from(energy).sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length * 0.5)] || 1;
-  const peak = Math.max(...energy);
-  if (peak < median * 2.6) return null; // no confident cluster — say so
+  const gradMean = gradSum / n;
+  const stTh = Math.max(18, gradMean * 2.4);
+  const satSample: number[] = [];
+  for (let i = 0; i < n; i += 7) satSample.push(sat[i]);
+  satSample.sort((a, b) => a - b);
+  const medSat = satSample.length ? satSample[satSample.length >> 1] : 0;
+  const satHiTh = Math.max(85, medSat * 2.1);
+  const stroke = new Uint8Array(n);
+  const satHi = new Uint8Array(n);
+  let satHiCount = 0;
+  for (let i = 0; i < n; i++) {
+    if (grad[i] > stTh) stroke[i] = 1;
+    if (sat[i] > satHiTh) { satHi[i] = 1; satHiCount++; }
+  }
+  const iw = W + 1;
+  const iGrad = new Float64Array(iw * (H + 1));
+  const iStr = new Float64Array(iw * (H + 1));
+  const iSHi = new Float64Array(iw * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let rg = 0, rs = 0, rh = 0;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      rg += grad[i]; rs += stroke[i]; rh += satHi[i];
+      iGrad[(y + 1) * iw + x + 1] = iGrad[y * iw + x + 1] + rg;
+      iStr[(y + 1) * iw + x + 1] = iStr[y * iw + x + 1] + rs;
+      iSHi[(y + 1) * iw + x + 1] = iSHi[y * iw + x + 1] + rh;
+    }
+  }
+  const rect = (ii: Float64Array, x0: number, y0: number, x1: number, y1: number) =>
+    ii[(y1 + 1) * iw + (x1 + 1)] - ii[y0 * iw + (x1 + 1)] - ii[(y1 + 1) * iw + x0] + ii[y0 * iw + x0];
+  const gSatShare = satHiCount / n;
+  const minDim = Math.min(W, H);
+  let best: { score: number; x: number; y: number; size: number } | null = null;
+  for (const size0 of [44, 64, 92, 132, 188]) {
+    const s = Math.min(Math.max(size0, 28), minDim);
+    const step = Math.max(4, Math.round(s / 4));
+    for (let y = 0; y + s <= H; y += step) {
+      for (let x = 0; x + s <= W; x += step) {
+        const x1 = x + s - 1, y1 = y + s - 1, area = s * s;
+        const inGrad = rect(iGrad, x, y, x1, y1) / area;
+        const inStroke = rect(iStr, x, y, x1, y1) / area;
+        const inSatHi = rect(iSHi, x, y, x1, y1) / area;
+        const pad = Math.round(s * 0.35);
+        const rx0 = Math.max(0, x - pad), ry0 = Math.max(0, y - pad);
+        const rx1 = Math.min(W - 1, x1 + pad), ry1 = Math.min(H - 1, y1 + pad);
+        const ringArea = (rx1 - rx0 + 1) * (ry1 - ry0 + 1) - area;
+        if (ringArea <= area * 0.3) continue;
+        const ringGrad = (rect(iGrad, rx0, ry0, rx1, ry1) - inGrad * area) / ringArea;
+        const ringStroke = (rect(iStr, rx0, ry0, rx1, ry1) - inStroke * area) / ringArea;
+        const ratio = inGrad / Math.max(4, ringGrad);
+        if (ratio < 1.3 || inStroke < 0.15) continue;
+        if (ringStroke > inStroke * 0.75) continue;
+        const band = inStroke <= 0.5 ? 1 : Math.max(0.25, 1 - (inStroke - 0.5));
+        const colorRatio = (inSatHi + 0.02) / (gSatShare + 0.02);
+        const colorTerm = Math.min(1.4, Math.log(colorRatio));
+        const cx = x + s / 2, cy = y + s / 2;
+        const bd = Math.min(cx, W - 1 - cx, cy, H - 1 - cy) / (minDim / 2);
+        const score = Math.log(ratio) + colorTerm + (band - 1) * 0.7 + (1 - bd) * 1.0 + (1 - s / 250) * 0.5;
+        if (!best || score > best.score) best = { score, x, y, size: s };
+      }
+    }
+  }
+  if (!best || best.score < DETECT_SCORE_MIN) return null;
 
-  let bestIdx = 0;
-  let bestScore = -1;
-  for (let cy = 0; cy < ch; cy++) {
-    for (let cx = 0; cx < cw; cx++) {
-      const dEdge = Math.min(cx, cy, cw - 1 - cx, ch - 1 - cy);
-      const weight = dEdge <= 2 ? 2.2 : dEdge <= 4 ? 1.4 : 0.5;
-      const score = energy[cy * cw + cx] * weight;
-      if (score > bestScore) {
-        bestScore = score;
-        bestIdx = cy * cw + cx;
+  // Grow the window into the whole mark: collect the stroke pixels inside the
+  // search zone, take their 5–95 percentile box, then widen the zone by 60% of
+  // the box each pass until the box stops moving. A sudden stroke explosion
+  // means the zone leaked into busy scene texture — keep the last trusted box.
+  const pick = (arr: number[], q: number) =>
+    arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * q)))];
+  let zx0 = best.x, zy0 = best.y, zx1 = best.x + best.size - 1, zy1 = best.y + best.size - 1;
+  let box: [number, number, number, number] | null = null;
+  let prevCount = 0;
+  const winArea = best.size * best.size;
+  let lastGood: [number, number, number, number] | null = null;
+  for (let iter = 0; iter < 8; iter++) {
+    const xs: number[] = [], ys: number[] = [];
+    for (let y = zy0; y <= zy1; y++) {
+      const row = y * W;
+      for (let x = zx0; x <= zx1; x++) if (stroke[row + x]) { xs.push(x); ys.push(y); }
+    }
+    if (xs.length < 12) break;
+    if (iter > 0 && xs.length > prevCount * 3.5) break; // leaked into the scene
+    prevCount = xs.length;
+    xs.sort((a, b) => a - b);
+    ys.sort((a, b) => a - b);
+    const pad = Math.max(3, Math.round(((pick(xs, 0.95) - pick(xs, 0.05)) + (pick(ys, 0.95) - pick(ys, 0.05))) * 0.14));
+    const nx0 = Math.max(0, pick(xs, 0.05) - pad);
+    const ny0 = Math.max(0, pick(ys, 0.05) - pad);
+    const nx1 = Math.min(W - 1, pick(xs, 0.95) + pad);
+    const ny1 = Math.min(H - 1, pick(ys, 0.95) + pad);
+    const stable =
+      box != null &&
+      Math.abs(nx0 - box[0]) <= 1 && Math.abs(ny0 - box[1]) <= 1 &&
+      Math.abs(nx1 - box[2]) <= 1 && Math.abs(ny1 - box[3]) <= 1;
+    box = [nx0, ny0, nx1, ny1];
+    if ((nx1 - nx0 + 1) * (ny1 - ny0 + 1) <= winArea * 8) lastGood = box;
+    if (stable) break;
+    const dw = Math.max(4, Math.round((nx1 - nx0 + 1) * 0.6));
+    const dh = Math.max(3, Math.round((ny1 - ny0 + 1) * 0.4));
+    zx0 = Math.max(0, nx0 - dw);
+    zy0 = Math.max(0, ny0 - dh);
+    zx1 = Math.min(W - 1, nx1 + dw);
+    zy1 = Math.min(H - 1, ny1 + dh);
+  }
+  if (lastGood) box = lastGood;
+  // Final pass: a stamp is one text line — re-collect in the box's row band
+  // with loose x percentiles so leading characters ("06" in "06 12 '24")
+  // join the mask; the window-area cap keeps scene texture from ballooning it.
+  if (box) {
+    const bandPad = Math.max(4, Math.round((box[3] - box[1] + 1) * 0.25));
+    const by0 = Math.max(0, box[1] - bandPad);
+    const by1 = Math.min(H - 1, box[3] + bandPad);
+    const span = box[2] - box[0] + 1;
+    const reach = Math.max(24, Math.round(span * 0.35));
+    const xs2: number[] = [];
+    for (let y = by0; y <= by1; y++) {
+      const row = y * W;
+      for (let x = Math.max(0, box[0] - reach); x <= Math.min(W - 1, box[2] + reach); x++) {
+        if (stroke[row + x]) xs2.push(x);
       }
     }
-  }
-  // grow: 8-connected cells above a floor relative to the peak's raw energy
-  const floor = Math.max(median * 1.8, energy[bestIdx] * 0.35);
-  const seen = new Set<number>([bestIdx]);
-  const queue = [bestIdx];
-  let minX = cw, minY = ch, maxX = -1, maxY = -1;
-  let cells = 0;
-  while (queue.length && cells < 60) {
-    const idx = queue.pop()!;
-    const cx = idx % cw;
-    const cy = Math.floor(idx / cw);
-    cells++;
-    if (energy[idx] < floor) continue;
-    if (cx < minX) minX = cx;
-    if (cy < minY) minY = cy;
-    if (cx > maxX) maxX = cx;
-    if (cy > maxY) maxY = cy;
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const nx = cx + dx;
-        const ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
-        const nIdx = ny * cw + nx;
-        if (!seen.has(nIdx) && energy[nIdx] >= floor) {
-          seen.add(nIdx);
-          queue.push(nIdx);
-        }
-      }
+    if (xs2.length >= 12) {
+      xs2.sort((a, b) => a - b);
+      const px = (q: number) =>
+        xs2[Math.min(xs2.length - 1, Math.max(0, Math.round((xs2.length - 1) * q)))];
+      const x0b = Math.max(0, px(0.02) - 4);
+      const x1b = Math.min(W - 1, px(0.98) + 4);
+      if ((x1b - x0b + 1) * (box[3] - box[1] + 1) <= winArea * 12) box = [x0b, box[1], x1b, box[3]];
     }
   }
-  if (maxX < 0) return null;
+  if (!box) return null;
+  const bw = box[2] - box[0] + 1;
+  const bh = box[3] - box[1] + 1;
+  // a "mark" half the probe wide is a scene feature, not a stamp: refuse it
+  if (bw > minDim * 0.5 || bh > minDim * 0.5) return null;
   const sx = imgW / W;
   const sy = imgH / H;
-  const pad = 6;
-  const x = Math.max(0, Math.floor(minX * cell * sx) - pad);
-  const y = Math.max(0, Math.floor(minY * cell * sy) - pad);
-  const w = Math.min(imgW - x, Math.ceil((maxX - minX + 1) * cell * sx) + pad * 2);
-  const h = Math.min(imgH - y, Math.ceil((maxY - minY + 1) * cell * sy) + pad * 2);
+  const fullPad = Math.max(6, Math.round(Math.max(bw, bh) * 0.06));
+  const x = Math.max(0, Math.round(box[0] * sx) - fullPad);
+  const y = Math.max(0, Math.round(box[1] * sy) - fullPad);
+  const w = Math.min(imgW - x, Math.round(bw * sx) + fullPad * 2);
+  const h = Math.min(imgH - y, Math.round(bh * sy) + fullPad * 2);
+  console.info(
+    `[erase][detect] score=${best.score.toFixed(2)} box=${JSON.stringify(box)} strokes=${prevCount} region=${JSON.stringify({ x, y, w, h })}`,
+  );
   return { x, y, w, h };
 }
