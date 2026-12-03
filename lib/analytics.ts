@@ -6,8 +6,8 @@
 // and nothing is written to the browser on the page's behalf. A page_view is
 // an entrance when its referrer is empty or another host; nothing is kept in
 // the browser to tell. Task reasons are short site codes, never raw errors.
-// External analytics ids come from lib/site-config.json "analyticsTags"; the
-// site launches free-first, so the list is empty and nothing is injected.
+// External analytics ids come from lib/site-config.json "analyticsTags" (a
+// provider → id map); when none are set, no tags are attached to events.
 import siteConfig from "./site-config.json";
 
 type Ev = { name: string; path: string; at: string; props?: Record<string, unknown> };
@@ -19,8 +19,8 @@ declare global {
 }
 
 function tagProps(): Record<string, unknown> | null {
-  const tags = ((siteConfig as { analyticsTags?: { id?: string }[] }).analyticsTags ?? []) as { id?: string }[];
-  const ids = tags.map((tag) => tag.id).filter(Boolean);
+  const tags = (siteConfig as { analyticsTags?: Record<string, string> }).analyticsTags ?? {};
+  const ids = Object.values(tags).filter(Boolean);
   return ids.length ? { tags: ids } : null;
 }
 
