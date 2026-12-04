@@ -18,9 +18,17 @@ declare global {
   }
 }
 
+// analyticsTags values are provider ids as strings, except the plan's Plausible
+// key, which carries { src, domain } (owner-accounts.md, Analytics). Flatten to
+// the domain string so an object value never reaches event props as an object
+// (Bing Analytics "Tags: [object Object]", 2026-12-04).
+type TagValue = string | { src?: string; domain?: string };
+
 function tagProps(): Record<string, unknown> | null {
-  const tags = (siteConfig as { analyticsTags?: Record<string, string> }).analyticsTags ?? {};
-  const ids = Object.values(tags).filter(Boolean);
+  const tags = (siteConfig as { analyticsTags?: Record<string, TagValue> }).analyticsTags ?? {};
+  const ids = Object.values(tags)
+    .map((value) => (typeof value === "string" ? value : (value?.domain ?? "")))
+    .filter(Boolean);
   return ids.length ? { tags: ids } : null;
 }
 

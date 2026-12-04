@@ -270,67 +270,6 @@
       "lastModified": "2026-11-29"
     },
     {
-      "path": "/checkout/",
-      "contentKey": "checkout",
-      "title": "Checkout — WatermarkRemover",
-      "description": "Complete your WatermarkRemover plan purchase. Buy a cloud-refine plan, keep the free browser tool, and export clean images at original resolution.",
-      "index": false,
-      "canonical": "/checkout/",
-      "navLabel": "Checkout",
-      "role": "detail",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/checkout/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "31f7206b97629829c8f4b6bee1bc2094618333d65ba49cbd52eb5f7e873b289e",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:23f3e8744b22fef7330c62cad3f90b3200afded63c7b334e0fe24ccfe04fe366",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
-      "path": "/account/",
-      "contentKey": "account",
-      "title": "Your Account — WatermarkRemover",
-      "description": "Manage your WatermarkRemover plan: see your current tier, this month's remaining cloud refine jobs, and where to cancel. The free tool needs no account.",
-      "index": false,
-      "canonical": "/account/",
-      "navLabel": "Account",
-      "role": "detail",
-      "routeArchetype": "account",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/account/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "4bf301b4a8d79f4124adbf46d55d3bc94d3c8a420c6cacf68704a0b05e93eafc",
-      "requiredStates": [
-        "unauthenticated_redirect",
-        "loading",
-        "ready",
-        "error",
-        "session_expired"
-      ],
-      "requiredActions": [
-        "load_session_identity",
-        "navigate_account_sections",
-        "logout"
-      ],
-      "copyContractRef": "copy:6e8c7c3bea5bb88ac79dfe1883c0482e90a8cd232f9fe4f7b3505ed5185ce0fd",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
       "path": "/adobe-firefly-watermark-remover/",
       "contentKey": "adobe-firefly-watermark-remover",
       "title": "Adobe Firefly Watermark Remover — Credentials & Marks, Free",
@@ -1401,102 +1340,6 @@
         ]
       }
     },
-    "/checkout/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "hero",
-                    "emphasis": "lead"
-                  },
-                  {
-                    "type": "dataGrid",
-                    "variant": "the plan's facts as a labelled data list",
-                    "source": "what-checkout-covers"
-                  },
-                  {
-                    "type": "prose",
-                    "source": "before-after-export"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "the plan summary card with price, what it adds, and the chec",
-                    "source": "plan-choices"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "hero",
-                    "emphasis": "lead"
-                  },
-                  {
-                    "type": "dataGrid",
-                    "variant": "plan, jobs left this month and reset date as a labelled data",
-                    "source": "what-you-see"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "prose",
-                    "source": "when-free-is-enough"
-                  },
-                  {
-                    "type": "prose",
-                    "source": "cancellation",
-                    "emphasis": "quiet"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
     "/contact/": {
       "root": {
         "type": "shell",
@@ -2111,16 +1954,8 @@
       ]
     },
     {
-      "title": "Account",
+      "title": "Support",
       "links": [
-        {
-          "label": "Checkout",
-          "href": "/checkout/"
-        },
-        {
-          "label": "Your account",
-          "href": "/account/"
-        },
         {
           "label": "Contact",
           "href": "/contact/"
@@ -2282,6 +2117,10 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-FXWDJ5DSB0"
+    "ga4": "G-FXWDJ5DSB0",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "watermarkrm.com"
+    }
   }
 }

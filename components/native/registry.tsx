@@ -5,9 +5,7 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
-import AccountPage from "./AccountPage";
 import AlternativesPage from "./AlternativesPage";
-import CheckoutPage from "./CheckoutPage";
 import ContactPage from "./ContactPage";
 import CookiePolicyPage from "./CookiePolicyPage";
 import PricingPage from "./PricingPage";
@@ -39,9 +37,7 @@ import { EraseVariantPage, MetadataToolPage } from "./VariantToolPage";
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
-  "/account/": AccountPage,
   "/alternatives/": AlternativesPage,
-  "/checkout/": CheckoutPage,
   "/contact/": ContactPage,
   "/cookie-policy/": CookiePolicyPage,
   "/pricing/": PricingPage,
