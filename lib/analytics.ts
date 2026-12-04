@@ -19,8 +19,14 @@ declare global {
 }
 
 function tagProps(): Record<string, unknown> | null {
-  const tags = (siteConfig as { analyticsTags?: Record<string, string> }).analyticsTags ?? {};
-  const ids = Object.values(tags).filter(Boolean);
+  // analyticsTags is a provider → id map. A provider's id is usually a plain
+  // string ("ga4": "G-…"); "plausible" carries { src, domain } (scripts/
+  // csp-script-hosts.mjs reads the same src at build time), so normalize an
+  // object entry to the site id it names before listing.
+  const tags = (siteConfig as { analyticsTags?: Record<string, string | { src?: string; domain?: string }> }).analyticsTags ?? {};
+  const ids = Object.values(tags)
+    .map((tag) => (typeof tag === "string" ? tag : tag.domain || tag.src || ""))
+    .filter(Boolean);
   return ids.length ? { tags: ids } : null;
 }
 

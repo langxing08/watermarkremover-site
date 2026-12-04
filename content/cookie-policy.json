@@ -13,7 +13,7 @@
     {
       "id": "managing",
       "title": "Managing and clearing",
-      "body": "You can clear or block storage in your browser settings at any time; the free removal keeps working without it. Only sign-in and checkout need the session data, and blocking it just means signing in again on your next visit. Questions about this page go through the contact form or hello@watermarkrm.com. Our broader data practices are in the privacy policy."
+      "body": "You can clear or block storage in your browser settings at any time; the free removal keeps working without it. Only sign-in and checkout would ever use session data, and neither is open yet — today the tool runs just the same with storage cleared or blocked. Questions about this page go through the contact form or hello@watermarkrm.com. Our broader data practices are in the privacy policy."
     }
   ],
   "schema": {

@@ -1,0 +1,49 @@
+{
+  "title": "AI Watermark Removal: What Works, What Can't Be Undone",
+  "description": "AI watermark removal comes in two kinds: visible marks you can paint out in your browser, and invisible SynthID pixels no honest tool claims to strip. Both, explained.",
+  "h1": "AI watermark removal",
+  "heroText": "\"AI watermark removal\" covers two very different jobs. A visible mark — a stamped logo, a corner emblem, an AI label burned into the pixels of an image you made or have the rights to — is a pixel problem, and a browser tool can clean it at full resolution without uploading anything. An invisible mark such as Google's SynthID is woven through the pixel values themselves and built to survive edits; no honest tool claims to strip it. This page separates the two, walks through the workflow that genuinely works on visible marks, and says plainly what the invisible kind means for your files.",
+  "ctas": [
+    {
+      "label": "Erase the watermark on your photo",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See what we can and cannot remove",
+      "href": "/synthid-remover/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "two-kinds",
+      "title": "Two jobs get called AI watermark removal",
+      "body": "The first job is a visible mark. Many AI tools stamp their output — a small logo in a corner, a watermark band across the image — and for a photo that is yours, painting that mark out is ordinary image editing. The mark is pixels like any other pixels, and an inpainting model can rebuild the area from what surrounds it.\nThe second job is an invisible mark. Google's SynthID is applied at generation time and spread across pixel values in a pattern too faint to see, designed to survive crops, filters and compression ([DeepMind's SynthID page](https://deepmind.google/technologies/synthid/)). It is not a tag in the file's metadata, so stripping EXIF or C2PA data does not touch it, and rebuilding one masked region does not reliably clear it either. We cover it separately on [what SynthID is](/what-is-synthid/).\nConfusing the two is where most tools overpromise. The honest split: visible marks can be cleaned; invisible ones should be detected by their provider, not \"removed\" by a marketing claim."
+    },
+    {
+      "id": "how-to-remove-visible",
+      "title": "How to remove a visible AI watermark in your browser",
+      "body": "Our free tool does the first job, entirely on your device — no upload, no sign-up:\n1. Open the tool and drop in your photo. It reads PNG, JPEG, WebP and BMP, up to 80 megapixels, and the file never leaves your browser.\n2. Paint a mask slightly wider than the mark itself, so the model sees clean pixels around the edges.\n3. Press erase. The on-device model rebuilds the painted area from its surroundings — a few seconds to half a minute for a large photo, with each stage shown as it runs.\n4. Compare the before and after side by side, then export at the original resolution.\nThat is the whole loop. The same workflow is what the per-tool pages apply — [Gemini images](/gemini-watermark-remover/) and [ChatGPT images](/chatgpt-image-watermark-remover/) are the common cases — because regardless of which tool stamped the file, a visible mark is the same pixel problem."
+    },
+    {
+      "id": "what-cannot-be-undone",
+      "title": "What cannot be honestly undone",
+      "body": "An invisible watermark such as SynthID is engineered to survive exactly the edits a removal tool would make, and no tool we know of credibly claims to strip it. Detection is the provider's own capability: Google's Gemini can tell you whether an image was created or altered by Google AI. Why the mark exists in the first place — transparency duties such as the EU AI Act's Article 50 — is [written into the regulation](https://artificialintelligenceact.eu/article/50/).\nWhat a metadata cleaner does reach is the file's readable tags: EXIF, XMP and C2PA credentials. That is a different layer, useful on its own, and our [metadata report](/ai-metadata-remover/) shows you exactly what a file carries before you decide."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is removing an AI watermark legal?",
+      "answer": "It depends on whose image it is. On a photo you generated or shot yourself, cleaning your own file is ordinary editing. US copyright law does make it illegal to remove copyright-management information from someone else's work without consent ([17 U.S.C. §1202](https://www.law.cornell.edu/uscode/text/17/1202)) — a photographer's credit mark is exactly that. Our tool is built for images you own or have the rights to, and the pages say so."
+    },
+    {
+      "question": "Does removing the visible mark also remove SynthID?",
+      "answer": "No. SynthID lives in the pixel values, not in a corner you can paint over, and it is designed to survive inpainting, crops and compression. An honest eraser says so — [ours does](/synthid-remover/). If you need to know whether a file carries it, Google's own detection is the way to check."
+    },
+    {
+      "question": "What does the free tool handle, and what does it cost?",
+      "answer": "It is free with no sign-up: PNG, JPEG, WebP or BMP, up to 80 megapixels, processed on your own device and exported at the original resolution. Nothing is uploaded, so your photos stay yours."
+    }
+  ]
+}

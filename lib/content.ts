@@ -158,11 +158,23 @@ function stripEvidenceMarkers(value: string): string {
 function sanitizeProse(value: string): string {
   const normalized = stripEvidenceMarkers(String(value ?? "")).replace(VISITOR_HEADING_PREFIX, "").replace(/\bthis shard\b/gi, "this page").trim();
   if (!normalized) return "";
-  return (normalized.match(/[\s\S]*?(?:[.!?。！？]+(?=\s|$)|$)/g) ?? [])
-    .map((sentence) => sentence.trim())
+  // Sentence-level cleanup happens WITHIN each line: a "\n" is the line
+  // boundary GuidePage's Prose reads to render "1. …" lines as ordered
+  // steps, and joining sentences across it collapsed every step list into
+  // one run-on paragraph ("…your browser. 2. Paint a mask…"). Same words,
+  // same sentence filtering — the line structure survives.
+  return normalized
+    .split("\n")
+    .map((line) =>
+      (line.match(/[\s\S]*?(?:[.!?。！？]+(?=\s|$)|$)/g) ?? [])
+        .map((sentence) => sentence.trim())
+        .filter(Boolean)
+        .filter((sentence) => !VISITOR_PIPELINE_SENTENCE.test(sentence))
+        .join(" ")
+        .trim()
+    )
     .filter(Boolean)
-    .filter((sentence) => !VISITOR_PIPELINE_SENTENCE.test(sentence))
-    .join(" ")
+    .join("\n")
     .trim();
 }
 
