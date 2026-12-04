@@ -42,7 +42,7 @@
       "copyContractRef": "copy:5eb5bcb785539ce304e06569f3df2db8895911d27a563b28320484225e4e298c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-04"
     },
     {
       "path": "/synthid-remover/",
@@ -77,14 +77,15 @@
       "contentKey": "alternatives",
       "title": "Watermark Remover Alternatives Compared | WatermarkRemover",
       "description": "WatermarkRemover compared with WatermarkRemover.io, DeWatermark, Cleanup.pictures and EzRemove: free limits, price per job, where your photo goes.",
-      "index": false,
+      "index": true,
       "canonical": "/alternatives/",
       "navLabel": "Alternatives",
       "role": "compare",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/alternatives/",
+      "lastModified": "2026-12-04",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "03babbd920a9d9c031fc2719e46af102a19d3e67e9cf7d6a2f045ab4f781e7e2",
@@ -97,8 +98,7 @@
       ],
       "copyContractRef": "copy:faf7f3bcd6b78e862fdfaa033e5ab722deef9931fc0046213745c8be8271ee69",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "publicExposure": true
     },
     {
       "path": "/pricing/",
@@ -2118,6 +2118,7 @@
   },
   "analyticsTags": {
     "ga4": "G-FXWDJ5DSB0",
+    "cloudflare": "43908175252e4f08ac59d4d60ba17376",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "watermarkrm.com"
