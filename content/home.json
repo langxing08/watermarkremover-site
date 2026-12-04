@@ -1,112 +1,119 @@
 {
-  "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
-  "description": "Remove an AI watermark from a photo you own, free and without sign-up. Auto-detect or brush masking and export at original resolution.",
-  "h1": "AI Watermark Remover",
-  "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark remover runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or learn [what SynthID and C2PA tags are](/synthid-remover/).",
-  "ctas": [
-    {
-      "label": "Remove a watermark now",
-      "href": "/",
-      "primary": true
-    },
-    {
-      "label": "See cloud refining plans",
-      "href": "/pricing/",
-      "primary": false
-    }
-  ],
-  "sections": [
-    {
-      "id": "tool",
-      "title": "The tool",
-      "body": "Drop in a photo, mark the watermark by auto-detect or brush, and an on-device inpainting model rebuilds the area under the mark. The same page reads a photo's EXIF, GPS and C2PA metadata and exports a clean copy with all of it stripped, pixels untouched. Details on what stays on your device: [the privacy page](/privacy/)."
-    },
-    {
-      "id": "how-it-works",
-      "title": "How it works",
-      "body": "Four steps, all of them on your device.",
-      "steps": [
-        {
-          "title": "Drop in your photo",
-          "body": "Drag the image onto the page or pick it from your files. The file opens inside your browser, which is why the free path has no account and no daily count."
-        },
-        {
-          "title": "Mark the watermark",
-          "body": "Auto-detect finds many common marks, such as a corner logo or a date stamp, in one pass. Brush over anything it misses. You see which pixels will be rebuilt before anything happens."
-        },
-        {
-          "title": "Let the model rebuild",
-          "body": "An open-source inpainting model fills the masked area from the pixels around it. Small marks on even backgrounds come out clean; a mark across a face or fine texture leaves the most work for a paid refine."
-        },
-        {
-          "title": "Download the clean copy",
-          "body": "Export the repaired image at original resolution, or export the metadata-free copy with the pixels untouched. Re-mask and run it again until the result looks right."
-        }
-      ],
-      "image": {
-        "src": "/images/about-workspace.png",
-        "alt": "An open laptop on a wooden desk beside a notebook, a photo open in an editing session"
-      }
-    },
-    {
-      "id": "use-cases",
-      "title": "What people clear here",
-      "body": "The job is the same every time: an image you own is blocked by a mark on it, and you need the clean version today.",
-      "items": [
-        {
-          "title": "Date stamps on camera photos",
-          "body": "Old camera and phone photos often carry a printed date stamp. Mark it, let the model rebuild from the surrounding area, and keep the rest of the frame at original resolution."
-        },
-        {
-          "title": "Marks on your own product photos",
-          "body": "Marketplace and shop images with your own draft logo or an export tag. Clear them before you list, without sending product shots to any server."
-        },
-        {
-          "title": "Traces left by AI images",
-          "body": "Some AI image tools stamp a visible mark in a corner. If you made the image, erase the stamp like any other mark, then check the file with the metadata report."
-        },
-        {
-          "title": "Deliverables that need full quality",
-          "body": "For a large print or a client delivery, the on-device repair may not carry enough detail and a full-size cloud refine goes further. That lane belongs to the [paid plans](/pricing/), which are coming soon."
-        }
-      ]
-    },
-    {
-      "id": "faq",
-      "title": "Questions",
-      "body": "The short answers people look for before they start."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Is it really free?",
-      "answer": "Yes. The erase and the metadata report run on your device, so they cost the site nothing to serve, and use is not counted or gated. No sign-in, and no watermark on your export. Only the paid cloud refining is billed."
-    },
-    {
-      "question": "Is my photo uploaded?",
-      "answer": "Not in the free path. The repair and the report run entirely in your browser. The only step that sends your image anywhere is a paid cloud refine, and the page says so before it runs."
-    },
-    {
-      "question": "Will the result keep full image quality?",
-      "answer": "The export keeps the input's original resolution, and only the masked pixels change. Results are cleanest on small marks against even backgrounds. A large mark over fine detail can leave traces, which is what cloud refining is for."
-    },
-    {
-      "question": "Does it deal with hidden tags like SynthID or C2PA?",
-      "answer": "The metadata report shows what tags a file carries, and the clean export strips them. Whether a hidden AI tag survives depends on the tag itself; the SynthID and C2PA guide above explains which kinds can and cannot be removed."
-    }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "WatermarkRemover",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Web",
-    "description": "Browser-based AI watermark removal and photo metadata cleaner. Erase a watermark from a photo on your device and export at original resolution, or strip EXIF, GPS and C2PA metadata.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+ "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
+ "description": "Remove an AI watermark from a photo you own, free and without sign-up. Auto-detect or brush masking and export at original resolution.",
+ "h1": "AI Watermark Remover",
+ "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark remover runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or learn [what SynthID and C2PA tags are](/synthid-remover/).",
+ "ctas": [
+  {
+   "label": "Remove a watermark now",
+   "href": "/",
+   "primary": true
   },
-  "updatedAt": "2026-12-01"
+  {
+   "label": "See cloud refining plans",
+   "href": "/pricing/",
+   "primary": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "tool",
+   "title": "The tool",
+   "body": "Drop in a photo, mark the watermark by auto-detect or brush, and an on-device inpainting model rebuilds the area under the mark. The same page reads a photo's EXIF, GPS and C2PA metadata and exports a clean copy with all of it stripped, pixels untouched. Details on what stays on your device: [the privacy page](/privacy/)."
+  },
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Four steps, all of them on your device.",
+   "steps": [
+    {
+     "title": "Drop in your photo",
+     "body": "Drag the image onto the page or pick it from your files. The file opens inside your browser, which is why the free path has no account and no daily count."
+    },
+    {
+     "title": "Mark the watermark",
+     "body": "Auto-detect finds many common marks, such as a corner logo or a date stamp, in one pass. Brush over anything it misses. You see which pixels will be rebuilt before anything happens."
+    },
+    {
+     "title": "Let the model rebuild",
+     "body": "An open-source inpainting model fills the masked area from the pixels around it. Small marks on even backgrounds come out clean; a mark across a face or fine texture leaves the most work for a paid refine."
+    },
+    {
+     "title": "Download the clean copy",
+     "body": "Export the repaired image at original resolution, or export the metadata-free copy with the pixels untouched. Re-mask and run it again until the result looks right."
+    }
+   ],
+   "image": {
+    "src": "/images/about-workspace.png",
+    "alt": "An open laptop on a wooden desk beside a notebook, a photo open in an editing session"
+   }
+  },
+  {
+   "id": "use-cases",
+   "title": "What people clear here",
+   "body": "The job is the same every time: an image you own is blocked by a mark on it, and you need the clean version today.",
+   "items": [
+    {
+     "title": "Date stamps on camera photos",
+     "body": "Old camera and phone photos often carry a printed date stamp. Mark it, let the model rebuild from the surrounding area, and keep the rest of the frame at original resolution."
+    },
+    {
+     "title": "Marks on your own product photos",
+     "body": "Marketplace and shop images with your own draft logo or an export tag. Clear them before you list, without sending product shots to any server."
+    },
+    {
+     "title": "Traces left by AI images",
+     "body": "Some AI image tools stamp a visible mark in a corner. If you made the image, erase the stamp like any other mark, then check the file with the metadata report."
+    },
+    {
+     "title": "Deliverables that need full quality",
+     "body": "For a large print or a client delivery, the on-device repair may not carry enough detail and a full-size cloud refine goes further. That lane belongs to the [paid plans](/pricing/), which are coming soon."
+    }
+   ]
+  },
+  {
+   "id": "faq",
+   "title": "Questions",
+   "body": "The short answers people look for before they start."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Is it really free?",
+   "answer": "Yes. The erase and the metadata report run on your device, so they cost the site nothing to serve, and use is not counted or gated. No sign-in, and no watermark on your export. Only the paid cloud refining is billed."
+  },
+  {
+   "question": "Is my photo uploaded?",
+   "answer": "Not in the free path. The repair and the report run entirely in your browser. The only step that sends your image anywhere is a paid cloud refine, and the page says so before it runs."
+  },
+  {
+   "question": "Will the result keep full image quality?",
+   "answer": "The export keeps the input's original resolution, and only the masked pixels change. Results are cleanest on small marks against even backgrounds. A large mark over fine detail can leave traces, which is what cloud refining is for."
+  },
+  {
+   "question": "Does it deal with hidden tags like SynthID or C2PA?",
+   "answer": "The metadata report shows what tags a file carries, and the clean export strips them. Whether a hidden AI tag survives depends on the tag itself; the SynthID and C2PA guide above explains which kinds can and cannot be removed."
+  }
+ ],
+ "schema": {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WatermarkRemover",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Web",
+  "description": "Browser-based AI watermark removal and photo metadata cleaner. Erase a watermark from a photo on your device and export at original resolution, or strip EXIF, GPS and C2PA metadata.",
+  "offers": {
+   "@type": "Offer",
+   "price": "0",
+   "priceCurrency": "USD"
+  }
+ },
+ "updatedAt": "2026-12-01",
+ "closing": {
+  "text": "Ready when your photo is: drop it in and the eraser does its work on your own device.",
+  "cta": {
+   "label": "Choose a photo first",
+   "href": "#tool"
+  }
+ }
 }

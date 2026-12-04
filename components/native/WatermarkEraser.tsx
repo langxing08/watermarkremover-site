@@ -923,6 +923,10 @@ export default function WatermarkEraser({
     setPhase("working");
     setStatus(null);
     setStatusBad(false);
+    // The panel is on screen from the first second: the engine attempt that
+    // follows (a cold model load or one inference pass) reports no percent of
+    // its own, and without this the first ~10 s had nothing on screen (P10).
+    setProgress({ label: t.stagePrepare, percent: 3 });
     const started = performance.now();
     if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
     elapsedTimerRef.current = window.setInterval(() => {
@@ -1534,21 +1538,24 @@ export default function WatermarkEraser({
               </div>
             </>
           )}
-          {phase === "working" && progress && (
-            <div className="progress">
+          {phase === "working" && (
+            <div className="progress" role="status" aria-live="polite">
               <p className="label">
-                {progress.label}
-                {progress.sub && <span className="sub"> — {progress.sub}</span>}
+                {progress ? progress.label : "Working on your photo…"}
+                {progress?.sub && <span className="sub"> — {progress.sub}</span>}
               </p>
-              <div
+              <div className="bar-row">
+                <span className="pct">{progress?.percent == null ? "…" : `${Math.round(progress.percent)}%`}</span>
+                <div
                 className="bar"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={progress.percent ?? undefined}
-                aria-valuetext={progress.percent == null ? `${progress.label}${progress.sub ? ` — ${progress.sub}` : ""}` : undefined}
+                aria-valuenow={progress?.percent ?? undefined}
+                aria-valuetext={progress == null ? "Working on your photo…" : progress.percent == null ? `${progress.label}${progress.sub ? ` — ${progress.sub}` : ""}` : undefined}
               >
-                <i style={progress.percent != null ? { width: `${progress.percent}%` } : { width: "72%" }} className={progress.percent == null ? "ind" : ""} />
+                <i style={progress?.percent != null ? { width: `${progress.percent}%` } : { width: "72%" }} className={progress?.percent == null ? "ind" : ""} />
+              </div>
               </div>
             </div>
           )}

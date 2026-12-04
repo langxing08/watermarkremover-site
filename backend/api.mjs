@@ -53,18 +53,44 @@ async function contactRoute(request, env) {
   }
   let body = null;
   try { body = await request.json(); } catch { /* handled below */ }
+  const name = String(body?.name ?? "").trim();
   const email = String(body?.email ?? "").trim();
   const message = String(body?.message ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 1 || message.length > 4000) {
     return json({ error: "invalid_input", detail: "an email address and a message of up to 4000 characters are required" }, 400);
   }
+  // The page the form was submitted from (literal same-site path), so the
+  // owner's inbox record says where the message came from.
+  let formPath = "/";
   try {
-    await env.DB.prepare("INSERT INTO shipsite_contact_messages (email, message, created_at) VALUES (?1, ?2, ?3)")
-      .bind(email, message, new Date().toISOString())
+    const referer = request.headers.get("referer");
+    if (referer) {
+      const refUrl = new URL(referer);
+      if (refUrl.pathname.startsWith("/") && refUrl.pathname.length <= 200) formPath = refUrl.pathname;
+    }
+  } catch { /* keep "/" */ }
+  let payloadText = "{}";
+  try {
+    payloadText = JSON.stringify({ name: name || null, email, message });
+  } catch { /* keep {} */ }
+  const createdAt = new Date().toISOString();
+  try {
+    // Full schema (migrations/0002): id "msg_" + hex, path and payload JSON.
+    await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, email, message, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+      .bind(`msg_${randomHex(8)}`, formPath, payloadText, email, message, createdAt)
       .run();
   } catch (error) {
-    console.error(`contact_store_failed: ${error?.message ?? error}`);
-    return json({ error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" }, 503);
+    // The live production table predates migrations/0002 (id INTEGER, email,
+    // message, created_at only): store the message itself there rather than
+    // losing it until the owner runs the migration.
+    try {
+      await env.DB.prepare("INSERT INTO shipsite_contact_messages (email, message, created_at) VALUES (?1, ?2, ?3)")
+        .bind(email, message, createdAt)
+        .run();
+    } catch (fallbackError) {
+      console.error(`contact_store_failed: ${fallbackError?.message ?? fallbackError} (after ${error?.message ?? error})`);
+      return json({ error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" }, 503);
+    }
   }
   return json({ ok: true });
 }

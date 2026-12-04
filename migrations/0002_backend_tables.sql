@@ -46,8 +46,11 @@ CREATE TABLE IF NOT EXISTS shipsite_events (
 );
 CREATE INDEX IF NOT EXISTS idx_shipsite_events_name ON shipsite_events(name, occurred_at);
 CREATE TABLE IF NOT EXISTS shipsite_contact_messages (
-  email TEXT NOT NULL,
-  message TEXT NOT NULL,
+  id TEXT PRIMARY KEY,
+  path TEXT,
+  payload TEXT,
+  email TEXT,
+  message TEXT,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS usage_counters (

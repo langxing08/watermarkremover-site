@@ -138,6 +138,20 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           );
         })}
         <LastUpdated content={content} />
+        {content.closing && (
+          <section className="section guide-close" aria-label="Back to the tool">
+            <div className="read">
+              {content.closing.text && <p className="body-md">{content.closing.text}</p>}
+              {content.closing.cta && (
+                <p>
+                  <a className="btn-primary" href={content.closing.cta.href}>
+                    {content.closing.cta.label}
+                  </a>
+                </p>
+              )}
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter config={config} />
     </div>
