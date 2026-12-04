@@ -14,7 +14,7 @@ const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
 
 // A real camera sample with EXIF intact (CC0-licensed), so the report has
 // something honest to read — the same example pattern as the erase card.
-const REPORT_EXAMPLES = [{ src: "/images/examples/metadata-sample.jpg" }];
+const REPORT_EXAMPLES = [{ src: "/samples/metadata-sample.jpg" }];
 
 type Gps = { lat: number; lon: number };
 
