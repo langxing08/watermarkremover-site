@@ -97,6 +97,8 @@ export type UiStrings = {
   reportSizeRow: string;
   reportModifiedRow: string;
   reportCameraRow: string;
+  reportLensRow: string;
+  reportExposureRow: string;
   reportSoftwareRow: string;
   reportTakenRow: string;
   reportGpsRow: string;
@@ -281,6 +283,8 @@ export const enUS: UiStrings = {
   reportSizeRow: "Size",
   reportModifiedRow: "Edited with",
   reportCameraRow: "Camera",
+  reportLensRow: "Lens",
+  reportExposureRow: "Exposure",
   reportSoftwareRow: "Software",
   reportTakenRow: "Taken",
   reportGpsRow: "Location (GPS)",

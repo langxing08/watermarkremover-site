@@ -23,6 +23,8 @@ type PhotoReport = {
   format: string;
   bytes: number;
   camera?: string;
+  lens?: string;
+  exposure?: string;
   software?: string;
   taken?: string;
   gps?: Gps | null;
@@ -100,6 +102,11 @@ type Exif = {
   camera?: string;
   software?: string;
   taken?: string;
+  lens?: string;
+  exposureT?: string;
+  aperture?: string;
+  iso?: number;
+  focal?: string;
   gps?: Gps;
 };
 
@@ -154,6 +161,26 @@ function parseTiff(u8: Uint8Array, start: number): Exif {
         else if (tag === 0x0131 && ascii) out.software = ascii;
         else if (tag === 0x9003 && ascii) out.taken = ascii;
         else if (tag === 0x0132 && ascii && !out.taken) out.taken = ascii;
+        else if (tag === 0xa434 && ascii) out.lens = ascii;
+        else if (tag === 0x829a && count === 1) {
+          const num = u32(off);
+          const den = u32(off + 4);
+          let a = num;
+          let b = den;
+          while (b) {
+            const m = a % b;
+            a = b;
+            b = m;
+          }
+          out.exposureT = den === 1 ? `${num} s` : `${num / (a || 1)}/${den / (a || 1)} s`;
+        } else if (tag === 0x829d && count === 1) {
+          out.aperture = `f/${(u32(off) / u32(off + 4)).toFixed(1).replace(/\.0$/, "")}`;
+        } else if (tag === 0x8827 && count >= 1) out.iso = u16(off);
+        else if (tag === 0x920a && count === 1) {
+          const num = u32(off);
+          const den = u32(off + 4);
+          out.focal = den === 1 ? `${num} mm` : `${num}/${den} mm`;
+        }
         else if (tag === 0x8769 && depth === 0) exifPtr = u32(e + 8);
         else if (tag === 0x8825 && depth === 0) gpsPtr = u32(e + 8);
       }
@@ -526,6 +553,11 @@ function analyze(file: File, u8: Uint8Array): PhotoReport {
     software: exif.software ?? softwareXmp,
     taken: exif.taken ? fmtTaken(exif.taken) : undefined,
     gps: exif.gps ?? null,
+    lens: exif.lens,
+    exposure:
+      [exif.exposureT, exif.aperture, exif.iso != null ? `ISO ${exif.iso}` : undefined, exif.focal]
+        .filter(Boolean)
+        .join(" · ") || undefined,
     credentials,
     aiTraces,
   };
@@ -592,6 +624,8 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
           !report.camera &&
           !report.software &&
           !report.taken &&
+          !report.lens &&
+          !report.exposure &&
           !report.gps &&
           !report.credentials &&
           report.aiTraces.length === 0;
@@ -762,6 +796,18 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
                   <div className="row">
                     <dt>{t.reportCameraRow}</dt>
                     <dd>{r.camera}</dd>
+                  </div>
+                )}
+                {r.lens && (
+                  <div className="row">
+                    <dt>{t.reportLensRow}</dt>
+                    <dd>{r.lens}</dd>
+                  </div>
+                )}
+                {r.exposure && (
+                  <div className="row">
+                    <dt>{t.reportExposureRow}</dt>
+                    <dd>{r.exposure}</dd>
                   </div>
                 )}
                 {r.software && (
