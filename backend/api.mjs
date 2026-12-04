@@ -55,16 +55,48 @@ async function contactRoute(request, env) {
   try { body = await request.json(); } catch { /* handled below */ }
   const email = String(body?.email ?? "").trim();
   const message = String(body?.message ?? "").trim();
+  const name = String(body?.name ?? "").trim().slice(0, 120);
+  const kind = String(body?.kind ?? "").trim().slice(0, 40);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 1 || message.length > 4000) {
     return json({ error: "invalid_input", detail: "an email address and a message of up to 4000 characters are required" }, 400);
   }
+  // The page the message was sent from: the form's own path first, then the
+  // Referer header, then "/contact/". Never a redirect target — the path is
+  // stored as it arrived, so it must still be a relative-looking path.
+  let fromPath = String(body?.path ?? "");
+  if (!fromPath.startsWith("/") || fromPath.length > 200) {
+    try {
+      const referer = new URL(request.headers.get("referer") ?? "invalid");
+      fromPath = referer.pathname + referer.search;
+    } catch { fromPath = "/contact/"; }
+  }
+  if (!fromPath.startsWith("/") || fromPath.length > 200) fromPath = "/contact/";
+  // Row shape per the platform's contact contract: id "msg_" + 16 hex, the
+  // page, the payload as JSON with name/email/message (and any other field
+  // the form has), and the ISO time the message arrived.
+  const payload = JSON.stringify({
+    name,
+    email,
+    message,
+    ...(kind ? { kind } : {}),
+  });
   try {
-    await env.DB.prepare("INSERT INTO shipsite_contact_messages (email, message, created_at) VALUES (?1, ?2, ?3)")
-      .bind(email, message, new Date().toISOString())
+    await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?1, ?2, ?3, ?4)")
+      .bind(`msg_${randomHex(8)}`, fromPath, payload, new Date().toISOString())
       .run();
   } catch (error) {
-    console.error(`contact_store_failed: ${error?.message ?? error}`);
-    return json({ error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" }, 503);
+    // A database still on the pre-migration table shape (this code can ship
+    // before its environment's migration runs) has no id/path/payload
+    // columns: fall back to the legacy insert so the message is stored
+    // either way; migration 0003 carries such rows into the contract shape.
+    try {
+      await env.DB.prepare("INSERT INTO shipsite_contact_messages (email, message, created_at) VALUES (?1, ?2, ?3)")
+        .bind(email, message, new Date().toISOString())
+        .run();
+    } catch (fallbackError) {
+      console.error(`contact_store_failed: ${error?.message ?? error} / ${fallbackError?.message ?? fallbackError}`);
+      return json({ error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" }, 503);
+    }
   }
   return json({ ok: true });
 }

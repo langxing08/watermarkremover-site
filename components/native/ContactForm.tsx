@@ -26,6 +26,7 @@ export function ContactForm({ language }: { language?: string | null }) {
         body: JSON.stringify({
           email: String(data.get("email") ?? ""),
           message: String(data.get("message") ?? ""),
+          path: window.location.pathname,
         }),
       });
       const payload = (await res.json().catch(() => null)) as { ok?: boolean; detail?: string } | null;

@@ -712,6 +712,16 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
           </div>
         </div>
       )}
+      <div className="actions capability-actions tool-actions">
+        <button
+          type="button"
+          className={(phase === "report" ? "btn-outline" : "btn-primary") + " primary" + (metaDim ? " waiting" : "")}
+          data-tool-primary
+          onClick={startMetaRun}
+        >
+          {metaLabel}
+        </button>
+      </div>
       {phase === "report" && r && (
         <div className="editor" data-tool-output>
           <div className="file-strip">
@@ -822,16 +832,6 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
           </span>
         </div>
       )}
-      <div className="actions capability-actions tool-actions">
-        <button
-          type="button"
-          className={(phase === "report" ? "btn-outline" : "btn-primary") + " primary" + (metaDim ? " waiting" : "")}
-          data-tool-primary
-          onClick={startMetaRun}
-        >
-          {metaLabel}
-        </button>
-      </div>
       <p className={"status" + (statusBad ? " bad" : "")} role="status" aria-live="polite" data-tool-error={statusBad || undefined} data-tool-output={statusBad || undefined}>
         {status ?? ""}
       </p>

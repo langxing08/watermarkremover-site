@@ -5,6 +5,7 @@
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
+import MetadataReport from "./MetadataReport";
 import { Md } from "./md";
 import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -28,7 +29,12 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
         </div>
 
         <div className="hero-tool" id="tool">
-          <WatermarkEraser strings={t} examples={eraseExamples(t)} />
+          {/* The erase card and the metadata report share the hero, the same
+              composition as the home tool group: the page's copy tells the
+              visitor to erase the stamp and then check the file with the
+              metadata report, so the report tool sits directly at its foot. */}
+          <WatermarkEraser strings={t} examples={eraseExamples(t)} metadataHref="#tool" />
+          <MetadataReport strings={t} />
         </div>
 
         {content.sections?.map((s) => {

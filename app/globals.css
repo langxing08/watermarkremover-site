@@ -450,7 +450,7 @@ p { max-width: var(--measure); }
 .read { max-width: var(--measure); margin-inline: auto; }
 .workprint { grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr); }
 .article-lede { max-width: 840px; }
-.pagehead .read { max-width: 840px; }
+.pagehead .read { max-width: var(--measure); }
 .hero .lede { max-width: none; }
 .report-link { text-decoration: underline; text-underline-offset: 3px; }
 .dropzone .choose { cursor: pointer; }
