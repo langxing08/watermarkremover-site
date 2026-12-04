@@ -41,12 +41,12 @@ function VariantToolArticle({
       <SiteHeader config={config} route={route} />
       <main id="main">
         <article className="doc">
-          <header className="pagehead">
+          <div className="pagehead">
             <div className="read">
               <h1>{content.h1}</h1>
               {content.heroText ? <p className="article-lede">{renderCopy(content.heroText)}</p> : null}
             </div>
-          </header>
+          </div>
           <div className="hero-tool" id="tool">
             {tool === "erase" ? (
               <WatermarkEraser strings={t} variantPreset={route.path} examples={eraseExamples(t)} />
