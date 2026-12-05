@@ -6,11 +6,11 @@ import { fmt, bytesShort } from "./fmt";
 // a clean copy with those segments stripped bit-exactly (JPEG/PNG/WebP
 // segment surgery — the picture bytes are untouched). Nothing uploads.
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 
-const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
+export const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
 
 // A real camera sample with EXIF intact (CC0-licensed), so the report has
 // something honest to read — the same example pattern as the erase card.
@@ -533,7 +533,34 @@ function analyze(file: File, u8: Uint8Array): PhotoReport {
 
 // -- component --------------------------------------------------------------
 
-export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
+export default function MetadataReport({
+  strings: t,
+  hosted,
+  active = true,
+  hostFile,
+  onHostFile,
+  onHostClear,
+  onPickShared,
+  panelId,
+  tabId,
+}: {
+  strings: UiStrings;
+  // Hosted inside HomeToolCard (P25): no card chrome, no own empty dropzone;
+  // the host owns the one picker and hands files down through hostFile, so
+  // the same photo serves both modes without a second pick.
+  hosted?: boolean;
+  active?: boolean;
+  hostFile?: { file: File; key: number } | null;
+  onHostFile?: (file: File) => void;
+  onHostClear?: () => void;
+  onPickShared?: () => void;
+  // hosted inside the home card's switch: the pane presents as the tab panel
+  // the mode tab controls (role + aria-labelledby), so assistive tech — and
+  // QA's probe, which opens a tool in a closed tab panel by clicking its tab
+  // like a visitor would — can reach it from the default erase view.
+  panelId?: string;
+  tabId?: string;
+}) {
   const [phase, setPhase] = useState<"empty" | "ready" | "working" | "report">("empty");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [load, setLoad] = useState<Load | null>(null);
@@ -544,6 +571,8 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
   const [statusBad, setStatusBad] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  // The file this pane last adopted or pushed up (see the erase pane).
+  const lastFileRef = useRef<File | null>(null);
 
   const choose = useCallback((file: File) => {
     setPendingFile(file);
@@ -614,10 +643,19 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
     setStatusBad(false);
     setPhase("empty");
     if (fileRef.current) fileRef.current.value = "";
-  }, []);
+    // hosted: the host owns the shared file, so a reset empties the other
+    // mode's pane and brings the shared dropzone back
+    lastFileRef.current = null;
+    onHostClear?.();
+  }, [onHostClear]);
 
   const startMetaRun = useCallback(() => {
     if (phase === "empty") {
+      // hosted: the shared dropzone owns the one picker
+      if (hosted && onPickShared) {
+        onPickShared();
+        return;
+      }
       fileRef.current?.click();
       return;
     }
@@ -627,7 +665,7 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
       return;
     }
     void run();
-  }, [phase, resetTool, run]);
+  }, [phase, resetTool, run, hosted, onPickShared]);
 
   const doExport = useCallback(async () => {
     if (!load) return;
@@ -667,21 +705,55 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
         if (!response.ok) throw new Error(`http ${response.status}`);
         const blob = await response.blob();
         const name = example.src.split("/").pop() ?? "sample.jpg";
-        choose(new File([blob], name, { type: blob.type || "image/jpeg" }));
+        const file = new File([blob], name, { type: blob.type || "image/jpeg" });
+        // hosted: hand the sample to the shared host so the erase mode
+        // serves the same photo without a second pick
+        if (onHostFile) {
+          lastFileRef.current = file;
+          onHostFile(file);
+        }
+        choose(file);
       } catch {
         setStatus(t.errDecode);
         setStatusBad(true);
       }
     })();
-  }, [choose, t]);
+  }, [choose, t, onHostFile]);
+
+  // hosted: adopt the file the host's shared picker (or the erase pane)
+  // handed in; skip when this pane loaded it itself. A cleared host file
+  // resets this pane too.
+  useEffect(() => {
+    if (!hosted) return;
+    if (!hostFile) {
+      if (lastFileRef.current) {
+        lastFileRef.current = null;
+        resetTool();
+      }
+      return;
+    }
+    if (hostFile.file === lastFileRef.current) return;
+    lastFileRef.current = hostFile.file;
+    choose(hostFile.file);
+  }, [hosted, hostFile, choose, resetTool]);
 
   const r = load?.report;
   const metaLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.reportExportWorking : phase === "report" ? t.reportAnother : t.reportPrimary;
   const metaDim = phase === "working";
 
   return (
-    <div className="toolcard report-card" data-tool="metadata-report" data-capability="metadata-report" data-operation="device-read" data-state={phase === "report" ? "success" : statusBad ? "error" : phase}>
-      {phase === "empty" && (
+    <div
+      hidden={!active}
+      id={panelId}
+      role={panelId ? "tabpanel" : undefined}
+      aria-labelledby={tabId}
+      className={hosted ? "tool-surface report-card" : "toolcard report-card"}
+      data-tool="metadata-report"
+      data-capability="metadata-report"
+      data-operation="device-read"
+      data-state={phase === "report" ? "success" : statusBad ? "error" : phase}
+    >
+      {phase === "empty" && !hosted && (
         <div
           className={"dropzone small" + (dragOver ? " dragover" : "")}
           onDragOver={(e) => {
@@ -708,7 +780,7 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
         <div className="editor">
           <div className="file-strip">
             <span className="file-name">{pendingFile.name}</span>
-            <button type="button" className="linklike" onClick={() => fileRef.current?.click()}>{t.reportChangePhoto}</button>
+            <button type="button" className="linklike" onClick={hosted && onPickShared ? onPickShared : () => fileRef.current?.click()}>{t.reportChangePhoto}</button>
           </div>
         </div>
       )}
@@ -735,7 +807,7 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
             <button
               type="button"
               className="linklike"
-              onClick={() => fileRef.current?.click()}
+              onClick={hosted && onPickShared ? onPickShared : () => fileRef.current?.click()}
             >
               {t.changePhoto}
             </button>
@@ -845,7 +917,13 @@ export default function MetadataReport({ strings: t }: { strings: UiStrings }) {
         data-tool-input="source"
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) choose(f);
+          if (!f) return;
+          // hosted: the host owns the shared file (the other mode follows)
+          if (onHostFile) {
+            lastFileRef.current = f;
+            onHostFile(f);
+          }
+          choose(f);
         }}
       />
     </div>

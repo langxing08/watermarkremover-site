@@ -20,7 +20,7 @@ export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }
   const trySample = () => {
     window.dispatchEvent(new CustomEvent(SAMPLE_EVENT, { detail: { src: SAMPLE_SRC } }));
     document
-      .querySelector('.toolcard[data-capability="erase-watermark"]')
+      .querySelector('[data-capability="erase-watermark"]')
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   return (

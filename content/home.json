@@ -17,11 +17,6 @@
  ],
  "sections": [
   {
-   "id": "tool",
-   "title": "The tool",
-   "body": "Drop in a photo, mark the watermark by auto-detect or brush, and an on-device inpainting model rebuilds the area under the mark. The same page reads a photo's EXIF, GPS and C2PA metadata and exports a clean copy with all of it stripped, pixels untouched. Details on what stays on your device: [the privacy page](/privacy/)."
-  },
-  {
    "id": "how-it-works",
    "title": "How it works",
    "body": "Four steps, all of them on your device.",

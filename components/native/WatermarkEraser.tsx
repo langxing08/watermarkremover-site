@@ -125,6 +125,15 @@ export default function WatermarkEraser({
   examples = [],
   metadataHref,
   variantPreset,
+  hosted,
+  active = true,
+  hostFile,
+  onHostFile,
+  onHostClear,
+  onPickShared,
+  onRequestMetadata,
+  panelId,
+  tabId,
 }: {
   strings: UiStrings;
   examples?: ToolExample[];
@@ -132,8 +141,29 @@ export default function WatermarkEraser({
   // Inert by design: names the variant page the tool is mounted on
   // (data attribute only). The state machine is shared with home, untouched.
   variantPreset?: string;
+  // Hosted inside HomeToolCard (P25): no card chrome, no own empty dropzone;
+  // the host owns the one picker and hands files down through hostFile, so
+  // the same photo serves both modes without a second pick.
+  hosted?: boolean;
+  active?: boolean;
+  hostFile?: { file: File; key: number } | null;
+  onHostFile?: (file: File) => void;
+  onHostClear?: () => void;
+  onPickShared?: () => void;
+  // hosted: the result's metadata hand-off switches the host's mode in place
+  onRequestMetadata?: () => void;
+  // hosted inside the home card's switch: the pane presents as the tab panel
+  // the mode tab controls (role + aria-labelledby), so assistive tech — and
+  // QA's probe, which opens a tool in a closed tab panel by clicking its tab
+  // like a visitor would — can reach it from the default erase view.
+  panelId?: string;
+  tabId?: string;
 }) {
   const t = strings;
+  // The file this pane last adopted or pushed up: the host's key may change
+  // for the same File object (this pane's own pick), and re-adopting it
+  // would restart the flow and drop the suggested mask.
+  const lastFileRef = useRef<File | null>(null);
   const [phase, setPhase] = useState<Phase>("empty");
   const [tool, setTool] = useState<PaintTool>("brush");
   const [brushDisplay, setBrushDisplay] = useState(36);
@@ -768,6 +798,13 @@ export default function WatermarkEraser({
         const response = await fetch(example.src);
         if (!response.ok) throw new Error(`http ${response.status}`);
         const blob = await response.blob();
+        // hosted: hand the sample to the shared host so the metadata mode
+        // serves the same photo without a second pick
+        if (onHostFile) {
+          const file = new File([blob], name, { type: blob.type || "image/png" });
+          lastFileRef.current = file;
+          onHostFile(file);
+        }
         applyImage(await createImageBitmap(blob), name, blob.size);
         paintSuggestedMask();
       } catch {
@@ -783,7 +820,7 @@ export default function WatermarkEraser({
         image.src = example.src;
       }
     })();
-  }, [applyImage, commitOp, t, maskBounds]);
+  }, [applyImage, commitOp, t, maskBounds, onHostFile]);
 
   const holdGuardRef = useRef(false);
   const holdPrevRef = useRef(false);
@@ -1468,10 +1505,19 @@ export default function WatermarkEraser({
     setEngineNote(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
     pendingFileRef.current = null;
-  }, [ensureScratch]);
+    // hosted: the host owns the shared file, so Start over empties the other
+    // mode's pane and brings the shared dropzone back
+    lastFileRef.current = null;
+    onHostClear?.();
+  }, [ensureScratch, onHostClear]);
 
   const startRun = useCallback(() => {
     if (phase === "empty") {
+      // hosted: the shared dropzone owns the one picker
+      if (hosted && onPickShared) {
+        onPickShared();
+        return;
+      }
       setPickerOpen(true);
       fileInputRef.current?.click();
       return;
@@ -1482,7 +1528,7 @@ export default function WatermarkEraser({
       return;
     }
     void run();
-  }, [phase, startOver, run]);
+  }, [phase, startOver, run, hosted, onPickShared]);
 
   // the empty-phase box is a <label> for the file input at the bottom of the
   // card: one native picker path serves a click anywhere in the box and the
@@ -1496,6 +1542,23 @@ export default function WatermarkEraser({
     return () => window.removeEventListener("resize", onResize);
   }, [drawView]);
 
+  // hosted: adopt the file the host's shared picker (or the other mode's
+  // pane) handed in; skip when this pane loaded it itself. A cleared host
+  // file resets this pane too, so Start over empties both modes at once.
+  useEffect(() => {
+    if (!hosted) return;
+    if (!hostFile) {
+      if (lastFileRef.current) {
+        lastFileRef.current = null;
+        startOver();
+      }
+      return;
+    }
+    if (hostFile.file === lastFileRef.current) return;
+    lastFileRef.current = hostFile.file;
+    void loadFile(hostFile.file);
+  }, [hosted, hostFile, loadFile, startOver]);
+
   const showOriginal = toggleOriginal && phase === "done";
   const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
@@ -1504,8 +1567,19 @@ export default function WatermarkEraser({
   // the visitor decides to hand over a photo — one bounded card, one picker.
   return (
     <>
-      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark" data-variant-preset={variantPreset}>
-      {phase === "empty" && (
+      <div
+        hidden={!active}
+        id={panelId}
+        role={panelId ? "tabpanel" : undefined}
+        aria-labelledby={tabId}
+        className={hosted ? "tool-surface" : "toolcard"}
+        data-capability="erase-watermark"
+        data-operation="device-inpaint"
+        data-state={phase === "done" ? "success" : statusBad ? "error" : phase}
+        data-tool="erase-watermark"
+        data-variant-preset={variantPreset}
+      >
+      {phase === "empty" && !hosted && (
         <div className="empty-wrap">
           <label
             htmlFor={pickerId}
@@ -1567,7 +1641,7 @@ export default function WatermarkEraser({
                 flow, so the duplicate photo switcher folds away — one action
                 per destination keeps the loop inside its control budget */}
             {phase !== "done" && (
-              <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
+              <button type="button" className="linklike" onClick={hosted && onPickShared ? onPickShared : () => fileInputRef.current?.click()}>{t.changePhoto}</button>
             )}
           </div>
           {/* the primary leads the loop in every phase: inputs, start, then
@@ -1755,7 +1829,20 @@ export default function WatermarkEraser({
               </div>
               {metadataHref && (
                 <p className="cleared-note">
-                  {t.clearedNote} <a href={metadataHref}>{t.clearedLink}</a>
+                  {t.clearedNote}{" "}
+                  <a
+                    href={metadataHref}
+                    onClick={
+                      hosted && onRequestMetadata
+                        ? (e) => {
+                            e.preventDefault();
+                            onRequestMetadata();
+                          }
+                        : undefined
+                    }
+                  >
+                    {t.clearedLink}
+                  </a>
                 </p>
               )}
             </div>
@@ -1804,7 +1891,13 @@ export default function WatermarkEraser({
         onChange={(e) => {
           const file = e.target.files?.[0];
           setPickerOpen(false);
-          if (file) void loadFile(file);
+          if (!file) return;
+          // hosted: the host owns the shared file (the other mode follows)
+          if (onHostFile) {
+            lastFileRef.current = file;
+            onHostFile(file);
+          }
+          void loadFile(file);
         }}
       />
       </div>

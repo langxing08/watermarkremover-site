@@ -80,6 +80,9 @@ export type UiStrings = {
   compareSliderHint: string;
   homeTrySample: string;
   homeSampleCredit: string;
+  homeModeErase: string;
+  homeModeMetadata: string;
+  homeModeGroup: string;
   download: string;
   exportJpg: string;
   fixMore: string;
@@ -274,7 +277,10 @@ export const enUS: UiStrings = {
   compareSliderHint: "Drag to compare the original with the clean copy — arrow keys work too",
   homeTrySample: "Try this sample",
   homeSampleCredit:
-    "Sample photo — this site's own CC0 test image, free for any use. The clean copy was erased by this site's own on-device model.",
+    "The clean copy is a real run of this site's on-device model on the CC0 sample shown — nothing staged.",
+  homeModeErase: "Remove a watermark",
+  homeModeMetadata: "Check metadata",
+  homeModeGroup: "Tool mode",
   download: "Download result",
   exportJpg: "Export clean copy",
   fixMore: "Fix more areas",

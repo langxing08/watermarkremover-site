@@ -1,11 +1,11 @@
-// Home — hero + the eraser toolcard, then the approved copy's sections in
-// its array order. The #tool section below the hero hosts the site's second
-// real tool, the metadata report, as the quieter secondary toolcard; the
-// eraser's cleared-copy hands off to it on this page (metadataHref="#tool").
+// Home — hero + the one tool card, then the approved copy's sections in its
+// array order. The card is the page's #tool anchor and hosts both jobs: the
+// eraser by default, the metadata report behind the in-card switch. One
+// card, one upload box (owner call 2026-12-05); the eraser's cleared-copy
+// hands off to the metadata mode on this page.
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import WatermarkEraser from "./WatermarkEraser";
-import MetadataReport from "./MetadataReport";
+import HomeToolCard from "./HomeToolCard";
 import HomeSampleCompare from "./HomeSampleCompare";
 import LastUpdated from "../site/LastUpdated";
 import { Md } from "./md";
@@ -42,27 +42,12 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             <h1>{content.h1}</h1>
             {heroLead && <Md text={heroLead} className="lede" />}
           </div>
-          <WatermarkEraser strings={t} examples={examples} metadataHref="#tool" />
+          <HomeToolCard strings={t} examples={examples} />
           <HomeSampleCompare strings={t} />
           {heroRest && <Md text={heroRest} className="hero-rest" />}
         </section>
 
         {content.sections?.map((s) => {
-          if (s.id === "tool") {
-            return (
-              <section className="section" id={s.id} key={s.id}>
-                {(s.title || s.body) && (
-                  <div className="read">
-                    <h2>{s.title}</h2>
-                    {s.body && <Md text={s.body} className="body-md" />}
-                  </div>
-                )}
-                <div className="secondary-tool">
-                  <MetadataReport strings={t} />
-                </div>
-              </section>
-            );
-          }
           if (s.id === "how-it-works") {
             return (
               <section className="section" id="how-it-works" key={s.id}>
@@ -105,7 +90,20 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                       {caseMedia[i] ? (
                         <figure className="case-media">
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
-                          <figcaption>{caseMedia[i]!.caption}</figcaption>
+                          <figcaption>
+                            {caseMedia[i]!.caption}
+                            {i === 3 && (
+                              <span className="photo-credit">
+                                Photo:{" "}
+                                <a href="https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg">
+                                  Smokeonthewater / Wikimedia Commons
+                                </a>
+                                ,{" "}
+                                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+                                , cropped and downscaled for this page.
+                              </span>
+                            )}
+                          </figcaption>
                         </figure>
                       ) : (
                         /* no photo for this card: one inline single-stroke icon
