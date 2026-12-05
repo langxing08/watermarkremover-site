@@ -11,7 +11,7 @@
 // unreachable. What stays: the contact form and product analytics, both
 // stored in D1 (binding DB). Nothing here talks to ShipSite.
 
-import { json, randomHex, rateLimit, visitorKey } from "./util.mjs";
+import { ensureEventsTable, json, randomHex, rateLimit, visitorKey } from "./util.mjs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -122,6 +122,22 @@ async function eventsRoute(request, env) {
       .bind(`evt_${randomHex(8)}`, name, path, propsText, new Date().toISOString())
       .run();
   } catch (error) {
+    // A freshly provisioned database (the build check's clean-checkout local
+    // D1, a brand-new environment) has no schema yet: create the events table
+    // once and retry, so the page_view funnel records without depending on
+    // out-of-band migration state.
+    if (/no such table/i.test(String(error?.message ?? ""))) {
+      try {
+        await ensureEventsTable(env);
+        await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+          .bind(`evt_${randomHex(8)}`, name, path, propsText, new Date().toISOString())
+          .run();
+        return json({ ok: true });
+      } catch (retryError) {
+        console.error(`event_store_failed_after_schema: ${retryError?.message ?? retryError}`);
+        return json({ error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" }, 503);
+      }
+    }
     console.error(`event_store_failed: ${error?.message ?? error}`);
     return json({ error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" }, 503);
   }
