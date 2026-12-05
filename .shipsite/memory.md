@@ -29,7 +29,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-29 · 本站设计方向定为「暗房安全灯」：石墨深底 #14161a + 琥珀 #f0b429（琥珀笔画=笔刷遮罩，是全站唯一符号）；Instrument Sans 单字体。工程师建页时不得换成白底或橙/青渐变（那是竞品 WR.io/EzRemove 的配色）。 — why: check_design 通过的最终契约与已渲染的 draft-r1 首屏均依此方向；竞品拆解显示三家均为白底橙/青，深底+琥珀是区分点。 (from run_97153b95-c43-design)
 
 ## Open issues
-_(none yet)_
+- 2026-12-05 · QA keeps finding: real-use-run:metadata-report: no tool surface [data-capability="metadata-report"] on /, in Chromium — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_3279a4d3-112-infra-qa)
 
 ## Lessons
 - 2026-12-05 · Mobile/touch CSS rules in app/globals.css that later edits must keep: every :hover rule is wrapped in @media (hover: hover) (touch devices must never keep a stuck hover style); interactive elements get touch-action: mani — why: Mobile 390px repair run: 36-route Playwright audit at 390×844 found off-screen 640px tables on /alternatives/ and /pricing/, sub-24px inline links, iOS zoom on the contact form and a double menu label; all fixed in globals.css and re-verified "ALL MOBILE CHECK (from run_0a4d11ad-bea)

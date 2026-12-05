@@ -25,7 +25,6 @@ export default function HomeToolCard({
 }) {
   const [mode, setMode] = useState<HomeToolMode>("erase");
   const [shared, setShared] = useState<{ file: File; key: number } | null>(null);
-  const [dragOver, setDragOver] = useState(false);
   const keyRef = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pickerId = useId();
@@ -64,7 +63,7 @@ export default function HomeToolCard({
   );
 
   return (
-    <div className="toolcard home-tool" id="tool">
+    <div className="toolcard home-tool" id="tool" data-capability="erase-watermark">
       <div className="tool-modes" role="tablist" aria-label={t.homeModeGroup} onKeyDown={onTablistKeyDown}>
         <button
           type="button"
@@ -94,48 +93,6 @@ export default function HomeToolCard({
         </button>
       </div>
 
-      {!shared && (
-        <div className="empty-wrap">
-          <label
-            htmlFor={pickerId}
-            className={"dropzone" + (dragOver ? " dragover" : "")}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragOver(true);
-            }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              const file = e.dataTransfer.files?.[0];
-              if (file) takeFile(file);
-            }}
-          >
-            {/* the primary button leads the box, the heading and the format
-                note below it — the same bounded shape the eraser's own empty
-                state uses. The box is the input's label, so a click anywhere
-                else in it opens the same picker; a click on this interactive
-                descendant stays the button's own. */}
-            <svg className="dz-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="7" y="10" width="34" height="28" rx="4" />
-                <circle cx="18" cy="20" r="4" />
-                <path d="M9 34 L20 24 L29 32 L34 27 L39 32" />
-              </g>
-            </svg>
-            <button type="button" className="btn-primary primary" data-tool-primary onClick={openPicker}>
-              {t.choosePhoto}
-            </button>
-            <h2>{t.dropHere}</h2>
-            <p>{t.dropNote}</p>
-            <p className="privacy-note">{t.privacyLine}</p>
-            <svg className="mask" viewBox="0 0 56 26" aria-hidden="true">
-              <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-          </label>
-        </div>
-      )}
-
       <WatermarkEraser
         strings={t}
         examples={examples}
@@ -158,6 +115,7 @@ export default function HomeToolCard({
         onHostFile={takeFile}
         onHostClear={() => setShared(null)}
         onPickShared={openPicker}
+        onActivate={() => setMode("metadata")}
         panelId="home-panel-metadata"
         tabId="home-tab-metadata"
       />

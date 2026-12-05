@@ -38,6 +38,7 @@ export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }
         <figcaption className="home-compare-credit">{t.homeSampleCredit}</figcaption>
       </figure>
       <div className="home-compare-side">
+        <p className="home-compare-note">{t.homeCompareNote}</p>
         <button type="button" className="btn-primary primary" data-shipsite-try-sample onClick={trySample}>
           {t.homeTrySample}
         </button>

@@ -51,14 +51,18 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
                 {sec.body ? (
                   <Md className="section-body" text={sec.body} />
                 ) : null}
-                <ul className="points">
-                  {(sec.items ?? []).map((p) => (
-                    <li key={p.title}>
-                      <h3>{p.title}</h3>
-                      <Md text={p.body ?? ""} />
-                    </li>
-                  ))}
-                </ul>
+                <div className="dtable-wrap">
+                  <table className="dtable contact-topics">
+                    <tbody>
+                      {(sec.items ?? []).map((p) => (
+                        <tr key={p.title}>
+                          <th scope="row">{p.title}</th>
+                          <td>{p.body ? <Md text={p.body ?? ""} /> : null}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </section>
             );
           }

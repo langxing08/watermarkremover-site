@@ -1579,7 +1579,14 @@ export default function WatermarkEraser({
         data-tool="erase-watermark"
         data-variant-preset={variantPreset}
       >
-      {phase === "empty" && !hosted && (
+      {/* hosted too: the empty state's dropzone (the primary button inside
+          the dashed box) is the erase pane's own entry, so the pane QA and
+          the visitor see IS the tool — inputs, start button and samples in
+          one bounded surface. The box is the input's label, so a click
+          anywhere else in it opens the same picker; a click on this
+          interactive descendant stays the button's own, and startRun opens
+          that one input. */}
+      {phase === "empty" && (
         <div className="empty-wrap">
           <label
             htmlFor={pickerId}
@@ -1593,7 +1600,13 @@ export default function WatermarkEraser({
               e.preventDefault();
               setDragOver(false);
               const file = e.dataTransfer.files?.[0];
-              if (file) void loadFile(file);
+              if (!file) return;
+              // hosted: the host owns the shared file (the other mode follows)
+              if (onHostFile) {
+                lastFileRef.current = file;
+                onHostFile(file);
+              }
+              void loadFile(file);
             }}
           >
             {/* the primary button leads the box: glyph above it, the heading
@@ -1656,10 +1669,11 @@ export default function WatermarkEraser({
               {primaryLabel}
             </button>
           </div>
-          {/* done phase hides the editing canvas: the result figure below is
-              the same pixels, and the loop has to fit one 1440x900 screen
-              (route-1 tool-loop-needs-scroll) */}
-          {phase !== "done" && (
+          {/* editing keeps the mask canvas; working hides it — the progress
+              panel takes its place directly under the start button, inside
+              the first screen's fold (route-1 progress-feedback: the wait
+              must be visible without scrolling) */}
+          {phase === "editing" && (
           <div className="canvas-wrap">
             <canvas
               ref={viewRef}

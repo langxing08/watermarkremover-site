@@ -152,6 +152,19 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           );
         })}
 
+        {content.closing?.text || content.closing?.cta ? (
+          <section className="section guide-close" aria-label="Next step">
+            <div className="read">
+              {content.closing.text ? <p>{content.closing.text}</p> : null}
+              {content.closing.cta ? (
+                <a className="btn-primary primary" href={content.closing.cta.href}>
+                  {content.closing.cta.label}
+                </a>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
         <div className="read">
           <LastUpdated content={content} />
         </div>

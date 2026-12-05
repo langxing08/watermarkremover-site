@@ -26,8 +26,8 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
         </div>
 
         {content.sections?.map((s) => {
-          if (s.id === "what-works") {
-            const two = (s.steps?.length ?? 0) === 2;
+          if (s.steps) {
+            const two = s.steps.length === 2;
             return (
               <section className="section" id={s.id} key={s.id}>
                 <div className="read">

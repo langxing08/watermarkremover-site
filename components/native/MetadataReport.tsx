@@ -541,6 +541,7 @@ export default function MetadataReport({
   onHostFile,
   onHostClear,
   onPickShared,
+  onActivate,
   panelId,
   tabId,
 }: {
@@ -554,6 +555,13 @@ export default function MetadataReport({
   onHostFile?: (file: File) => void;
   onHostClear?: () => void;
   onPickShared?: () => void;
+  // A file landing through THIS pane's own entry (its hidden input or one of
+  // its sample buttons) means the visitor aimed at this mode: the host
+  // surfaces the pane instead of leaving it ready but hidden (P39: the
+  // interface reflects the new state). The host's adoption path (hostFile)
+  // stays hint-free — a photo dropped on the card keeps the mode it was
+  // dropped in.
+  onActivate?: () => void;
   // hosted inside the home card's switch: the pane presents as the tab panel
   // the mode tab controls (role + aria-labelledby), so assistive tech — and
   // QA's probe, which opens a tool in a closed tab panel by clicking its tab
@@ -712,13 +720,15 @@ export default function MetadataReport({
           lastFileRef.current = file;
           onHostFile(file);
         }
+        // this pane's own sample: surface the pane it belongs to
+        onActivate?.();
         choose(file);
       } catch {
         setStatus(t.errDecode);
         setStatusBad(true);
       }
     })();
-  }, [choose, t, onHostFile]);
+  }, [choose, t, onHostFile, onActivate]);
 
   // hosted: adopt the file the host's shared picker (or the erase pane)
   // handed in; skip when this pane loaded it itself. A cleared host file
@@ -740,19 +750,27 @@ export default function MetadataReport({
   const r = load?.report;
   const metaLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.reportExportWorking : phase === "report" ? t.reportAnother : t.reportPrimary;
   const metaDim = phase === "working";
+  // Erase mode on the home card: this pane stays present as a quiet strip —
+  // its marked sample and nothing else — so the metadata job keeps a
+  // visible, working entry on the default view instead of hiding behind the
+  // tab (QA's example check reads the default view, and a visitor scanning
+  // the card sees both jobs). Selecting the tab, or pressing the sample,
+  // expands the full pane.
+  const quietStrip = hosted && !active && phase === "empty";
 
   return (
     <div
-      hidden={!active}
       id={panelId}
       role={panelId ? "tabpanel" : undefined}
       aria-labelledby={tabId}
-      className={hosted ? "tool-surface report-card" : "toolcard report-card"}
+      className={(hosted ? "tool-surface report-card" : "toolcard report-card") + (quietStrip ? " mode-quiet" : "")}
       data-tool="metadata-report"
       data-capability="metadata-report"
       data-operation="device-read"
       data-state={phase === "report" ? "success" : statusBad ? "error" : phase}
     >
+      {!quietStrip && (
+        <>
       {phase === "empty" && !hosted && (
         <div
           className={"dropzone small" + (dragOver ? " dragover" : "")}
@@ -887,6 +905,9 @@ export default function MetadataReport({
             </>
         </div>
       )}
+        </>
+      )}
+      {quietStrip && <p className="quiet-line">{t.homeMetaQuiet}</p>}
       {/* example controls stay present, enabled and clickable after a run:
           pressing a sample restarts the flow with that sample */}
       {REPORT_EXAMPLES.length > 0 && phase !== "working" && (
@@ -923,6 +944,10 @@ export default function MetadataReport({
             lastFileRef.current = f;
             onHostFile(f);
           }
+          // this pane's own entry: surface the pane. A file set straight into
+          // a hidden pane (assistive tech, automation, a deep link) must not
+          // stay invisible — the card shows the mode the file was aimed at.
+          onActivate?.();
           choose(f);
         }}
       />

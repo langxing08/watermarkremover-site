@@ -36,6 +36,13 @@ function VariantToolArticle({
   const sections = (content.sections ?? []) as GuideSection[];
   const faq = (content.faq ?? []) as GuideFaq[];
   const ctas = (content.ctas ?? []) as GuideCta[];
+  // The approved lede runs long; its first sentence stays above the tool and
+  // the rest moves below it (moved, not cut — the page keeps its word target),
+  // so the first screen is headline + one sentence + the working tool.
+  const heroText = content.heroText ?? "";
+  const cut = heroText.indexOf(". ");
+  const heroLead = cut > 0 ? heroText.slice(0, cut + 1) : heroText;
+  const heroRest = cut > 0 ? heroText.slice(cut + 2) : "";
   return (
     <div className="page">
       <SiteHeader config={config} route={route} />
@@ -44,7 +51,7 @@ function VariantToolArticle({
           <div className="pagehead">
             <div className="read">
               <h1>{content.h1}</h1>
-              {content.heroText ? <p className="article-lede">{renderCopy(content.heroText)}</p> : null}
+              {heroLead ? <p className="article-lede">{renderCopy(heroLead)}</p> : null}
             </div>
           </div>
           <div className="hero-tool" id="tool">
@@ -54,6 +61,7 @@ function VariantToolArticle({
               <MetadataReport strings={t} />
             )}
           </div>
+          {heroRest ? <p className="hero-rest">{renderCopy(heroRest)}</p> : null}
           <div className="doc-body">
             {sections.map((section) => (
               <section key={section.id} id={section.id} className="doc-section">

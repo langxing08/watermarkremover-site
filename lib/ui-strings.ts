@@ -80,6 +80,8 @@ export type UiStrings = {
   compareSliderHint: string;
   homeTrySample: string;
   homeSampleCredit: string;
+  homeCompareNote: string;
+  homeMetaQuiet: string;
   homeModeErase: string;
   homeModeMetadata: string;
   homeModeGroup: string;
@@ -278,6 +280,8 @@ export const enUS: UiStrings = {
   homeTrySample: "Try this sample",
   homeSampleCredit:
     "The clean copy is a real run of this site's on-device model on the CC0 sample shown — nothing staged.",
+  homeCompareNote:
+    "The CC0 sample with its date stamp on one side, the clean copy the on-device eraser rebuilt from it on the other — drag the handle to sweep between them.",
   homeModeErase: "Remove a watermark",
   homeModeMetadata: "Check metadata",
   homeModeGroup: "Tool mode",
@@ -352,7 +356,9 @@ export const enUS: UiStrings = {
   examplesCredit:
     "Sample photos: this site's own test images, dedicated to the public domain (CC0) — free for any use.",
   reportExamplesCredit:
-    "Sample photo — a real camera shot with the EXIF block intact: the report reads its GPS, lens and timestamps straight from the file. Same CC0 licence as the samples above.",
+    "Sample photo — a real camera shot with its EXIF intact: the report reads GPS, lens and timestamps straight from the file. Dedicated to the public domain (CC0).",
+  homeMetaQuiet:
+    "Or read the metadata a photo carries — this sample opens that mode:",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
   cloudRefineCta: "Learn about cloud refine",

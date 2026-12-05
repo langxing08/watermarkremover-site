@@ -1,49 +1,49 @@
 {
-  "title": "Gemini Watermark Remover — SynthID Marks & Metadata, Free",
-  "description": "Gemini's images carry Google's invisible SynthID mark. Understand what that means, remove visible marks and strip metadata free — in your browser, at original resolution.",
-  "h1": "Gemini watermark remover",
-  "heroText": "Images generated with Gemini carry [SynthID](https://deepmind.google/technologies/synthid/) — Google DeepMind's invisible watermark, woven into the pixels rather than drawn on top. This page explains what that means for a downloaded image, removes any visible mark a surface added, and strips the file's metadata — free, in your browser. Only an optional paid cloud refine sends a file to our server.",
-  "ctas": [
-    {
-      "label": "Remove the watermark now",
-      "href": "#tool",
-      "primary": true
-    },
-    {
-      "label": "More on SynthID",
-      "href": "/synthid-remover/",
-      "primary": false
-    }
-  ],
-  "sections": [
-    {
-      "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "SynthID is a pattern embedded across the image data: invisible to the eye, detectable by Google's own detectors, designed to survive cropping, compression and moderate edits. There is no visible stamp on a Gemini download — marks on your copy come from screenshots or app overlays. What SynthID is and how it behaves is documented by [Google DeepMind](https://deepmind.google/technologies/synthid/)."
-    },
-    {
-      "id": "how-to-remove-it",
-      "title": "How to clean it here",
-      "body": "1. Drop the image in.\n2. For a visible mark: auto-detect or brush, run the on-device repair.\n3. Read the report, then export the clean copy — metadata stripped, pixels at original resolution."
-    },
-    {
-      "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "An invisible watermark is a different problem from a visible stamp: this tool repairs pixels and strips metadata, but it does not attempt to defeat SynthID's embedded pattern, and no honest tool should claim guaranteed removal of it. Copies already shared keep whatever they carry."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Can a browser tool remove SynthID?",
-      "answer": "SynthID is woven into the pixel data and built to survive edits, so no tool can honestly promise to strip it while keeping the picture intact. What this page does honestly: remove visible marks, strip metadata, and explain the limit."
-    },
-    {
-      "question": "Does the clean export add any watermark?",
-      "answer": "No — exports write no new tags and no new marks. What you download is your pixels, at original resolution."
-    },
-    {
-      "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
-    }
-  ]
+ "title": "Gemini Watermark Remover — SynthID Marks & Metadata, Free",
+ "description": "Gemini's images carry Google's invisible SynthID mark. Understand what that means, remove visible marks and strip metadata free — in your browser, at original resolution.",
+ "h1": "Gemini watermark remover",
+ "heroText": "Images generated with Gemini carry [SynthID](https://deepmind.google/technologies/synthid/) — Google DeepMind's invisible watermark, woven into the pixels rather than drawn on top. This page explains what that means for a downloaded image, removes any visible mark a surface added, and strips the file's metadata — free, in your browser. Only an optional paid cloud refine sends a file to our server.",
+ "ctas": [
+  {
+   "label": "Choose a photo first",
+   "href": "#tool",
+   "primary": true
+  },
+  {
+   "label": "More on SynthID",
+   "href": "/synthid-remover/",
+   "primary": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "what-the-mark-is",
+   "title": "What is on the file",
+   "body": "SynthID is a pattern embedded across the image data: invisible to the eye, detectable by Google's own detectors, designed to survive cropping, compression and moderate edits. There is no visible stamp on a Gemini download — marks on your copy come from screenshots or app overlays. What SynthID is and how it behaves is documented by [Google DeepMind](https://deepmind.google/technologies/synthid/)."
+  },
+  {
+   "id": "how-to-remove-it",
+   "title": "How to clean it here",
+   "body": "1. Drop the image in.\n2. For a visible mark: auto-detect or brush, run the on-device repair.\n3. Read the report, then export the clean copy — metadata stripped, pixels at original resolution."
+  },
+  {
+   "id": "limits",
+   "title": "What this can and cannot do",
+   "body": "An invisible watermark is a different problem from a visible stamp: this tool repairs pixels and strips metadata, but it does not attempt to defeat SynthID's embedded pattern, and no honest tool should claim guaranteed removal of it. Copies already shared keep whatever they carry."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Can a browser tool remove SynthID?",
+   "answer": "SynthID is woven into the pixel data and built to survive edits, so no tool can honestly promise to strip it while keeping the picture intact. What this page does honestly: remove visible marks, strip metadata, and explain the limit."
+  },
+  {
+   "question": "Does the clean export add any watermark?",
+   "answer": "No — exports write no new tags and no new marks. What you download is your pixels, at original resolution."
+  },
+  {
+   "question": "Is it free?",
+   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+  }
+ ]
 }

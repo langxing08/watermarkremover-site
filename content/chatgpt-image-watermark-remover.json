@@ -1,45 +1,45 @@
 {
-  "title": "ChatGPT Image Watermark Remover — Clean Copies, Free",
-  "description": "ChatGPT images carry C2PA metadata and sometimes a mark from the surface you saved them from. Strip the metadata and remove marks free — in your browser, no sign-up.",
-  "h1": "ChatGPT image watermark remover",
-  "heroText": "Images you save from ChatGPT carry provenance metadata — C2PA content credentials — and, when they passed through a screenshot or a shared preview, sometimes a visible mark too. This page strips the metadata and removes visible marks, free, in your browser, at original resolution. Only an optional paid cloud refine sends a file to our server.",
-  "ctas": [
-    {
-      "label": "Remove the watermark now",
-      "href": "#tool",
-      "primary": true
-    },
-    {
-      "label": "Remove the metadata too",
-      "href": "/remove-chatgpt-metadata/",
-      "primary": false
-    }
-  ],
-  "sections": [
-    {
-      "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "The metadata is a signed manifest bound to the pixels: which tool generated the image, and its edit history. It is invisible, but viewers and platforms that read [content credentials](https://contentcredentials.org/) can display it. A visible mark is different — overlay pixels stamped by the surface you saved from."
-    },
-    {
-      "id": "how-to-remove-it",
-      "title": "How to clean it here",
-      "body": "For metadata only: drop the file in, review the report, export the clean copy — nothing to mask.\n\nFor a visible mark: auto-detect or brush over it, run the on-device repair, download the clean PNG or JPEG."
-    },
-    {
-      "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "The clean export carries no provenance tags and no new EXIF. Rebuilding a marked area is a pixel-level repair: smooth areas come out seamless, intricate texture deserves a full-zoom check."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Why does my ChatGPT image have a badge on it?",
-      "answer": "That badge was added after generation — by the app you viewed it in, a screenshot, or a share card. ChatGPT's own files carry their identity in metadata, not pixels; this tool removes both kinds."
-    },
-    {
-      "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
-    }
-  ]
+ "title": "ChatGPT Image Watermark Remover — Clean Copies, Free",
+ "description": "ChatGPT images carry C2PA metadata and sometimes a mark from the surface you saved them from. Strip the metadata and remove marks free — in your browser, no sign-up.",
+ "h1": "ChatGPT image watermark remover",
+ "heroText": "Images you save from ChatGPT carry provenance metadata — C2PA content credentials — and, when they passed through a screenshot or a shared preview, sometimes a visible mark too. This page strips the metadata and removes visible marks, free, in your browser, at original resolution. Only an optional paid cloud refine sends a file to our server.",
+ "ctas": [
+  {
+   "label": "Choose a photo first",
+   "href": "#tool",
+   "primary": true
+  },
+  {
+   "label": "Remove the metadata too",
+   "href": "/remove-chatgpt-metadata/",
+   "primary": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "what-the-mark-is",
+   "title": "What is on the file",
+   "body": "The metadata is a signed manifest bound to the pixels: which tool generated the image, and its edit history. It is invisible, but viewers and platforms that read [content credentials](https://contentcredentials.org/) can display it. A visible mark is different — overlay pixels stamped by the surface you saved from."
+  },
+  {
+   "id": "how-to-remove-it",
+   "title": "How to clean it here",
+   "body": "For metadata only: drop the file in, review the report, export the clean copy — nothing to mask.\n\nFor a visible mark: auto-detect or brush over it, run the on-device repair, download the clean PNG or JPEG."
+  },
+  {
+   "id": "limits",
+   "title": "What this can and cannot do",
+   "body": "The clean export carries no provenance tags and no new EXIF. Rebuilding a marked area is a pixel-level repair: smooth areas come out seamless, intricate texture deserves a full-zoom check."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Why does my ChatGPT image have a badge on it?",
+   "answer": "That badge was added after generation — by the app you viewed it in, a screenshot, or a share card. ChatGPT's own files carry their identity in metadata, not pixels; this tool removes both kinds."
+  },
+  {
+   "question": "Is it free?",
+   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+  }
+ ]
 }

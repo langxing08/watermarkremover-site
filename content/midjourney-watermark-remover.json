@@ -1,49 +1,49 @@
 {
-  "title": "Midjourney Watermark Remover — Clean a Marked Image, Free",
-  "description": "Midjourney downloads rarely carry a visible mark — screenshots and re-uploads do. Remove one with a free browser inpainting tool.",
-  "h1": "Midjourney watermark remover",
-  "heroText": "Midjourney's own downloads usually arrive without a visible watermark — the mark you need gone typically arrived on the way: a screenshot from the app, a shared preview card, or a platform that stamped the image on re-upload. This page removes such marks from a Midjourney image and strips its metadata, free, in your browser. Only an optional paid cloud refine sends a file to our server.",
-  "ctas": [
-    {
-      "label": "Remove the watermark now",
-      "href": "#tool",
-      "primary": true
-    },
-    {
-      "label": "See the full tool",
-      "href": "/",
-      "primary": false
-    }
-  ],
-  "sections": [
-    {
-      "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "The marks people hit with Midjourney images are baked into pixels: a semi-transparent logo from an app preview, a username strip from a screenshot, a timestamp from a gallery. Because they are pixels, not metadata, the fix is inpainting — marking the area and rebuilding what the mark covers — not a metadata toggle. [Midjourney's docs](https://docs.midjourney.com/) describe their own download flow; once an image has left it, any mark it picked up is yours to clean."
-    },
-    {
-      "id": "how-to-remove-it",
-      "title": "How to clean it here",
-      "body": "1. Drop the marked image in.\n2. Auto-detect finds the overlay mark, or brush over it.\n3. The on-device model rebuilds the pixels under the mark.\n4. Download the clean copy at original resolution — metadata stripped, no sign-up."
-    },
-    {
-      "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "Inpainting rebuilds a guess of what was under the mark: flat backgrounds and skies come out clean; detailed textures can come out slightly soft in the marked area. For a mark sitting on a face or fine text, mark the smallest possible area and try the brush before auto-detect."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Does Midjourney add a watermark to downloads?",
-      "answer": "Images you download from Midjourney itself normally carry no visible mark. If yours has one, it almost always came from a screenshot, a preview surface, or another app — and that is exactly the mark this tool removes."
-    },
-    {
-      "question": "Will quality suffer where the mark was?",
-      "answer": "The model rebuilds the covered area from the surrounding pixels. On skies, walls, gradients and most backgrounds the result is seamless; on intricate textures inspect the area after the run at full zoom."
-    },
-    {
-      "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
-    }
-  ]
+ "title": "Midjourney Watermark Remover — Clean a Marked Image, Free",
+ "description": "Midjourney downloads rarely carry a visible mark — screenshots and re-uploads do. Remove one with a free browser inpainting tool.",
+ "h1": "Midjourney watermark remover",
+ "heroText": "Midjourney's own downloads usually arrive without a visible watermark — the mark you need gone typically arrived on the way: a screenshot from the app, a shared preview card, or a platform that stamped the image on re-upload. This page removes such marks from a Midjourney image and strips its metadata, free, in your browser. Only an optional paid cloud refine sends a file to our server.",
+ "ctas": [
+  {
+   "label": "Choose a photo first",
+   "href": "#tool",
+   "primary": true
+  },
+  {
+   "label": "See the full tool",
+   "href": "/",
+   "primary": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "what-the-mark-is",
+   "title": "What is on the file",
+   "body": "The marks people hit with Midjourney images are baked into pixels: a semi-transparent logo from an app preview, a username strip from a screenshot, a timestamp from a gallery. Because they are pixels, not metadata, the fix is inpainting — marking the area and rebuilding what the mark covers — not a metadata toggle. [Midjourney's docs](https://docs.midjourney.com/) describe their own download flow; once an image has left it, any mark it picked up is yours to clean."
+  },
+  {
+   "id": "how-to-remove-it",
+   "title": "How to clean it here",
+   "body": "1. Drop the marked image in.\n2. Auto-detect finds the overlay mark, or brush over it.\n3. The on-device model rebuilds the pixels under the mark.\n4. Download the clean copy at original resolution — metadata stripped, no sign-up."
+  },
+  {
+   "id": "limits",
+   "title": "What this can and cannot do",
+   "body": "Inpainting rebuilds a guess of what was under the mark: flat backgrounds and skies come out clean; detailed textures can come out slightly soft in the marked area. For a mark sitting on a face or fine text, mark the smallest possible area and try the brush before auto-detect."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Does Midjourney add a watermark to downloads?",
+   "answer": "Images you download from Midjourney itself normally carry no visible mark. If yours has one, it almost always came from a screenshot, a preview surface, or another app — and that is exactly the mark this tool removes."
+  },
+  {
+   "question": "Will quality suffer where the mark was?",
+   "answer": "The model rebuilds the covered area from the surrounding pixels. On skies, walls, gradients and most backgrounds the result is seamless; on intricate textures inspect the area after the run at full zoom."
+  },
+  {
+   "question": "Is it free?",
+   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+  }
+ ]
 }
