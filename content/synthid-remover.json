@@ -39,7 +39,7 @@
     {
       "id": "what-does-not",
       "title": "What cannot honestly be removed",
-      "body": "SynthID itself. Because it is woven into pixel values across the image and made to survive modifications, a removal pass that rebuilds a masked area does not reliably clear it, and no tool we know of claims a dependable removal. If a service promises to strip SynthID, ask what independent test proves it. Our own tool makes no such claim: we remove visible marks and metadata, and we say so plainly. Transparency rules are tightening too: the EU AI Act's Article 50 transparency obligations enter into force on 2 August 2026, and mark-and-disclose duties like SynthID are how providers meet them. ([EU AI Act, Article 50](https://artificialintelligenceact.eu/article/50/))"
+      "body": "SynthID itself. Because it is woven into pixel values across the image and made to survive modifications, a removal pass that rebuilds a masked area does not reliably clear it, and no tool we know of claims a dependable removal. If a service promises to strip SynthID, ask what independent test proves it. Our own tool makes no such claim: we remove visible marks and metadata, and we say so plainly. For a page that walks through both kinds of trace together, see the [AI watermark removal guide](/ai-watermark-removal/). Transparency rules are tightening too: the EU AI Act's Article 50 transparency obligations enter into force on 2 August 2026, and mark-and-disclose duties like SynthID are how providers meet them. ([EU AI Act, Article 50](https://artificialintelligenceact.eu/article/50/))"
     },
     {
       "id": "how-to-check",

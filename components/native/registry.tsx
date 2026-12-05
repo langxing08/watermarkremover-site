@@ -77,4 +77,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/what-is-c2pa/": GuidePage,
   "/what-is-exif-data/": GuidePage,
   "/what-is-synthid/": GuidePage,
+
+  // How-to guides
+  "/ai-watermark-removal/": GuidePage,
 };

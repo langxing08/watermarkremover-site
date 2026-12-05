@@ -324,6 +324,33 @@
       "lastModified": "2026-12-01"
     },
     {
+      "path": "/ai-watermark-removal/",
+      "contentKey": "ai-watermark-removal",
+      "title": "How to Remove an AI Watermark from a Photo",
+      "description": "A step-by-step guide to removing AI watermarks from a photo: visible marks erased on-device, EXIF/XMP metadata stripped on export, and what hidden tags like SynthID and C2PA can and cannot lose.",
+      "index": true,
+      "canonical": "/ai-watermark-removal/",
+      "navLabel": "AI watermark removal guide",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-05"
+    },
+    {
       "path": "/content-credentials-remover/",
       "contentKey": "content-credentials-remover",
       "title": "Content Credentials Remover — Strip C2PA Metadata, Free",
@@ -2066,6 +2093,10 @@
         {
           "label": "LinkedIn credentials",
           "href": "/linkedin-content-credentials/"
+        },
+        {
+          "label": "AI watermark removal guide",
+          "href": "/ai-watermark-removal/"
         }
       ]
     },
