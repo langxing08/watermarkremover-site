@@ -80,7 +80,7 @@ h3 { font-size: 19px; }
 .brand img, .brand svg { width: 26px; height: 26px; flex: none; }
 .site-nav { display: flex; gap: 24px; align-items: center; }
 .site-nav a { color: var(--text); text-decoration: none; font-size: 15px; padding: 10px 2px; }
-.site-nav a:hover { color: var(--accent); }
+@media (hover: hover) { .site-nav a:hover {  color: var(--accent);  } }
 .site-nav a[aria-current="page"] { color: var(--accent); }
 .header-cta { margin-left: auto; text-decoration: none; }
 .menu-btn {
@@ -90,7 +90,7 @@ h3 { font-size: 19px; }
   min-height: 44px; min-width: 44px; padding: 0 14px;
   font-size: 14px; cursor: pointer;
 }
-.menu-btn:hover { border-color: var(--text); color: var(--accent); }
+@media (hover: hover) { .menu-btn:hover {  border-color: var(--text); color: var(--accent);  } }
 .mobile-panel {
   position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -98,10 +98,10 @@ h3 { font-size: 19px; }
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 .mobile-panel a { color: var(--text); text-decoration: none; padding: 13px 12px; border-radius: 8px; font-size: 15px; }
-.mobile-panel a:hover { background: var(--surface-2); color: var(--accent); }
+@media (hover: hover) { .mobile-panel a:hover {  background: var(--surface-2); color: var(--accent);  } }
 .mobile-panel a[aria-current="page"] { color: var(--accent); }
 .mobile-panel[hidden] { display: none; }
-.btn-primary:not(:disabled):not([aria-disabled="true"]):hover { filter: brightness(0.94); }
+@media (hover: hover) { .btn-primary:not(:disabled):not([aria-disabled="true"]):hover {  filter: brightness(0.94);  } }
 .btn-primary:not(:disabled):not([aria-disabled="true"]):active { filter: brightness(0.88); }
 .picker-hint { margin: 0; margin-top: 10px; color: var(--text-quiet); font-size: 13.5px; line-height: 1.5; }
 .picker-hint::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #f0b429); margin-right: 8px; vertical-align: 1px; }
@@ -178,7 +178,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .site-footer h3 { font-size: 13px; color: var(--text-quiet); font-weight: 600; }
 .site-footer ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .site-footer a { color: var(--text); text-decoration: none; }
-.site-footer a:hover { color: var(--accent); }
+@media (hover: hover) { .site-footer a:hover {  color: var(--accent);  } }
 .fineprint { grid-column: 1 / -1; color: var(--text-quiet); font-size: 12.5px; max-width: 80ch; }
 
 /* ---- breakpoints ---- */
@@ -194,7 +194,8 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 }
 
 /* ---- eraser editor states ---- */
-.dropzone:hover, .dropzone.dragover { background: var(--surface-2); }
+.dropzone.dragover {  background: var(--surface-2);  }
+@media (hover: hover) { .dropzone:hover {  background: var(--surface-2);  } }
 .dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* the eraser's empty state is one bounded card: photo glyph → primary button
    → "Drop a photo here" → format note → privacy line, all inside the dashed
@@ -238,14 +239,14 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   color: var(--text-quiet); font-size: inherit; font-family: inherit;
   text-decoration: underline; text-underline-offset: 3px;
 }
-.linklike:hover { color: var(--accent); }
+@media (hover: hover) { .linklike:hover {  color: var(--accent);  } }
 .linklike:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .linklike[aria-pressed="true"] { color: var(--accent); }
 .seg {
   background: transparent; border: 1.5px solid var(--line); border-radius: var(--radius);
   color: var(--text); min-height: 40px; padding: 8px 14px; font-size: 14px; cursor: pointer;
 }
-.seg:hover { border-color: var(--text); }
+@media (hover: hover) { .seg:hover {  border-color: var(--text);  } }
 .seg:active { transform: translateY(1px); }
 .seg.on { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
 .seg:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
@@ -280,7 +281,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   font-size: 14px; padding: 10px 20px; border-radius: var(--radius); cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
-.choose-quiet:hover { border-color: var(--text); background: rgba(255, 255, 255, 0.04); }
+@media (hover: hover) { .choose-quiet:hover {  border-color: var(--text); background: rgba(255, 255, 255, 0.04);  } }
 .report { display: grid; gap: 2px; margin: 16px 0 0; }
 .report .row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; padding: 9px 12px; border-radius: 8px; }
 .report .row:nth-child(odd) { background: rgba(255, 255, 255, 0.035); }
@@ -292,7 +293,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 /* ---- inner-page sections ---- */
 .body-md { margin-top: 10px; color: var(--text-quiet); font-size: 15.5px; line-height: 1.65; }
 .body-md a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(240, 180, 41, 0.7); }
-.body-md a:hover { color: var(--accent); }
+@media (hover: hover) { .body-md a:hover {  color: var(--accent);  } }
 .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; max-width: 1100px; margin-inline: auto; padding-inline: 16px; }
 /* Every home content block starts on the shared container edge (QA block-left-edge). */
 #use-cases .read { margin-inline: 0; }
@@ -308,7 +309,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item summary::before { content: "+"; color: var(--accent); font-weight: 700; width: 1.2em; flex: none; transition: transform 0.15s; }
 .faq-item[open] summary::before { transform: rotate(45deg); }
-.faq-item summary:hover { background: rgba(255, 255, 255, 0.03); }
+@media (hover: hover) { .faq-item summary:hover {  background: rgba(255, 255, 255, 0.03);  } }
 .faq-item p { color: var(--text-quiet); font-size: 14.5px; line-height: 1.6; margin: 0; padding: 0 6px 14px calc(1.2em + 18px); }
 .steps.two { grid-template-columns: repeat(2, 1fr); }
 
@@ -324,7 +325,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   color: var(--text); font-weight: 600; font-size: 15px; text-decoration: none;
   transition: border-color 0.15s, background 0.15s;
 }
-.btn-outline:hover { border-color: var(--text); background: rgba(255, 255, 255, 0.04); }
+@media (hover: hover) { .btn-outline:hover {  border-color: var(--text); background: rgba(255, 255, 255, 0.04);  } }
 
 @media (max-width: 900px) {
   .cases { padding-inline: 0; }
@@ -406,14 +407,14 @@ table.dtable { border-collapse: collapse; width: 100%; min-width: 720px; font-si
 .checkout-actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
 .checkout-quiet { margin: 12px 0 0; font-size: 13.5px; color: var(--text-quiet); }
 .checkout-quiet a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.checkout-quiet a:hover { color: var(--accent); }
+@media (hover: hover) { .checkout-quiet a:hover {  color: var(--accent);  } }
 .checkout-rows { display: grid; gap: 14px; margin-top: 16px; }
 .checkout-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--surface-2); border-radius: var(--radius); padding: 16px 18px; }
 .checkout-row .info { min-width: 240px; }
 .checkout-row h3 { margin: 0; font-size: 16px; color: var(--text); }
 .checkout-row .checkout-price { font-size: 16px; }
 .linklike { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; padding: 8px 0; }
-.linklike:hover { color: var(--accent); }
+@media (hover: hover) { .linklike:hover {  color: var(--accent);  } }
 
 /* ---- account panel ---- */
 .account-panel { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; }
@@ -498,7 +499,8 @@ p { max-width: 72ch; }
 p, li, dd { max-width: 72ch; }
 .article-lede { max-width: 66ch; }
 .toolcard .dropzone { background: transparent; border: 1.5px dashed var(--line); border-radius: var(--radius); }
-.toolcard .dropzone:hover, .toolcard .dropzone.dragover { background: var(--surface-2); border-color: var(--accent); }
+.toolcard .dropzone.dragover {  background: var(--surface-2); border-color: var(--accent);  }
+@media (hover: hover) { .toolcard .dropzone:hover {  background: var(--surface-2); border-color: var(--accent);  } }
 .checkout-row { background: transparent; padding: 12px 0; border-radius: 0; }
 .plan-title { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .plan-name { font-size: 17px; font-weight: 650; color: var(--text); }
@@ -541,7 +543,7 @@ p, li, dd { max-width: 72ch; }
   color: var(--accent); font-weight: 600;
   text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
 }
-.more-tools-link:hover { color: var(--text); }
+@media (hover: hover) { .more-tools-link:hover {  color: var(--text);  } }
 
 /* Last-updated freshness marker (shared LastUpdated component): a quiet,
    deliberately styled line inside .read so its left edge matches every other
@@ -559,10 +561,47 @@ p, li, dd { max-width: 72ch; }
 .privacy-note { margin: 0; color: var(--text-quiet); font-size: 13px; }
 .result .cleared-note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
 .cleared-note a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.cleared-note a:hover { color: var(--text); }
+@media (hover: hover) { .cleared-note a:hover {  color: var(--text);  } }
 .case-media-fallback {
   display: grid; align-items: center; justify-items: center;
   height: 170px; background: var(--surface-2); border-radius: var(--radius);
 }
 .case-media-fallback svg { width: 72px; height: 54px; color: var(--accent); }
 @media (max-width: 640px) { .case-media-fallback { height: 150px; } }
+
+/* ---- mobile & touch (390px phones: iOS Safari, Android Chrome) ---- */
+/* No landscape text inflation on top of the width=device-width viewport. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iOS Safari zooms the page on focus when an input's font is under 16px,
+   which breaks typing in the contact form on phones: keep form fields at 16px. */
+.contact-form input, .contact-form textarea { font-size: 16px; }
+/* Touch: body-copy and footer links carry a >=24px tap height without moving
+   layout — vertical padding extends the tap box beyond the text, negative
+   margins cancel the horizontal advance the padding would add. Buttons keep
+   their own geometry. */
+p a:not(.btn-primary):not(.btn-outline):not(.choose):not(.plan-soon),
+li a:not(.btn-primary):not(.btn-outline):not(.choose):not(.plan-soon),
+figcaption a, dd a, dt a, .fineprint a, .table-note a, .checkout-quiet a,
+.cloud-line a, .meta-strip a, .cleared-note a, .picker-hint a, .model-note a,
+.report-link, .more-tools-link {
+  padding: 0.45em 0.22em; margin: -0.45em -0.22em;
+}
+/* The hamburger sits on the header's right edge once the nav links collapse
+   (header-cta is display:none at <=640px). Empty details on desktop: no box. */
+.mobile-wrap { margin-left: auto; }
+/* The toggle reads "Menu" closed and "Close" open — one label at a time
+   (both spans render in the markup; CSS picks the one for the drawer's
+   state). display:none also drops the hidden span from the button's
+   accessible name, so screen readers announce the same word sighted
+   visitors see. */
+.menu-label-open { display: none; }
+.mobile-wrap[open] .menu-label-open { display: inline; }
+.mobile-wrap[open] .menu-label-closed { display: none; }
+/* Inertia scroll for the comparison tables inside their overflow wrapper. */
+.dtable-wrap { -webkit-overflow-scrolling: touch; }
+/* Kill the legacy 300ms tap delay and double-tap zoom on every control:
+   taps act immediately on iOS Safari and Android Chrome. */
+a, button, summary, label[for], input, select, textarea, .seg, .thumb,
+.mobile-panel a, .faq-item summary, .dropzone {
+  touch-action: manipulation;
+}
