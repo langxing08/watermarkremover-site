@@ -101,10 +101,23 @@ function startWatchdog(onFire: (id: string) => void): Worker | null {
   return w;
 }
 
+type RunStage = "prepare" | "load" | "session" | "repair" | "finish" | "done";
+
 type Progress = {
   label: string;
   sub?: string;
   percent: number | null; // determinate 0..100, null = indeterminate
+  stage: RunStage;
+};
+
+// which of the panel's four step chips each stage lights up
+const STAGE_STEP: Record<RunStage, number> = {
+  prepare: 0,
+  load: 1,
+  session: 1,
+  repair: 2,
+  finish: 3,
+  done: 4,
 };
 
 export default function WatermarkEraser({
@@ -277,18 +290,19 @@ export default function WatermarkEraser({
           label: fmt(t.stageModel, Math.round(msg.loaded / 1048576), Math.round(total / 1048576)),
           sub,
           percent: 5 + pct * 0.6,
+          stage: "load",
         });
         return;
       }
       if (msg.type === "load-stage") {
         armLoadWatch();
-        setProgress({ label: t.stageSession, percent: null });
+        setProgress({ label: t.stageSession, percent: 66, stage: "session" });
         return;
       }
       if (msg.type === "ready") {
         providerRef.current = msg.provider ?? null;
         setProvider(msg.provider);
-        setProgress({ label: t.stageModelCached, percent: 68 });
+        setProgress({ label: t.stageModelCached, percent: 68, stage: "load" });
         clearLoadWatch();
         readyRef.current?.resolve();
         readyRef.current = null;
@@ -913,7 +927,18 @@ export default function WatermarkEraser({
       rgb[p * 3 + 2] = px[p * 4 + 2];
       mask[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
     }
-    return diffuseFill(rgb, mask, onStep);
+    const filled = await diffuseFill(rgb, mask, onStep);
+    // diffuseFill works interleaved (p*3+c); the composite reads the engine's
+    // planar CHW layout — hand it back the same layout so both paths
+    // composite identically.
+    const plane = S * S;
+    const planar = new Float32Array(3 * plane);
+    for (let p = 0; p < plane; p++) {
+      planar[p] = filled[p * 3];
+      planar[plane + p] = filled[p * 3 + 1];
+      planar[2 * plane + p] = filled[p * 3 + 2];
+    }
+    return planar;
   }, []);
 
   const run = useCallback(async () => {
@@ -938,29 +963,39 @@ export default function WatermarkEraser({
     // The panel is on screen from the first second: the engine attempt that
     // follows (a cold model load or one inference pass) reports no percent of
     // its own, and without this the first ~10 s had nothing on screen (P10).
-    setProgress({ label: t.stagePrepare, percent: 3 });
+    setProgress({ label: t.stagePrepare, percent: 3, stage: "prepare" });
     const started = performance.now();
     if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
     elapsedTimerRef.current = window.setInterval(() => {
       const sec = Math.round((performance.now() - started) / 1000);
       setProgress((prev) => {
         if (!prev) return prev;
-        // Estimated time left: from the progress the stages really report
-        // while they report it, and from the measured pass time while the
-        // engine pass runs (it reports no percent of its own).
-        const percent = prev.percent;
+        // The stages that report a real percent drive the bar as they
+        // report it. The engine pass reports none of its own, so its stage
+        // crawls 70→92 at this device's measured pace (the probe pass;
+        // before one exists, a coarse core-count estimate) — a bar that
+        // holds still reads as a stalled job, not a working one.
+        const cores = navigator.hardwareConcurrency || 4;
+        const passSec = probeMsRef.current != null
+          ? (probeMsRef.current * 1.15) / 1000
+          : cores <= 4 ? 45 : cores <= 8 ? 25 : 15;
+        const crawl = Math.min(92, 70 + Math.round((Math.min(sec, passSec) / passSec) * 22));
+        const percent = prev.stage === "repair"
+          ? prev.percent == null ? crawl : Math.max(prev.percent, crawl)
+          : prev.percent;
         let eta: number | null = null;
-        if (percent != null && percent > 4) eta = Math.round((sec * (100 - percent)) / percent);
-        else if (probeMsRef.current != null) eta = Math.round((probeMsRef.current * 1.15) / 1000);
-        else {
-          // Nothing measured on this device yet (a cold first run): a
-          // coarse estimate from the core count until this run's own pass
-          // reports the real milliseconds.
-          const cores = navigator.hardwareConcurrency || 4;
-          eta = cores <= 4 ? 45 : cores <= 8 ? 25 : 15;
+        if (prev.stage === "repair") {
+          // time left is the pace itself: the crawl reaches the export
+          // stage when the measured pass time is used up
+          eta = percent != null && percent >= 92 ? null : Math.max(0, Math.round(passSec - sec));
+        } else if (percent != null && percent > 4) {
+          eta = Math.round((sec * (100 - percent)) / percent);
+        } else {
+          eta = Math.round(passSec * 1.15);
         }
         return {
           ...prev,
+          percent,
           sub: eta != null ? `${fmt(t.workingElapsed, sec)} · ${fmt(t.eta, eta)}` : fmt(t.workingElapsed, sec),
         };
       });
@@ -1040,7 +1075,7 @@ export default function WatermarkEraser({
       maskCtx.clearRect(0, 0, w, h);
       setHasMask(false);
       setUndoCount(0);
-      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
+      setProgress({ label: fmt(t.stageDone, seconds), percent: 100, stage: "done" });
       setResult({
         url: URL.createObjectURL(cleanBlob),
         originalUrl: URL.createObjectURL(origBlob),
@@ -1059,7 +1094,7 @@ export default function WatermarkEraser({
     };
 
     try {
-      setProgress({ label: t.stagePrepare, percent: 3 });
+      setProgress({ label: t.stagePrepare, percent: 3, stage: "prepare" });
       const crop = expandRegion(bounds);
       // Name the stage that runs now and keep the probe-based ETA: the
       // engine pass itself reports no percent, so the bar holds where the
@@ -1067,7 +1102,7 @@ export default function WatermarkEraser({
       setProgress((current) => (current ? { ...current, label: t.stageInpaintOne } : current));
 
       // One bounded attempt: draw the marked crop stretched to S (image
-      // 0..1 RGB, mask 0/1) and hand the tensors to the worker. The buffers
+      // 0..1 RGB planar CHW, mask 0/1) and hand the tensors to the worker. The buffers
       // are transferred (detached) on postMessage, so every attempt rebuilds
       // them from the untouched base and mask canvases.
       const runAttempt = async (): Promise<{ run: Promise<Float32Array>; input: Uint8Array; mask: Uint8Array }> => {
@@ -1080,11 +1115,17 @@ export default function WatermarkEraser({
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
         const px = ctx.getImageData(0, 0, S, S).data;
-        const image = new Float32Array(S * S * 3);
-        for (let p = 0; p < S * S; p++) {
-          image[p * 3] = px[p * 4] / 255;
-          image[p * 3 + 1] = px[p * 4 + 1] / 255;
-          image[p * 3 + 2] = px[p * 4 + 2] / 255;
+        const image = new Float32Array(3 * S * S);
+        // The engine's image tensor is planar CHW (1,3,S,S): channel c lives
+        // at c*S*S. Packing interleaved pixels into it (the old p*3 layout)
+        // fed the model scrambled channels, and reading the planar answer
+        // back interleaved drew the striped, ghosted patch the committed
+        // sample used to ship with.
+        const plane = S * S;
+        for (let p = 0; p < plane; p++) {
+          image[p] = px[p * 4] / 255; // R plane
+          image[plane + p] = px[p * 4 + 1] / 255; // G plane
+          image[2 * plane + p] = px[p * 4 + 2] / 255; // B plane
         }
         ctx.clearRect(0, 0, S, S);
         ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
@@ -1106,7 +1147,12 @@ export default function WatermarkEraser({
         // stall watch alive cannot own the run (the 275 s hang).
         await Promise.race([loadModel(), loadBudget, runTotal]);
         const jobId = ++jobIdRef.current;
-        setProgress({ label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: null });
+        // floor at 70 but never below where the bar already is: a retry
+        // attempt must not jump the bar backwards
+        setProgress((current) => {
+          const kept = current?.percent != null ? Math.max(current.percent, 70) : 70;
+          return { label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: Math.min(kept, 92), stage: "repair" };
+        });
         const worker = ensureWorker();
         return {
           run: new Promise<Float32Array>((resolve, reject) => {
@@ -1150,14 +1196,14 @@ export default function WatermarkEraser({
         resetEngine();
       }
       if (!output) {
-        setProgress((prev) => (prev ? { ...prev, percent: 66 } : prev));
+        setProgress((prev) => (prev ? { ...prev, percent: prev.percent != null ? Math.max(prev.percent, 66) : 66, stage: "repair" } : prev));
         const repairStart = performance.now();
         output = await repairInPage(crop, (percent) =>
-          setProgress((current) => (current ? { ...current, percent } : current)));
+          setProgress((current) => (current ? { ...current, percent: Math.min(94, percent) } : current)));
         console.info(`[erase][timing] in-page repair ${Math.round(performance.now() - repairStart)}ms`);
       }
 
-      setProgress({ label: t.stageExport, percent: 96 });
+      setProgress({ label: t.stageExport, percent: 96, stage: "finish" });
       const preSnap = snapshotRegion(baseRef.current!, bounds);
       const compositeStart = performance.now();
       compositeOutput(output, crop);
@@ -1193,11 +1239,14 @@ export default function WatermarkEraser({
         try {
           resetEngine();
           const crop = expandRegion(savedBounds);
-          setProgress({ label: t.stageInpaintOne, percent: 66 });
+          setProgress((current) => {
+            const kept = current?.percent != null ? Math.max(current.percent, 66) : 66;
+            return { label: t.stageInpaintOne, percent: kept, stage: "repair" };
+          });
           const output = await repairInPage(crop, (percent) =>
-            setProgress((current) => (current ? { ...current, percent } : current)),
+            setProgress((current) => (current ? { ...current, percent: Math.min(94, percent) } : current)),
           );
-          setProgress({ label: t.stageExport, percent: 96 });
+          setProgress({ label: t.stageExport, percent: 96, stage: "finish" });
           const preSnap = snapshotRegion(baseRef.current!, savedBounds);
           compositeOutput(output, crop);
           if (!maskedRegionChanged(preSnap, savedBounds)) {
@@ -1233,10 +1282,15 @@ export default function WatermarkEraser({
     out.height = S;
     const octx = out.getContext("2d")!;
     const id = octx.createImageData(S, S);
-    for (let p = 0; p < S * S; p++) {
-      id.data[p * 4] = Math.max(0, Math.min(255, output[p * 3]));
-      id.data[p * 4 + 1] = Math.max(0, Math.min(255, output[p * 3 + 1]));
-      id.data[p * 4 + 2] = Math.max(0, Math.min(255, output[p * 3 + 2]));
+    // The answer is planar CHW (1,3,S,S) 0..255 RGB — read it channel-major.
+    // Both paths that produce it (the engine pass and the in-page repair
+    // pass) return that layout; reading it interleaved drew the striped,
+    // displaced patch.
+    const plane = S * S;
+    for (let p = 0; p < plane; p++) {
+      id.data[p * 4] = Math.max(0, Math.min(255, output[p]));
+      id.data[p * 4 + 1] = Math.max(0, Math.min(255, output[plane + p]));
+      id.data[p * 4 + 2] = Math.max(0, Math.min(255, output[2 * plane + p]));
       id.data[p * 4 + 3] = 255;
     }
     octx.putImageData(id, 0, 0);
@@ -1588,6 +1642,21 @@ export default function WatermarkEraser({
                 {progress ? progress.label : "Working on your photo…"}
                 {progress?.sub && <span className="sub"> — {progress.sub}</span>}
               </p>
+              {/* the run's four stages, finished ones ticked: the wait reads
+                  as moving work even while the bar crawls (the running step
+                  is already in the label above, so this list is aria-hidden) */}
+              <ol className="steps" aria-hidden="true">
+                {[t.stepRead, t.stepModel, t.stepRepair, t.stepSave].map((name, i) => {
+                  const active = progress ? STAGE_STEP[progress.stage] : 0;
+                  const cls = i < active ? " done" : i === active ? " on" : "";
+                  return (
+                    <li key={name} className={"step" + cls}>
+                      <span className="tick" aria-hidden="true">{i < active ? "✓" : i === active ? "●" : ""}</span>
+                      {name}
+                    </li>
+                  );
+                })}
+              </ol>
               <div className="bar-row">
                 <span className="pct">{progress?.percent == null ? "…" : `${Math.round(progress.percent)}%`}</span>
                 <div
@@ -1768,14 +1837,17 @@ function boundedAttempt<T>(promise: Promise<T>, ms: number): Promise<T> {
 function skippedWork(output: Float32Array, input: Uint8Array, mask: Uint8Array): boolean {
   let masked = 0;
   let changed = 0;
-  for (let p = 0; p < mask.length; p++) {
+  // `output` is the engine's planar CHW answer (channel c at c*pixels);
+  // `input` is the interleaved kept copy of the crop (p*3+c).
+  const pixels = mask.length;
+  for (let p = 0; p < pixels; p++) {
     if (!mask[p]) continue;
     masked++;
     const q = p * 3;
     if (
-      Math.abs(output[q] - input[q]) > 10 ||
-      Math.abs(output[q + 1] - input[q + 1]) > 10 ||
-      Math.abs(output[q + 2] - input[q + 2]) > 10
+      Math.abs(output[p] - input[q]) > 10 ||
+      Math.abs(output[pixels + p] - input[q + 1]) > 10 ||
+      Math.abs(output[2 * pixels + p] - input[q + 2]) > 10
     ) {
       changed++;
     }

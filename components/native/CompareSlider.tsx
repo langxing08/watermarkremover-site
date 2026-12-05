@@ -82,9 +82,10 @@ export default function CompareSlider({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <img className="compare-img after-img" src={afterSrc} alt={afterAlt} draggable={false} loading="lazy" decoding="async" />
+      <img className="compare-img after-img" data-side="after" src={afterSrc} alt={afterAlt} draggable={false} loading="lazy" decoding="async" />
       <img
         className="compare-img before-img"
+        data-side="before"
         src={beforeSrc}
         alt={beforeAlt}
         draggable={false}

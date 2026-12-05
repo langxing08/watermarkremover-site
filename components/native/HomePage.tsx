@@ -19,7 +19,7 @@ import type { NativeRouteProps } from "./registry";
 const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
-  { src: "/images/gallery-ai-tag.png", alt: "A black-and-white picture an AI image tool made, carrying its maker's tag in the bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
+  { src: "/images/gallery-ai-tag.png", alt: "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
   { src: "/images/gallery-print-shop.png", alt: "A large-format printer running a wide print in a print production hall", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
 ];
 

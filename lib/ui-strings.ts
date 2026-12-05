@@ -64,6 +64,10 @@ export type UiStrings = {
   stageInpaint: string;
   stageInpaintOne: string;
   stageExport: string;
+  stepRead: string;
+  stepModel: string;
+  stepRepair: string;
+  stepSave: string;
   eta: string;
 
   // -- erase tool: answer -------------------------------------------------
@@ -255,6 +259,10 @@ export const enUS: UiStrings = {
   stageInpaint: "Rebuilding area {0} of {1}",
   stageInpaintOne: "Rebuilding the marked area",
   stageExport: "Preparing your clean copy",
+  stepRead: "Read the photo",
+  stepModel: "Load the model",
+  stepRepair: "Rebuild the marked area",
+  stepSave: "Save the result",
   eta: "About {0}s left",
 
   resultTitle: "Clean copy at {0}×{1}",

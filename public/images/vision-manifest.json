@@ -172,16 +172,16 @@
       "height": 640,
       "orientation": "landscape",
       "dominantColors": [],
-      "contentDescription": "A black-and-white AI-generated picture of a gorilla among onlookers in an old street, carrying the maker's circular tag in the bottom-left corner.",
-      "subjectTags": ["ai-image", "corner-tag", "gorilla", "black-and-white", "street"],
+      "contentDescription": "A hand-coloured vintage street photograph of Mulberry Street, New York (c1900) — a crowded market street with carts and stalls — carrying a small round synthetic 'AI' badge in the bottom-left corner.",
+      "subjectTags": ["vintage-street", "hand-coloured", "crowd", "corner-badge", "ai-illustration"],
       "composition": "full-scene",
       "textDensity": "some",
       "qualityScore": 84,
       "suitableRoles": ["gallery-media", "section-media"],
       "usage": "page",
-      "annotator": "vlm",
-      "annotatedAt": "2026-12-05T15:06:00.000Z",
-      "sourceEtag": "6915c4a83c82d6855d6d468a53db6ff2"
+      "annotator": "engineer",
+      "annotatedAt": "2026-12-05T16:06:00.000Z",
+      "sourceEtag": "2f0596daad600e36b10b928b79c2b77d"
     },
     "/images/gallery-print-shop.png": {
       "path": "/images/gallery-print-shop.png",

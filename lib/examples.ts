@@ -14,7 +14,7 @@ export function eraseExamples(t: { exampleDeskAlt: string; examplePrintsAlt: str
     {
       src: "/samples/desk-stamped.png",
       alt: t.exampleDeskAlt,
-      mask: { x: 0.69, y: 0.85, w: 0.31, h: 0.14 },
+      mask: { x: 0.68, y: 0.84, w: 0.32, h: 0.16 },
     },
     {
       src: "/samples/prints-stamped.png",

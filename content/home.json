@@ -2,7 +2,7 @@
  "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
  "description": "Remove an AI watermark from a photo you own, free and without sign-up. Auto-detect or brush masking and export at original resolution.",
  "h1": "AI Watermark Remover",
- "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes.",
+ "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark removal runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or learn [what SynthID and C2PA tags are](/synthid-remover/).",
  "ctas": [
   {
    "label": "Remove a watermark now",
@@ -17,7 +17,9 @@
  ],
  "sections": [
   {
-   "id": "tool"
+   "id": "tool",
+   "title": "The tool",
+   "body": "Drop in a photo, mark the watermark by auto-detect or brush, and an on-device inpainting model rebuilds the area under the mark. The same page reads a photo's EXIF, GPS and C2PA metadata and exports a clean copy with all of it stripped, pixels untouched. Details on what stays on your device: [the privacy page](/privacy/)."
   },
   {
    "id": "how-it-works",
