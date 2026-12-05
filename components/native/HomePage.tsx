@@ -7,7 +7,6 @@ import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
 import { Md } from "./md";
-import LastUpdated from "../site/LastUpdated";
 import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
@@ -47,10 +46,6 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           if (s.id === "tool") {
             return (
               <section className="section" id={s.id} key={s.id}>
-                <div className="read">
-                  <h2>{s.title}</h2>
-                  {s.body && <Md text={s.body} className="body-md" />}
-                </div>
                 <div className="secondary-tool">
                   <MetadataReport strings={t} />
                 </div>
@@ -61,7 +56,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             return (
               <section className="section" id="how-it-works" key={s.id}>
                 <div className="workprint">
-                  <div>
+                  <div className="centered-head">
                     <h2>{s.title}</h2>
                     {s.body && <Md text={s.body} className="body-md" />}
                     {s.steps && (
@@ -89,7 +84,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           if (s.id === "use-cases") {
             return (
               <section className="section" id="use-cases" key={s.id}>
-                <div className="read">
+                <div className="read centered-head">
                   <h2>{s.title}</h2>
                   {s.body && <Md text={s.body} className="body-md" />}
                 </div>
@@ -137,21 +132,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             </section>
           );
         })}
-        <LastUpdated content={content} />
-        {content.closing && (
-          <section className="section guide-close" aria-label="Back to the tool">
-            <div className="read">
-              {content.closing.text && <p className="body-md">{content.closing.text}</p>}
-              {content.closing.cta && (
-                <p>
-                  <a className="btn-primary" href={content.closing.cta.href}>
-                    {content.closing.cta.label}
-                  </a>
-                </p>
-              )}
-            </div>
-          </section>
-        )}
+
       </main>
       <SiteFooter config={config} />
     </div>

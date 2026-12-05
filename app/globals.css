@@ -496,8 +496,12 @@ p, li, dd { max-width: 72ch; }
 .examples .thumb img { width: 168px; }
 @media (max-width: 480px) { .examples .thumb img { width: 128px; height: 86px; } }
 
-/* Guide pages: closing call-to-action band and rendered step lists. */
-.guide-close { border-top: 1px solid rgba(240, 180, 41, 0.35); margin-top: 10px; padding-top: 8px; }
+.centered-head h2,
+.centered-head > .body-md {
+  text-align: center;
+}
+
+/* Guide pages: closing call-to-action band and rendered step lists. */.guide-close { border-top: 1px solid rgba(240, 180, 41, 0.35); margin-top: 10px; padding-top: 8px; }
 .guide-actions { margin-top: 0; }
 .guide-steps { margin-block: 2px; }
 .guide-steps li::marker { color: var(--accent); font-weight: 700; }

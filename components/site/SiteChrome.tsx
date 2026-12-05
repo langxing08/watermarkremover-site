@@ -71,13 +71,11 @@ export function SiteHeader({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // The last nav item is the header's primary action (Pricing); the rest are
-  // grouped links beside the brand, then the nav groups, then the contact
-  // page so it is reachable from the header as the comp drew it.
+  // Every nav item, including Pricing, is an ordinary link in the nav list;
+  // the contact page sits last so it is reachable from the header.
   const nav = config.nav ?? [];
-  const cta = nav.length > 1 ? nav[nav.length - 1] : undefined;
   const links = [
-    ...nav.slice(0, nav.length > 1 ? nav.length - 1 : nav.length),
+    ...nav,
     ...(config.navGroups ?? []).flatMap((group) => group.items),
   ];
   const contact = (config.routes ?? []).find((candidate) => candidate.path === "/contact/");
@@ -103,11 +101,6 @@ export function SiteHeader({
           </a>
         ))}
       </nav>
-      {cta ? (
-        <a className="btn-primary header-cta" href={cta.href} {...currentProps(cta.href, route)}>
-          {cta.label}
-        </a>
-      ) : null}
       {/* Native <details> drawer: the Menu toggle works before hydration
           (static export), so a first-paint click still opens the menu. */}
       <details
@@ -120,7 +113,7 @@ export function SiteHeader({
           <span className="menu-label-open">{t.menuClose}</span>
         </summary>
         <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
-          {[...links, ...(cta ? [cta] : [])].map((link) => (
+          {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -157,10 +150,6 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
         </p>
       ) : null}
       <p className="fineprint">{config.footerNote}</p>
-      <p className="fineprint made-with">
-        Made with{" "}
-        <a href="https://shipsite.ai">ShipSite.ai</a>
-      </p>
     </footer>
   );
 }
