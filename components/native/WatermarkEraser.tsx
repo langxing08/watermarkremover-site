@@ -1436,7 +1436,7 @@ export default function WatermarkEraser({
             className={"dropzone" + (dragOver ? " dragover" : "")}
             role="button"
             tabIndex={0}
-            aria-label={t.choosePhoto}
+            aria-label={t.dropzoneLabel}
             onClick={startRun}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {

@@ -91,7 +91,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           if (s.id === "use-cases") {
             return (
               <section className="section" id="use-cases" key={s.id}>
-                <div className="read centered-head">
+                <div className="read">
                   <h2>{s.title}</h2>
                   {s.body && <Md text={s.body} className="body-md" />}
                 </div>

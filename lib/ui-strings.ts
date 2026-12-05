@@ -29,6 +29,7 @@ export type UiStrings = {
   clearedNote: string;
   clearedLink: string;
   orDropNote: string;
+  dropzoneLabel: string;
   moreToolsLine: string;
   moreToolsLink: string;
   faqTitle: string;
@@ -216,6 +217,7 @@ export const enUS: UiStrings = {
   clearedNote: "Photo cleared — want to confirm the metadata is clean too?",
   clearedLink: "Check it →",
   orDropNote: "or drop a photo here",
+  dropzoneLabel: "Photo drop zone",
   moreToolsLine: "Check what else your photo reveals — EXIF, GPS and copyright metadata",
   moreToolsLink: "Open metadata check",
   faqTitle: "Questions about SynthID",

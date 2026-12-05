@@ -154,6 +154,9 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
         </p>
       ) : null}
       <p className="fineprint">{config.footerNote}</p>
+      <p className="fineprint">
+        Made with <a href="https://shipsite.ai" rel="noopener">ShipSite.ai</a>
+      </p>
     </footer>
   );
 }
