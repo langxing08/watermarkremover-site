@@ -250,7 +250,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   .toolbar .size input { width: 100px; }
 }
 
-/* ---- metadata report (the quiet second tool card on the home) ---- */
+/* ---- metadata report (its own page's tool card) ---- */
 .secondary-tool { max-width: 780px; margin: 26px auto 0; padding-inline: 16px; }
 .report-card { text-align: left; }
 .dropzone.small { padding: 26px 22px; }
@@ -506,3 +506,30 @@ p, li, dd { max-width: 72ch; }
 .guide-actions { margin-top: 0; }
 .guide-steps { margin-block: 2px; }
 .guide-steps li::marker { color: var(--accent); font-weight: 700; }
+
+/* ---- home: More tools strip (#tool) + the eraser's hand-off notes ---- */
+.more-tools { max-width: 860px; margin: 0 auto; padding-inline: 16px; }
+.more-tools > .more-tools-line {
+  max-width: none;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin: 0; background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg); padding: 13px 18px;
+  font-size: 14.5px; line-height: 1.5; color: var(--text);
+}
+.more-tools-icon { width: 34px; height: 28px; flex: none; color: var(--accent); }
+.more-tools-link {
+  color: var(--accent); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
+}
+.more-tools-link:hover { color: var(--text); }
+.tool-actions .drop-note { color: var(--text-quiet); font-size: 14px; }
+.privacy-note { flex-basis: 100%; margin: 0; color: var(--text-quiet); font-size: 13px; }
+.result .cleared-note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.cleared-note a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cleared-note a:hover { color: var(--text); }
+.case-media-fallback {
+  display: grid; align-items: center; justify-items: center;
+  height: 170px; background: var(--surface-2); border-radius: var(--radius);
+}
+.case-media-fallback svg { width: 72px; height: 54px; color: var(--accent); }
+@media (max-width: 640px) { .case-media-fallback { height: 150px; } }

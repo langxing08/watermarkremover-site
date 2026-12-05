@@ -15,7 +15,6 @@ import "./tool-loop.css";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
-import { FACT_LINE } from "./fact-line";
 import { downloadBlob } from "../../lib/safe-download";
 import { trackTask, trackTaskError } from "../../lib/analytics";
 
@@ -33,11 +32,8 @@ export type ToolExample = {
   mask?: { x: number; y: number; w: number; h: number };
 };
 
-// The fact sheet's storage truth, word for word (lib/ui-strings.ts is not
-// writable from this patch): the on-device tools and the one paid exception.
-const PRIVACY_LINE = FACT_LINE;
-// The rarely used post-run controls collapse into one group; the label lives
-// here for the same ui-strings reason as above.
+// The rarely used post-run controls collapse into one group; the label is
+// tool chrome, not page copy.
 const MORE_OPTIONS = "More options";
 
 const S = 512; // model input size
@@ -1426,12 +1422,11 @@ export default function WatermarkEraser({
   }, [drawView]);
 
   const showOriginal = toggleOriginal && phase === "done";
-  const primaryLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
+  const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
 
-  // The fact line renders below the card, not inside it: the tool's first
-  // screen keeps to one lede and one hint (the 240-character first-screen
-  // budget), and the wording stays exactly FACT_LINE.
+  // The privacy note sits in the empty actions row, right next to the
+  // primary button, where the visitor decides to hand over a photo.
   return (
     <>
       <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark" data-variant-preset={variantPreset}>
@@ -1439,6 +1434,16 @@ export default function WatermarkEraser({
         <div className="empty-wrap">
           <div
             className={"dropzone" + (dragOver ? " dragover" : "")}
+            role="button"
+            tabIndex={0}
+            aria-label={t.choosePhoto}
+            onClick={startRun}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                startRun();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);
@@ -1586,9 +1591,6 @@ export default function WatermarkEraser({
                 <details className="more-options">
                   <summary>{MORE_OPTIONS}</summary>
                   <div className="more-body">
-                    {metadataHref && (
-                      <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
-                    )}
                     <button type="button" className="linklike" onClick={fixMore}>{t.fixMore}</button>
                     <p className="cloud-line">
                       <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
@@ -1600,6 +1602,11 @@ export default function WatermarkEraser({
                   <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
                 </div>
               </div>
+              {metadataHref && (
+                <p className="cleared-note">
+                  {t.clearedNote} <a href={metadataHref}>{t.clearedLink}</a>
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -1615,6 +1622,8 @@ export default function WatermarkEraser({
           >
             {primaryLabel}
           </button>
+          <span className="drop-note">{t.orDropNote}</span>
+          <p className="privacy-note">{t.privacyLine}</p>
           {pickerOpen ? (
             <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
           ) : null}
@@ -1661,9 +1670,6 @@ export default function WatermarkEraser({
         }}
       />
       </div>
-      {phase === "empty" && (
-        <p className="model-note">{PRIVACY_LINE}</p>
-      )}
     </>
   );
 }

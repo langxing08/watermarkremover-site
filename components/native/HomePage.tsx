@@ -1,11 +1,10 @@
-// Home — ported from the approved first-screen comp
-// (.shipsite/plan/approved-drafts/home.html): hero + the eraser toolcard,
-// then the approved copy's sections in its array order, with the metadata
-// report as the page's second, quieter tool.
+// Home — hero + the eraser toolcard, then the approved copy's sections in
+// its array order. The metadata report keeps its own page; the home page
+// hands off to it from the More tools strip (#tool) and the result line only.
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
-import MetadataReport from "./MetadataReport";
+import LastUpdated from "../site/LastUpdated";
 import { Md } from "./md";
 import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -38,7 +37,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             <h1>{content.h1}</h1>
             {heroLead && <Md text={heroLead} className="lede" />}
           </div>
-          <WatermarkEraser strings={t} examples={examples} metadataHref="#tool" />
+          <WatermarkEraser strings={t} examples={examples} metadataHref="/remove-metadata-from-photo/" />
           {heroRest && <Md text={heroRest} className="hero-rest" />}
         </section>
 
@@ -46,8 +45,16 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           if (s.id === "tool") {
             return (
               <section className="section" id={s.id} key={s.id}>
-                <div className="secondary-tool">
-                  <MetadataReport strings={t} />
+                <div className="more-tools">
+                  <p className="more-tools-line">
+                    <svg className="more-tools-icon" viewBox="0 0 34 28" aria-hidden="true" focusable="false">
+                      <rect x="1.5" y="1.5" width="31" height="25" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
+                      <path d="M17 8.2c-2.6 0-4.6 2-4.6 4.5 0 3.2 4.6 7.3 4.6 7.3s4.6-4.1 4.6-7.3c0-2.5-2-4.5-4.6-4.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                      <circle cx="17" cy="12.6" r="1.4" fill="currentColor" />
+                    </svg>
+                    {t.moreToolsLine}{" "}
+                    <a className="more-tools-link" href="/remove-metadata-from-photo/">{t.moreToolsLink}</a>
+                  </p>
                 </div>
               </section>
             );
@@ -96,7 +103,17 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
                           <figcaption>{caseMedia[i]!.caption}</figcaption>
                         </figure>
-                      ) : null}
+                      ) : (
+                        /* no photo for this card: one inline single-stroke icon
+                           in the site's amber — no raster assets */
+                        <figure className="case-media case-media-fallback" aria-hidden="true">
+                          <svg viewBox="0 0 64 48" focusable="false">
+                            <rect x="4" y="4" width="40" height="30" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                            <rect x="20" y="13" width="40" height="31" rx="3" fill="var(--surface-2)" stroke="currentColor" strokeWidth="2.5" />
+                            <path d="M27 37l7-7 5 4 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </figure>
+                      )}
                       <h3>{it.title}</h3>
                       <Md text={it.body} />
                     </div>
@@ -133,6 +150,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           );
         })}
 
+        <LastUpdated content={content} />
       </main>
       <SiteFooter config={config} />
     </div>

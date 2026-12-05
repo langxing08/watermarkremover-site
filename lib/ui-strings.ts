@@ -26,6 +26,11 @@ export type UiStrings = {
   dropHere: string;
   formatsLine: string;
   privacyLine: string;
+  clearedNote: string;
+  clearedLink: string;
+  orDropNote: string;
+  moreToolsLine: string;
+  moreToolsLink: string;
   faqTitle: string;
   contactNextTitle: string;
   contactNextBody: string;
@@ -207,7 +212,12 @@ export const enUS: UiStrings = {
   changePhoto: "Choose a different photo",
   dropHere: "Drop a photo here",
   formatsLine: "PNG, JPEG, WebP, BMP or HEIC",
-  privacyLine: "Runs entirely in your browser — the photo never leaves your device.",
+  privacyLine: "Photos never leave your device — processing happens right in your browser.",
+  clearedNote: "Photo cleared — want to confirm the metadata is clean too?",
+  clearedLink: "Check it →",
+  orDropNote: "or drop a photo here",
+  moreToolsLine: "Check what else your photo reveals — EXIF, GPS and copyright metadata",
+  moreToolsLink: "Open metadata check",
   faqTitle: "Questions about SynthID",
   contactNextTitle: "While you are here",
   contactNextBody: "The eraser runs in your browser: drop in a photo, mark the watermark, download the clean copy. No account, nothing uploaded.",
