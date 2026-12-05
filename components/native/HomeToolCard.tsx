@@ -24,16 +24,19 @@ export default function HomeToolCard({
   examples: ToolExample[];
 }) {
   const [mode, setMode] = useState<HomeToolMode>("erase");
-  const [shared, setShared] = useState<{ file: File; key: number } | null>(null);
+  const [shared, setShared] = useState<{ file: File; key: number; autoRun?: boolean } | null>(null);
   const keyRef = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pickerId = useId();
 
   // One photo for both jobs: every entry (the dropzone, either pane's sample
   // row) lands here, and the panes reload only when the key changes.
-  const takeFile = useCallback((file: File) => {
+  // autoRun: the file arrives aimed at the metadata pane with its report
+  // wanted at once (the eraser's "Check it →" hand-off); plain entries just
+  // make both panes ready.
+  const takeFile = useCallback((file: File, autoRun = false) => {
     keyRef.current += 1;
-    setShared({ file, key: keyRef.current });
+    setShared({ file, key: keyRef.current, autoRun: autoRun || undefined });
   }, []);
 
   // The compare section's "Try this sample" hands the photo to the eraser:
@@ -104,6 +107,10 @@ export default function HomeToolCard({
         onHostClear={() => setShared(null)}
         onPickShared={openPicker}
         onRequestMetadata={() => setMode("metadata")}
+        onCheckMetadata={(file) => {
+          takeFile(file, true);
+          setMode("metadata");
+        }}
         panelId="home-panel-erase"
         tabId="home-tab-erase"
       />

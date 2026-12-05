@@ -132,6 +132,7 @@ export default function WatermarkEraser({
   onHostClear,
   onPickShared,
   onRequestMetadata,
+  onCheckMetadata,
   panelId,
   tabId,
 }: {
@@ -146,12 +147,15 @@ export default function WatermarkEraser({
   // the same photo serves both modes without a second pick.
   hosted?: boolean;
   active?: boolean;
-  hostFile?: { file: File; key: number } | null;
+  hostFile?: { file: File; key: number; autoRun?: boolean } | null;
   onHostFile?: (file: File) => void;
   onHostClear?: () => void;
   onPickShared?: () => void;
   // hosted: the result's metadata hand-off switches the host's mode in place
   onRequestMetadata?: () => void;
+  // hosted: "Check it →" hands the finished clean copy over and asks the
+  // metadata pane to run its report on it at once
+  onCheckMetadata?: (file: File) => void;
   // hosted inside the home card's switch: the pane presents as the tab panel
   // the mode tab controls (role + aria-labelledby), so assistive tech — and
   // QA's probe, which opens a tool in a closed tab panel by clicking its tab
@@ -258,6 +262,9 @@ export default function WatermarkEraser({
   // the file a change/drop just delivered, held until applyImage lands so a
   // press that arrives while decoding still completes the job (one primary)
   const pendingFileRef = useRef<File | null>(null);
+  // the finished run's clean copy as a real File, ready for the "Check it →"
+  // hand-off; rebuilt by every finishing path below
+  const cleanFileRef = useRef<File | null>(null);
 
   const ensureScratch = useCallback(() => {
     if (!baseRef.current) baseRef.current = document.createElement("canvas");
@@ -765,6 +772,7 @@ export default function WatermarkEraser({
     setStatus(null);
     setStatusBad(false);
     setResult(null);
+    cleanFileRef.current = null;
     setToggleOriginal(false);
     setProgress(null);
     const name = example.src.split("/").pop() ?? "sample.jpg";
@@ -899,6 +907,13 @@ export default function WatermarkEraser({
       new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
       new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
     ]);
+    // the hand-off copy for "Check it →": the finished clean pixels as a
+    // real File, named like the download (`<photo>-clean.png`)
+    cleanFileRef.current = new File(
+      [cleanBlob],
+      `${(fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "")}-clean.png`,
+      { type: "image/png" },
+    );
     const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
     setResult({
       url: URL.createObjectURL(cleanBlob),
@@ -1102,6 +1117,13 @@ export default function WatermarkEraser({
         new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
         new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
       ]);
+      // the hand-off copy for "Check it →": the finished clean pixels as a
+      // real File, named like the download (`<photo>-clean.png`)
+      cleanFileRef.current = new File(
+        [cleanBlob],
+        `${(fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "")}-clean.png`,
+        { type: "image/png" },
+      );
 
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
       clearBounds();
@@ -1496,6 +1518,7 @@ export default function WatermarkEraser({
     setHasMask(false);
     setUndoCount(0);
     setResult(null);
+    cleanFileRef.current = null;
     setToggleOriginal(false);
     setProgress(null);
     setFileInfo(null);
@@ -1555,6 +1578,9 @@ export default function WatermarkEraser({
       return;
     }
     if (hostFile.file === lastFileRef.current) return;
+    // a "Check it →" hand-off is aimed at the metadata pane only: this pane
+    // keeps its own loaded photo and its finished run
+    if (hostFile.autoRun) return;
     lastFileRef.current = hostFile.file;
     void loadFile(hostFile.file);
   }, [hosted, hostFile, loadFile, startOver]);
@@ -1847,10 +1873,15 @@ export default function WatermarkEraser({
                   <a
                     href={metadataHref}
                     onClick={
-                      hosted && onRequestMetadata
+                      hosted && (onCheckMetadata || onRequestMetadata)
                         ? (e) => {
                             e.preventDefault();
-                            onRequestMetadata();
+                            const clean = cleanFileRef.current;
+                            if (onCheckMetadata && clean) {
+                              onCheckMetadata(clean);
+                            } else {
+                              onRequestMetadata?.();
+                            }
                           }
                         : undefined
                     }

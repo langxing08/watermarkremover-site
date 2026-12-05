@@ -95,6 +95,38 @@
   }
 }
 
+/* Home card (2026-12-06): the finished compare IS the proof the mark is
+   gone, so it takes the card's full row (max 760px, centered) and the notes
+   and buttons read below it instead of beside it. Scoped under .home-tool so
+   the variant pages' two-column result keeps its layout, and .home-compare
+   (the sample block) is untouched. */
+.home-tool .loop-figure {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.home-tool .loop-figure img {
+  width: 100%;
+  max-height: none;
+}
+
+.home-tool .loop-figure .compare-frame {
+  width: 100%;
+}
+
+.home-tool .loop-rail {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .home-tool .loop-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---- before/after compare slider ----------------------------------------
    Default view of the erase result (and the home sample block): the clean
    copy sits on the right, the original on the left, one draggable divider

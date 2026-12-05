@@ -358,7 +358,7 @@ export const enUS: UiStrings = {
   reportExamplesCredit:
     "Sample photo — a real camera shot with its EXIF intact: the report reads GPS, lens and timestamps straight from the file. Dedicated to the public domain (CC0).",
   homeMetaQuiet:
-    "Or read the metadata a photo carries — this sample opens that mode:",
+    "You can also read the metadata a photo carries. Try the sample:",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
   cloudRefineCta: "Learn about cloud refine",

@@ -551,7 +551,7 @@ export default function MetadataReport({
   // the same photo serves both modes without a second pick.
   hosted?: boolean;
   active?: boolean;
-  hostFile?: { file: File; key: number } | null;
+  hostFile?: { file: File; key: number; autoRun?: boolean } | null;
   onHostFile?: (file: File) => void;
   onHostClear?: () => void;
   onPickShared?: () => void;
@@ -593,8 +593,8 @@ export default function MetadataReport({
   }, []);
 
   const run = useCallback(
-    async () => {
-      const file = pendingFile;
+    async (fileArg?: File) => {
+      const file = fileArg ?? pendingFile;
       if (!file) return;
       setPhase("working");
       setStatus(null);
@@ -745,7 +745,11 @@ export default function MetadataReport({
     if (hostFile.file === lastFileRef.current) return;
     lastFileRef.current = hostFile.file;
     choose(hostFile.file);
-  }, [hosted, hostFile, choose, resetTool]);
+    // the erase pane's hand-off ("Check it →"): the clean copy lands already
+    // aimed at this mode, so the report runs at once — the visitor sees the
+    // metadata is gone without a second press
+    if (hostFile.autoRun) void run(hostFile.file);
+  }, [hosted, hostFile, choose, resetTool, run]);
 
   const r = load?.report;
   const metaLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.reportExportWorking : phase === "report" ? t.reportAnother : t.reportPrimary;
