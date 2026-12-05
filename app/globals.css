@@ -522,6 +522,17 @@ p, li, dd { max-width: 72ch; }
   text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
 }
 .more-tools-link:hover { color: var(--text); }
+
+/* Last-updated freshness marker (shared LastUpdated component): a quiet,
+   deliberately styled line inside .read so its left edge matches every other
+   block on the page — never an unstyled paragraph (home update-date,
+   2026-12-05). */
+.last-updated {
+  font-size: 0.85rem;
+  color: var(--muted, #9aa3ad);
+  padding-bottom: 8px;
+}
+.last-updated time { color: inherit; }
 .tool-actions .drop-note { color: var(--text-quiet); font-size: 14px; }
 .privacy-note { flex-basis: 100%; margin: 0; color: var(--text-quiet); font-size: 13px; }
 .result .cleared-note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }

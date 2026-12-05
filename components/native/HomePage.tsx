@@ -1,9 +1,11 @@
 // Home — hero + the eraser toolcard, then the approved copy's sections in
-// its array order. The metadata report keeps its own page; the home page
-// hands off to it from the More tools strip (#tool) and the result line only.
+// its array order. The #tool section below the hero hosts the site's second
+// real tool, the metadata report, as the quieter secondary toolcard; the
+// eraser's cleared-copy hands off to it on this page (metadataHref="#tool").
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
+import MetadataReport from "./MetadataReport";
 import LastUpdated from "../site/LastUpdated";
 import { Md } from "./md";
 import { eraseExamples } from "../../lib/examples";
@@ -37,7 +39,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             <h1>{content.h1}</h1>
             {heroLead && <Md text={heroLead} className="lede" />}
           </div>
-          <WatermarkEraser strings={t} examples={examples} metadataHref="/remove-metadata-from-photo/" />
+          <WatermarkEraser strings={t} examples={examples} metadataHref="#tool" />
           {heroRest && <Md text={heroRest} className="hero-rest" />}
         </section>
 
@@ -45,16 +47,14 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           if (s.id === "tool") {
             return (
               <section className="section" id={s.id} key={s.id}>
-                <div className="more-tools">
-                  <p className="more-tools-line">
-                    <svg className="more-tools-icon" viewBox="0 0 34 28" aria-hidden="true" focusable="false">
-                      <rect x="1.5" y="1.5" width="31" height="25" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
-                      <path d="M17 8.2c-2.6 0-4.6 2-4.6 4.5 0 3.2 4.6 7.3 4.6 7.3s4.6-4.1 4.6-7.3c0-2.5-2-4.5-4.6-4.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                      <circle cx="17" cy="12.6" r="1.4" fill="currentColor" />
-                    </svg>
-                    {t.moreToolsLine}{" "}
-                    <a className="more-tools-link" href="/remove-metadata-from-photo/">{t.moreToolsLink}</a>
-                  </p>
+                {(s.title || s.body) && (
+                  <div className="read">
+                    <h2>{s.title}</h2>
+                    {s.body && <Md text={s.body} className="body-md" />}
+                  </div>
+                )}
+                <div className="secondary-tool">
+                  <MetadataReport strings={t} />
                 </div>
               </section>
             );
@@ -150,7 +150,9 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           );
         })}
 
-        <LastUpdated content={content} />
+        <div className="read">
+          <LastUpdated content={content} />
+        </div>
       </main>
       <SiteFooter config={config} />
     </div>

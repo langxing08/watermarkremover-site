@@ -5,6 +5,7 @@
 // the site's recipe sheet.
 import "./globals.css";
 import AnalyticsTags from "../components/site/AnalyticsTags";
+import PageViewTracker from "../components/site/PageViewTracker";
 
 export const metadata = {
   title: "Shipsite Generated Site",
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <AnalyticsTags />
+      <PageViewTracker />
       {children}
     </>
   );
