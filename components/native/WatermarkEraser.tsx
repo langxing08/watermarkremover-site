@@ -207,7 +207,6 @@ export default function WatermarkEraser({
   const providerRef = useRef<string | null>(null);
   const loadingRef = useRef<Promise<void> | null>(null);
   const loadWatchRef = useRef<number | null>(null);
-  const warmedRef = useRef(false);
   const runMapRef = useRef(
     new Map<number, { resolve: (out: Float32Array) => void; reject: (e: unknown) => void; timer: number }>()
   );
@@ -344,10 +343,14 @@ export default function WatermarkEraser({
     };
   }, []);
 
-  // Warm the engine at page load: the wasm runtime and the model download
-  // while the visitor reads the page, so the FIRST press of the erase runs
-  // a warm engine instead of paying init mid-press (and no first-attempt
-  // failure is ever logged). A press arriving mid-warm awaits the same load.
+  // The engine loads on demand: the first press that needs it (a marked or
+  // detected area) starts the download and awaits it under the run's own
+  // budget (LOAD_BUDGET_MS, watchdog-armed; the size is stated by modelNote
+  // and by the loading stage). No mount-time fetch — a fresh visit used to
+  // download the whole model before any action, dead weight for every
+  // sample and report visit, and on a loaded box the model bytes plus the
+  // wasm session wedged the renderer mid-probe (the flaky DOM.describeNode
+  // sample timeout). A press arriving mid-load awaits the same load.
   const loadModel = useCallback(async () => {
     if (providerRef.current) return;
     if (!loadingRef.current) {
@@ -364,13 +367,7 @@ export default function WatermarkEraser({
     await loadingRef.current;
   }, [ensureWorker, armLoadWatch]);
 
-  useEffect(() => {
-    if (warmedRef.current) return;
-    warmedRef.current = true;
-    void loadModel().catch((error) => {
-      console.warn("[erase] engine warm-up did not finish; the first press will rebuild it:", error);
-    });
-  }, [loadModel]);
+
 
   // ---- view drawing -----------------------------------------------------
 
