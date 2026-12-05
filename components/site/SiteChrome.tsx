@@ -74,9 +74,13 @@ export function SiteHeader({
   // Every nav item, including Pricing, is an ordinary link in the nav list;
   // the contact page sits last so it is reachable from the header.
   const nav = config.nav ?? [];
+  // Order: first nav item, the grouped guide links, the remaining nav items
+  // (Pricing among them), then Contact last — Watermark Remover, SynthID,
+  // Alternatives, Pricing, Contact. Pricing is an ordinary link like the rest.
   const links = [
-    ...nav,
+    ...nav.slice(0, 1),
     ...(config.navGroups ?? []).flatMap((group) => group.items),
+    ...nav.slice(1),
   ];
   const contact = (config.routes ?? []).find((candidate) => candidate.path === "/contact/");
   if (contact?.navLabel && !links.some((link) => link.href === "/contact/")) {
