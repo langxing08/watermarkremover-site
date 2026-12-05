@@ -116,7 +116,7 @@ export function SiteHeader({
           <span className="menu-label-closed">{t.menuOpen}</span>
           <span className="menu-label-open">{t.menuClose}</span>
         </summary>
-        <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
+        <nav id="mobile-menu" className="mobile-panel mobile-nav" aria-label="Mobile">
           {links.map((link) => (
             <a
               key={link.href}
