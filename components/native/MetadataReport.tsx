@@ -768,6 +768,10 @@ export default function MetadataReport({
       role={panelId ? "tabpanel" : undefined}
       aria-labelledby={tabId}
       className={(hosted ? "tool-surface report-card" : "toolcard report-card") + (quietStrip ? " mode-quiet" : "")}
+      /* a foreign mode holds the card while this pane holds work or a report:
+         fold the pane away (its tab brings it back); the quiet strip — the
+         phase-empty default view — stays visible */
+      hidden={hosted ? !active && phase !== "empty" : undefined}
       data-tool="metadata-report"
       data-capability="metadata-report"
       data-operation="device-read"
@@ -922,14 +926,14 @@ export default function MetadataReport({
               key={example.src}
               type="button"
               className="thumb"
-              data-shipsite-example={example.src}
+              data-shipsite-example={hosted && !active ? undefined : example.src}
               onClick={() => loadReportExample(example)}
               title={t.exampleMetadataAlt}
             >
               <img src={example.src} alt={t.exampleMetadataAlt} />
             </button>
           ))}
-          <span className="example-credit" data-shipsite-example-credit>
+          <span className="example-credit" data-shipsite-example-credit={hosted && !active ? undefined : true}>
             {t.reportExamplesCredit}
           </span>
         </div>

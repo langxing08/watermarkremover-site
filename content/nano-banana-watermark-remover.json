@@ -1,8 +1,8 @@
 {
  "title": "Nano Banana Watermark Remover — Gemini Image Marks, Free",
- "description": "'Nano Banana' is Gemini's image model (2.5 Flash Image); its outputs carry SynthID. Remove visible marks and strip metadata free — in your browser, original resolution.",
+ "description": "'Nano Banana' is Gemini's image model (2.5 Flash Image); its outputs carry SynthID and a visible watermark baked into the pixels. Remove the visible mark and strip metadata free — in your browser, original resolution.",
  "h1": "Nano Banana watermark remover",
- "heroText": "“Nano Banana” is the nickname for Gemini's image model, 2.5 Flash Image — its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), Google's invisible watermark, and images passed around social media usually pick up visible marks from screenshots and app overlays. This page removes those visible marks and strips metadata, free, in your browser.",
+ "heroText": "“Nano Banana” is the nickname for Gemini's image model, 2.5 Flash Image — its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), Google's invisible watermark, and a visible watermark baked into the pixels of every image it delivers. This page removes that visible mark and strips metadata, free, in your browser.",
  "ctas": [
   {
    "label": "Choose a photo first",
@@ -19,12 +19,12 @@
   {
    "id": "what-the-mark-is",
    "title": "What is on the file",
-   "body": "Two layers, two tools: SynthID is an embedded pattern — invisible, edit-resistant, documented by [Google DeepMind](https://deepmind.google/technologies/synthid/) — and this page does not claim to strip it. The visible stamp on a screenshot or a shared card is ordinary overlay pixels, and that is what the on-device inpainting model rebuilds."
+   "body": "Two layers, two tools: SynthID is an embedded pattern — invisible, edit-resistant, documented by [Google DeepMind](https://deepmind.google/technologies/synthid/) — and this page does not claim to strip it. The visible stamp is baked into the output pixels and travels with the file — screenshots and share cards can add overlays of their own on top — and that visible layer is what the on-device inpainting model rebuilds."
   },
   {
    "id": "how-to-remove-it",
    "title": "How to clean it here",
-   "body": "1. Drop the marked image in.\n2. Auto-detect the overlay mark, or brush it precisely.\n3. Run the repair, compare before/after, then export the clean copy at original resolution — metadata stripped."
+   "body": "1. Drop the marked image in.\n2. Auto-detect the visible mark, or brush it precisely.\n3. Run the repair, compare before/after, then export the clean copy at original resolution — metadata stripped."
   },
   {
    "id": "limits",
@@ -35,7 +35,7 @@
  "faq": [
   {
    "question": "Why does my Nano Banana image have a stamp?",
-   "answer": "The model's own output carries no visible stamp — the mark came from the surface you saved it from: a screenshot of the app, a chat bubble, a share card. That overlay is pixels, and inpainting rebuilds it."
+   "answer": "The stamp is on the file itself: Nano Banana bakes a visible watermark into its output, so every image it delivers arrives marked, with the invisible SynthID pattern woven in as well. The visible mark is ordinary pixels, and inpainting rebuilds it; screenshots and share cards can add overlays of their own."
   },
   {
    "question": "Is it free?",
