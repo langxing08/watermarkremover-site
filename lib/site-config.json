@@ -327,7 +327,7 @@
       "path": "/ai-watermark-removal/",
       "contentKey": "ai-watermark-removal",
       "title": "How to Remove an AI Watermark from a Photo",
-      "description": "A step-by-step guide to removing AI watermarks from a photo: visible marks erased on-device, EXIF/XMP metadata stripped on export, and what hidden tags like SynthID and C2PA can and cannot lose.",
+      "description": "How to remove AI watermarks from a photo: erase visible marks on-device, strip EXIF/XMP metadata, and what SynthID and C2PA can and cannot lose.",
       "index": true,
       "canonical": "/ai-watermark-removal/",
       "navLabel": "AI watermark removal guide",
