@@ -13,7 +13,7 @@ import "./tool-loop.css";
 // tensors are 0..1 RGB (1,3,512,512) + 0/1 mask (1,1,512,512); the output is
 // 0..255 RGB (1,3,512,512). Unmasked pixels are kept from the original.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { trackTask, trackTaskError } from "../../lib/analytics";
@@ -1414,6 +1414,11 @@ export default function WatermarkEraser({
     void run();
   }, [phase, startOver, run]);
 
+  // the empty-phase box is a <label> for the file input at the bottom of the
+  // card: one native picker path serves a click anywhere in the box and the
+  // primary button alike
+  const pickerId = useId();
+
   // resize keeps the display canvas fitted
   useEffect(() => {
     const onResize = () => drawView();
@@ -1425,25 +1430,16 @@ export default function WatermarkEraser({
   const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
 
-  // The privacy note sits in the empty actions row, right next to the
-  // primary button, where the visitor decides to hand over a photo.
+  // The primary button and the privacy note sit inside the dropzone, where
+  // the visitor decides to hand over a photo — one bounded card, one picker.
   return (
     <>
       <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark" data-variant-preset={variantPreset}>
       {phase === "empty" && (
         <div className="empty-wrap">
-          <div
+          <label
+            htmlFor={pickerId}
             className={"dropzone" + (dragOver ? " dragover" : "")}
-            role="button"
-            tabIndex={0}
-            aria-label={t.dropzoneLabel}
-            onClick={startRun}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                startRun();
-              }
-            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);
@@ -1456,12 +1452,39 @@ export default function WatermarkEraser({
               if (file) void loadFile(file);
             }}
           >
+            {/* the primary button leads the box: glyph above it, the heading
+                and format note below — the empty state is one bounded card
+                (capabilities.ts "empty" = "the dropzone with the Choose a
+                photo button and the format note"). The box is the input's
+                label, so a click anywhere else in it opens the same picker;
+                a click on this interactive descendant stays the button's own
+                (a label never forwards clicks from interactive children),
+                and startRun opens that one input. */}
+            <svg className="dz-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="7" y="10" width="34" height="28" rx="4" />
+                <circle cx="18" cy="20" r="4" />
+                <path d="M9 34 L20 24 L29 32 L34 27 L39 32" />
+              </g>
+            </svg>
+            <button
+              type="button"
+              className="btn-primary primary"
+              data-tool-primary
+              onClick={startRun}
+            >
+              {primaryLabel}
+            </button>
             <h2>{t.dropHere}</h2>
             <p>{t.dropNote}</p>
+            <p className="privacy-note">{t.privacyLine}</p>
+            {pickerOpen ? (
+              <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
+            ) : null}
             <svg className="mask" viewBox="0 0 56 26" aria-hidden="true">
               <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
             </svg>
-          </div>
+          </label>
         </div>
       )}
 
@@ -1612,23 +1635,9 @@ export default function WatermarkEraser({
         </div>
       )}
 
-      {phase === "empty" && (
-        <div className="actions capability-actions tool-actions">
-          <button
-            type="button"
-            className="btn-primary primary"
-            data-tool-primary
-            onClick={startRun}
-          >
-            {primaryLabel}
-          </button>
-          <span className="drop-note">{t.orDropNote}</span>
-          <p className="privacy-note">{t.privacyLine}</p>
-          {pickerOpen ? (
-            <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
-          ) : null}
-        </div>
-      )}
+      {/* the empty phase's primary button moved inside the dropzone above;
+          the "or drop a photo here" line died with this row — the dashed box
+          itself is the drop affordance, so nothing answers it here */}
 
       {/* the example row stays present, enabled and clickable after a run:
           pressing a sample restarts the flow with that sample */}
@@ -1659,7 +1668,8 @@ export default function WatermarkEraser({
 
       <input
         ref={fileInputRef}
-        className="sr-file" aria-label={t.choosePhoto}
+        id={pickerId}
+        className="sr-file" aria-label={t.dropzoneLabel}
         type="file"
         accept={ACCEPT}
         data-tool-input="source"
