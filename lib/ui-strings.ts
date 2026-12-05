@@ -72,6 +72,10 @@ export type UiStrings = {
   compareShowOriginal: string;
   compareShowClean: string;
   compareOriginal: string;
+  compareCleanLabel: string;
+  compareSliderHint: string;
+  homeTrySample: string;
+  homeSampleCredit: string;
   download: string;
   exportJpg: string;
   fixMore: string;
@@ -258,6 +262,11 @@ export const enUS: UiStrings = {
   compareShowOriginal: "Show original",
   compareShowClean: "Show clean copy",
   compareOriginal: "Compare with original",
+  compareCleanLabel: "Clean copy",
+  compareSliderHint: "Drag to compare the original with the clean copy — arrow keys work too",
+  homeTrySample: "Try this sample",
+  homeSampleCredit:
+    "Sample photo — this site's own CC0 test image, free for any use. The clean copy was erased by this site's own on-device model.",
   download: "Download result",
   exportJpg: "Export clean copy",
   fixMore: "Fix more areas",

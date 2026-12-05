@@ -17,6 +17,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { trackTask, trackTaskError } from "../../lib/analytics";
+import CompareSlider from "./CompareSlider";
 
 type Phase = "empty" | "editing" | "working" | "done";
 type PaintTool = "brush" | "rect" | "eraser";
@@ -769,6 +770,24 @@ export default function WatermarkEraser({
       }
     })();
   }, [applyImage, commitOp, t, maskBounds]);
+
+  const holdGuardRef = useRef(false);
+  const holdPrevRef = useRef(false);
+
+  // The home page's sample before/after hands its photo to this tool with a
+  // window event (HomeSampleCompare.tsx): the same loadExample path the
+  // sample chips use, so the sample loads identically from either entry.
+  useEffect(() => {
+    const onExternalSample = (event: Event) => {
+      if (phase === "working") return;
+      const src = (event as CustomEvent<{ src?: string }>).detail?.src;
+      if (typeof src !== "string") return;
+      const found = examples.find((example) => example.src === src) ?? examples[0];
+      if (found) loadExample(found);
+    };
+    window.addEventListener("shipsite:erase-sample", onExternalSample);
+    return () => window.removeEventListener("shipsite:erase-sample", onExternalSample);
+  }, [examples, loadExample, phase]);
 
   // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
 
@@ -1587,7 +1606,16 @@ export default function WatermarkEraser({
           {phase === "done" && result && (
             <div className="result loop-result" data-tool-output>
               <figure className="after loop-figure">
-                <img src={showOriginal ? result.originalUrl : result.url} alt={showOriginal ? t.beforeLabel : t.afterLabel} />
+                <CompareSlider
+                  beforeSrc={result.originalUrl}
+                  afterSrc={result.url}
+                  beforeLabel={t.beforeLabel}
+                  afterLabel={t.compareCleanLabel}
+                  beforeAlt={t.beforeLabel}
+                  afterAlt={t.afterLabel}
+                  sliderLabel={t.compareSliderHint}
+                  forceBefore={showOriginal}
+                />
                 <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
               </figure>
               <div className="loop-rail">
@@ -1598,7 +1626,41 @@ export default function WatermarkEraser({
                     read the toggle as stuck. The state itself lives on
                     aria-pressed, the caption and the image. */}
                 <p className="compare-row">
-                  <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
+                  <button
+                    type="button"
+                    className="linklike"
+                    aria-pressed={toggleOriginal}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      holdGuardRef.current = true;
+                      holdPrevRef.current = toggleOriginal;
+                      setToggleOriginal(true);
+                    }}
+                    onPointerUp={() => {
+                      if (holdGuardRef.current) setToggleOriginal(holdPrevRef.current);
+                    }}
+                    onPointerLeave={() => {
+                      if (holdGuardRef.current) {
+                        holdGuardRef.current = false;
+                        setToggleOriginal(holdPrevRef.current);
+                      }
+                    }}
+                    onPointerCancel={() => {
+                      if (holdGuardRef.current) {
+                        holdGuardRef.current = false;
+                        setToggleOriginal(holdPrevRef.current);
+                      }
+                    }}
+                    onClick={() => {
+                      // Press-and-hold peeks at the original (pointerdown above);
+                      // the click that ends the press then lands as a plain
+                      // toggle, so every full click — pointer or keyboard
+                      // (Enter/Space) — leaves aria-pressed flipped from where
+                      // the press started.
+                      holdGuardRef.current = false;
+                      setToggleOriginal((v) => !v);
+                    }}
+                  >
                     {t.compareOriginal}
                   </button>
                 </p>

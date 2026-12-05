@@ -51,6 +51,32 @@
       }
     ]
   },
+  "/images/gallery-ai-tag.png": {
+    "width": 960,
+    "height": 640,
+    "variants": [
+      {
+        "src": "/images/derived/gallery-ai-tag.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/gallery-ai-tag.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/gallery-ai-tag.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/gallery-ai-tag.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/gallery-desk.png": {
     "width": 1880,
     "height": 1253,
@@ -82,6 +108,42 @@
       },
       {
         "src": "/images/derived/gallery-desk.w1440.webp",
+        "width": 1440,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/gallery-print-shop.png": {
+    "width": 1880,
+    "height": 1253,
+    "variants": [
+      {
+        "src": "/images/derived/gallery-print-shop.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/gallery-print-shop.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/gallery-print-shop.w1440.avif",
+        "width": 1440,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/gallery-print-shop.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/gallery-print-shop.w960.webp",
+        "width": 960,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/gallery-print-shop.w1440.webp",
         "width": 1440,
         "format": "webp"
       }
@@ -144,6 +206,42 @@
       },
       {
         "src": "/images/derived/how-inpainting.w1440.webp",
+        "width": 1440,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/sample-desk-clean.png": {
+    "width": 1880,
+    "height": 1253,
+    "variants": [
+      {
+        "src": "/images/derived/sample-desk-clean.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/sample-desk-clean.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/sample-desk-clean.w1440.avif",
+        "width": 1440,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/sample-desk-clean.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/sample-desk-clean.w960.webp",
+        "width": 960,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/sample-desk-clean.w1440.webp",
         "width": 1440,
         "format": "webp"
       }

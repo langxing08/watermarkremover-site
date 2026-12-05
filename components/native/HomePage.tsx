@@ -6,6 +6,7 @@
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import WatermarkEraser from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
+import HomeSampleCompare from "./HomeSampleCompare";
 import LastUpdated from "../site/LastUpdated";
 import { Md } from "./md";
 import { eraseExamples } from "../../lib/examples";
@@ -13,11 +14,13 @@ import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
 
+// Card images align positionally with the use-cases items in content/home.json:
+// each card's photo, lead (figcaption), title and body must tell the same story.
 const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
-  { src: "/images/gallery-prints.png", alt: "A film camera, developed strips and printed photographs lying on a desk", caption: "Prints and scans pick up corner marks and stamps; the eraser clears them in the browser." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
-  null,
+  { src: "/images/gallery-ai-tag.png", alt: "A black-and-white picture an AI image tool made, carrying its maker's tag in the bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
+  { src: "/images/gallery-print-shop.png", alt: "A large-format printer running a wide print in a print production hall", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
 ];
 
 export default function HomePage({ route, content, config }: NativeRouteProps) {
@@ -40,6 +43,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             {heroLead && <Md text={heroLead} className="lede" />}
           </div>
           <WatermarkEraser strings={t} examples={examples} metadataHref="#tool" />
+          <HomeSampleCompare strings={t} />
           {heroRest && <Md text={heroRest} className="hero-rest" />}
         </section>
 
