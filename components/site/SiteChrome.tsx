@@ -9,21 +9,13 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { uiStringsFor } from "../../lib/ui-strings";
+import type { ChromeConfig } from "../../lib/chrome-config";
 
 export type ChromeLink = { label: string; href: string };
-export type ChromeRoute = { path: string; navLabel?: string | null };
-
-export type ChromeConfig = {
-  brandName?: string | null;
-  brandLogo?: string | null;
-  language?: string | null;
-  nav?: ChromeLink[] | null;
-  navGroups?: { label: string; items: ChromeLink[] }[] | null;
-  footerGroups?: { title: string; links: ChromeLink[] }[] | null;
-  footerNote?: string | null;
-  contactEmail?: string | null;
-  routes?: ChromeRoute[] | null;
-};
+// ChromeConfig — the chrome's own slice of the site config — lives in
+// lib/chrome-config.ts next to the server-side builder that produces it: the
+// native pages pass this object to client components, so every field it
+// carries ships in the visitor's HTML and nothing beyond it may ride along.
 
 // The brand mark: a photo frame crossed by one amber mask stroke — the only
 // recurring glyph on the site.
@@ -133,6 +125,17 @@ export function SiteHeader({
   );
 }
 
+// "2026-12-06" → "December 6, 2026" in the site's language, UTC so the named
+// day is the one the resolved ISO date wrote.
+function revisedLabel(iso: string, language: string | null | undefined): string {
+  try {
+    return new Intl.DateTimeFormat(language || "en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+      .format(new Date(`${iso}T00:00:00Z`));
+  } catch {
+    return iso;
+  }
+}
+
 export function SiteFooter({ config }: { config: ChromeConfig }) {
   return (
     <footer className="site-footer">
@@ -154,6 +157,11 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
         </p>
       ) : null}
       <p className="fineprint">{config.footerNote}</p>
+      {config.contentRevised ? (
+        <p className="fineprint">
+          Updated <time dateTime={config.contentRevised}>{revisedLabel(config.contentRevised, config.language)}</time>
+        </p>
+      ) : null}
     </footer>
   );
 }

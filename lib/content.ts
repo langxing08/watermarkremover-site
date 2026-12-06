@@ -73,6 +73,9 @@ export type PageContent = {
   heroText: string;
   ctas: PageCta[];
   sections: PageSection[];
+  /** ISO date (YYYY-MM-DD) this page's content was last revised; feeds the
+   *  page's dateModified (latestCheckedAt) and the footer freshness marker. */
+  updatedAt?: string | null;
   faq?: { question: string; answer: string }[];
   schema?: Record<string, unknown>;
   hero?: PageImage;

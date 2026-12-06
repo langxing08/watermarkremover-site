@@ -11,7 +11,7 @@ import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { takeMetadataHandoff } from "../../lib/handoff";
 
-export const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
+import { ACCEPT } from "../../lib/accept";
 
 // A real camera sample with EXIF intact (CC0-licensed), so the report has
 // something honest to read — the same example pattern as the erase card.

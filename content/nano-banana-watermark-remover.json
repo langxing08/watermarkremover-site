@@ -1,6 +1,6 @@
 {
  "title": "Nano Banana Watermark Remover — Gemini Image Marks, Free",
- "description": "'Nano Banana' is Gemini's image model (2.5 Flash Image); its outputs carry SynthID and a visible watermark baked into the pixels. Remove the visible mark and strip metadata free — in your browser, original resolution.",
+ "description": "'Nano Banana' is Gemini's image model; its outputs carry SynthID, a visible watermark and hidden metadata. Remove all of it free in your browser.",
  "h1": "Nano Banana watermark remover",
  "heroText": "“Nano Banana” is the nickname for Gemini's image model, 2.5 Flash Image — its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), Google's invisible watermark, and a visible watermark baked into the pixels of every image it delivers. This page removes that visible mark and strips metadata, free, in your browser.",
  "ctas": [

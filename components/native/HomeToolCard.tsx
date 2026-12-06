@@ -9,7 +9,7 @@
 // closing block and other pages link to it).
 import { useCallback, useId, useRef, useState } from "react";
 import WatermarkEraser from "./WatermarkEraser";
-import { ACCEPT } from "./MetadataReport";
+import { ACCEPT } from "../../lib/accept";
 import type { UiStrings } from "../../lib/ui-strings";
 import type { ToolExample } from "./WatermarkEraser";
 import "./home-tool.css";

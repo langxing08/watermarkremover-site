@@ -624,7 +624,7 @@
       "path": "/nano-banana-watermark-remover/",
       "contentKey": "nano-banana-watermark-remover",
       "title": "Nano Banana Watermark Remover — Gemini Image Marks, Free",
-      "description": "'Nano Banana' is Gemini's image model (2.5 Flash Image); its outputs carry SynthID. Remove visible marks and strip metadata free — in your browser, original resolution.",
+      "description": "'Nano Banana' is Gemini's image model; its outputs carry SynthID, a visible watermark and hidden metadata. Remove all of it free in your browser.",
       "index": true,
       "canonical": "/nano-banana-watermark-remover/",
       "navLabel": "Nano Banana",

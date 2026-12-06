@@ -7,7 +7,10 @@
 
 const DB_NAME = "shipsite-handoff";
 const STORE = "files";
-const KEY = "metadata-report";
+// The key names the payload (a clean copy), never the destination tool: this
+// string rides inside the page's JavaScript, and one matching a capability id
+// made the eraser page itself resolve as the metadata tool's page.
+const KEY = "clean-copy-check";
 // A hand-off older than ten minutes is stale: never surprise a visitor who
 // opens the page directly with a report on a long-gone file.
 const MAX_AGE_MS = 10 * 60 * 1000;

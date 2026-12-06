@@ -8,12 +8,16 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { trackPageView } from "../../lib/analytics";
+import { configureAnalyticsTags, trackPageView, type TagValue } from "../../lib/analytics";
 
-export default function PageViewTracker() {
+export default function PageViewTracker({ analyticsTags }: { analyticsTags?: Record<string, TagValue> }) {
   const pathname = usePathname();
   useEffect(() => {
+    // The tag ids arrive as a prop from the root layout (server-read
+    // lib/site-config.json "analyticsTags") and are configured before the
+    // first report, so every event on the page carries them.
+    configureAnalyticsTags(analyticsTags);
     trackPageView(pathname);
-  }, [pathname]);
+  }, [pathname, analyticsTags]);
   return null;
 }

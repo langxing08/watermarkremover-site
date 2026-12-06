@@ -199,6 +199,11 @@ export type SiteConfig = {
   assetPlan?: AssetPlanEntry[];
   footerGroups?: { title: string; links: { label: string; href: string }[] }[];
   footerNote?: string | null;
+  /** ISO date (YYYY-MM-DD) the site's content was last revised. PageRenderer
+   *  resolves it (lib/freshness.ts: newest source-commit day) and injects it
+   *  here; SiteFooter renders it as the quiet "Updated <time>" marker that
+   *  replaced the stale per-page "Last updated" line (owner 2026-12-06). */
+  contentRevised?: string | null;
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
   contactEmail?: string | null;
 };

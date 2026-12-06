@@ -12,10 +12,9 @@
 // below. Nothing else is loaded from this file.
 
 import { useEffect } from "react";
-import { siteConfig } from "../../lib/site-config";
 
-type PlausibleTags = { src?: string; domain?: string };
-type AnalyticsTags = {
+export type PlausibleTags = { src?: string; domain?: string };
+export type AnalyticsTagsConfig = {
   ga4?: string;
   clarity?: string;
   gtm?: string;
@@ -33,12 +32,12 @@ function loadScript(src: string, attrs: Record<string, string> = {}) {
   document.head.appendChild(script);
 }
 
-export default function AnalyticsTags() {
+export default function AnalyticsTags({ analyticsTags }: { analyticsTags?: AnalyticsTagsConfig }) {
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
     if (typeof document === "undefined") return;
 
-    const tags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {};
+    const tags = analyticsTags ?? {};
 
     // Google Analytics 4: gtag.js bootstrap, then its loader from the config's ga4 id.
     if (tags.ga4) {

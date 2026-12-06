@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
-import type { Route, SiteConfig } from "../../lib/site-config";
+import type { Route } from "../../lib/site-config";
+import type { ChromeConfig } from "../../lib/chrome-config";
 
 import type { PageContent } from "../../lib/content";
 
@@ -29,7 +30,9 @@ import TermsPage from "./TermsPage";
 export type NativeRouteProps = {
   route: Route;
   content: PageContent;
-  config: SiteConfig;
+  // The chrome's own fields only (lib/chrome-config.ts): a page passes this
+  // object to client components, so nothing beyond it may ship to the browser.
+  config: ChromeConfig;
 };
 
 import GuidePage from "./GuidePage";
