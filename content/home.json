@@ -2,7 +2,7 @@
  "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
  "description": "Remove an AI watermark from a photo you own, free and without sign-up. Auto-detect or brush masking and export at original resolution.",
  "h1": "AI Watermark Remover",
- "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark removal runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or learn [what SynthID and C2PA tags are](/synthid-remover/).",
+ "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark removal runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or read [what a SynthID remover can and cannot remove](/synthid-remover/).",
  "ctas": [
   {
    "label": "Remove a watermark now",
@@ -87,7 +87,7 @@
   },
   {
    "question": "Does it deal with hidden tags like SynthID or C2PA?",
-   "answer": "The metadata report shows what tags a file carries, and the clean export strips them. Whether a hidden AI tag survives depends on the tag itself; the SynthID and C2PA guide above explains which kinds can and cannot be removed."
+   "answer": "The metadata report shows what tags a file carries, and the clean export strips them. Whether a hidden AI tag survives depends on the tag itself; the [SynthID remover guide](/synthid-remover/) explains which kinds can and cannot be removed."
   }
  ],
  "schema": {

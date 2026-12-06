@@ -47,8 +47,8 @@
     {
       "path": "/synthid-remover/",
       "contentKey": "synthid-remover",
-      "title": "SynthID Watermarks: What Can and Cannot Be Removed",
-      "description": "What Google's SynthID mark is, why it survives edits, how to check an image for it, and what a browser inpainting tool can honestly do about AI traces.",
+      "title": "SynthID Remover — Remove SynthID Watermarks from Your Own Photos, Free",
+      "description": "A free SynthID remover that runs in your browser: remove SynthID-image marks and metadata from photos you own, and read what the hidden pixel layer resists.",
       "index": true,
       "canonical": "/synthid-remover/",
       "navLabel": "SynthID",
@@ -2018,13 +2018,13 @@
       "attribution": "Smokeonthewater via Wikimedia Commons, CC BY-SA 4.0",
       "kind": "decorative",
       "role": "gallery-media",
-      "route": "/",
-      "sectionId": "use-cases",
+      "route": null,
+      "sectionId": null,
       "recordKey": null,
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Fourth use-case card: a real wide-format print-production scene, cropped to 3:2 like the other cards",
+      "treatment": "Retired from the home use-cases by the 2026-12 repair: card 4 now carries an original inline SVG illustration (PrintShopArt in components/native/HomePage.tsx). File kept in the repo under this licence record.",
       "caption": "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk."
     },
     {

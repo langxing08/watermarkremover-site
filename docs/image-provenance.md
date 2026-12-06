@@ -6,7 +6,7 @@ a machine or a human made it. Kept in step with the machine-readable records in
 
 ## Use-case card images (home page, `#use-cases`)
 
-### `/images/gallery-print-shop.png` — kept, licence clean
+### `/images/gallery-print-shop.png` — retired from the card, licence record kept
 
 - **Source:** [File:HP Latex 3800 Jumbo Printer.jpg](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg) ([direct](https://commons.wikimedia.org/w/index.php?curid=76365268)), Wikimedia Commons.
 - **Author:** Smokeonthewater (own work).
@@ -15,7 +15,14 @@ a machine or a human made it. Kept in step with the machine-readable records in
   share-alike for the image file itself.
 - **AI-generated?** No — a real photograph of an HP Latex printer in a print
   production hall.
-- **Used as:** cropped to 3:2 (1880×1253). Card 4 ("print / client handoff").
+- **Used as:** cropped to 3:2 (1880×1253), card 4 ("print / client handoff")
+  until the 2026-12 repair. Card 4 now carries an original inline SVG
+  illustration drawn for the site (`PrintShopArt` in
+  `components/native/HomePage.tsx`, styled by `.case-media-art` in
+  `app/globals.css`) — same media box, corner radius and amber palette as the
+  photo cards, so no external credit is required and the page no longer shows
+  this photograph. The file and its derived variants stay in
+  `public/images/` under this licence record.
 
 ### `/images/gallery-ai-tag.png` — replaced in the 2026-12-05 repair
 
