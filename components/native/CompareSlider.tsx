@@ -93,7 +93,7 @@ export default function CompareSlider({
         decoding="async"
         style={{ clipPath: `inset(0 ${100 - shown}% 0 0)` }}
       />
-      <span className="compare-badge badge-before">{beforeLabel}</span>
+      <span className="compare-badge badge-before">{beforeLabel}</span>{" "}
       <span className="compare-badge badge-after">{afterLabel}</span>
       <span className="compare-divider" style={{ left: `${shown}%` }}>
         <span

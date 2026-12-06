@@ -112,6 +112,8 @@ export type AssetPlanEntry = {
  * bespoke "use client" components, never by a shared runner module. */
 export type ToolSpec = {
   id: string;
+  /** Pages the tool's surface lives on; the real-use acceptance plays it there. Defaults to ["/"]. */
+  routes?: string[];
   title: string;
   jtbd: string;
   inputs: {

@@ -85,6 +85,7 @@ export type UiStrings = {
   homeModeErase: string;
   homeModeMetadata: string;
   homeModeGroup: string;
+  homeMetaLink: string;
   download: string;
   exportJpg: string;
   fixMore: string;
@@ -359,6 +360,8 @@ export const enUS: UiStrings = {
     "Sample photo — a real camera shot with its EXIF intact: the report reads GPS, lens and timestamps straight from the file. Dedicated to the public domain (CC0).",
   homeMetaQuiet:
     "You can also read the metadata a photo carries. Try the sample:",
+  homeMetaLink:
+    "You can also read and remove a photo's metadata — EXIF, GPS, C2PA →",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
   cloudRefineCta: "Learn about cloud refine",

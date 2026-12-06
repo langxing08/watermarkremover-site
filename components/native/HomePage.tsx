@@ -1,8 +1,8 @@
 // Home — hero + the one tool card, then the approved copy's sections in its
-// array order. The card is the page's #tool anchor and hosts both jobs: the
-// eraser by default, the metadata report behind the in-card switch. One
-// card, one upload box (owner call 2026-12-05); the eraser's cleared-copy
-// hands off to the metadata mode on this page.
+// array order. The card is the page's #tool anchor and the eraser is its one
+// job, one upload box (owner call 2026-12: the metadata check lives on its
+// own page /remove-metadata-from-photo/, reached from the quiet entry line
+// under the card and from the eraser's cleared-copy hand-off).
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import HomeToolCard from "./HomeToolCard";
@@ -43,6 +43,9 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             {heroLead && <Md text={heroLead} className="lede" />}
           </div>
           <HomeToolCard strings={t} examples={examples} />
+          <p className="meta-entry">
+            <a href="/remove-metadata-from-photo/">{t.homeMetaLink}</a>
+          </p>
           <HomeSampleCompare strings={t} />
           {heroRest && <Md text={heroRest} className="hero-rest" />}
         </section>

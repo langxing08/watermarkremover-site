@@ -1129,11 +1129,6 @@
                   "type": "tool",
                   "variant": "one bounded darkroom canvas card: dropzone with dashed amber",
                   "capability": "erase-watermark"
-                },
-                {
-                  "type": "tool",
-                  "variant": "a slim strip at the card's foot: Read metadata report as a q",
-                  "capability": "metadata-report"
                 }
               ]
             }
@@ -1190,11 +1185,6 @@
                     "type": "tool",
                     "variant": "one bounded darkroom canvas card: dropzone with dashed amber",
                     "capability": "erase-watermark"
-                  },
-                  {
-                    "type": "tool",
-                    "variant": "a slim strip at the card's foot: Read metadata report as a q",
-                    "capability": "metadata-report"
                   }
                 ]
               }
@@ -1410,6 +1400,60 @@
           }
         ]
       }
+    },
+    "/remove-metadata-from-photo/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "what a photo file's hidden metadata is, stated plainly",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "tool",
+                "variant": "the site's real metadata report embedded, with this page's example and any clean copy handed over from the eraser",
+                "span": 7,
+                "capability": "metadata-report"
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "sticky": true,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-the-mark-is"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "variant": "how to clean a file's metadata, plain numbered steps",
+            "source": "how-to-remove-it"
+          },
+          {
+            "type": "prose",
+            "source": "limits",
+            "emphasis": "quiet"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
     }
   },
   "capabilities": [
@@ -1569,6 +1613,7 @@
     },
     {
       "id": "metadata-report",
+      "routes": ["/remove-metadata-from-photo/"],
       "title": "Photo metadata reader and cleaner",
       "jtbd": "Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload.",
       "inputs": [

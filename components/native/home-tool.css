@@ -1,19 +1,10 @@
-/* HomeToolCard: one card hosts both jobs (P25). The in-card mode switch
-   selects the live pane; the panes strip their own card chrome so the card
-   keeps one boundary, and the fourth case card carries its CC BY-SA credit. */
-.tool-modes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 0 14px;
-}
-.tool-modes .seg {
-  min-height: 40px;
-  padding: 8px 18px;
-  font-size: 15px;
-}
-/* the hosted panes: the card chrome lives on HomeToolCard's own box */
+/* HomeToolCard: the home page's one tool card — the watermark eraser alone
+   (owner call 2026-12: the metadata check lives on /remove-metadata-from-photo/,
+   reached from the quiet entry line under this card and from the eraser's
+   cleared-copy hand-off). The hosted pane strips its own card chrome so the
+   card keeps one boundary, and the fourth case card carries its CC BY-SA
+   credit. */
+/* the hosted pane: the card chrome lives on HomeToolCard's own box */
 .tool-surface {
   background: transparent;
   border-radius: 0;
@@ -38,6 +29,20 @@
   white-space: nowrap;
   border: 0;
 }
+/* the quiet entry line under the tool card: the metadata check's own page */
+.meta-entry {
+  text-align: center;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--text-quiet);
+}
+.meta-entry a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(240, 180, 41, 0.7);
+}
+@media (hover: hover) { .meta-entry a:hover { color: var(--accent); } }
 /* the fourth case card's licence line (CC BY-SA 4.0 requires visible
    attribution); quiet small text under the caption */
 .photo-credit {
@@ -51,14 +56,4 @@
 .photo-credit a {
   color: inherit;
   text-decoration: underline;
-}
-@media (max-width: 640px) {
-  .tool-modes {
-    margin: 0 0 12px;
-  }
-  .tool-modes .seg {
-    min-height: 44px;
-    padding: 8px 14px;
-    font-size: 14.5px;
-  }
 }

@@ -1,20 +1,18 @@
 "use client";
 
-// The home page's one tool card. The owner's call (2026-12-05): the eraser
-// and the metadata check are one card with one upload box — two dropzones
-// read as two different tools and diluted the page. The in-card switch
-// selects which pane is live; both panes stay mounted, so a loaded photo,
-// its mask and a finished report survive a switch, and the same photo
-// serves both jobs. This card carries the page's #tool anchor (the header,
-// the closing block and other pages link to it).
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+// The home page's one tool card: the watermark eraser alone. The owner's
+// call (2026-12): the metadata check lives on its own page,
+// /remove-metadata-from-photo/, reached from the quiet entry line under this
+// card and from the eraser's "Photo cleared — … Check it →" hand-off, which
+// passes the clean copy along in the browser (lib/handoff.ts). One card, one
+// upload box. This card carries the page's #tool anchor (the header, the
+// closing block and other pages link to it).
+import { useCallback, useId, useRef, useState } from "react";
 import WatermarkEraser from "./WatermarkEraser";
-import MetadataReport, { ACCEPT } from "./MetadataReport";
+import { ACCEPT } from "./MetadataReport";
 import type { UiStrings } from "../../lib/ui-strings";
 import type { ToolExample } from "./WatermarkEraser";
 import "./home-tool.css";
-
-type HomeToolMode = "erase" | "metadata";
 
 export default function HomeToolCard({
   strings: t,
@@ -23,114 +21,33 @@ export default function HomeToolCard({
   strings: UiStrings;
   examples: ToolExample[];
 }) {
-  const [mode, setMode] = useState<HomeToolMode>("erase");
-  const [shared, setShared] = useState<{ file: File; key: number; autoRun?: boolean } | null>(null);
+  const [shared, setShared] = useState<{ file: File; key: number } | null>(null);
   const keyRef = useRef(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pickerId = useId();
 
-  // One photo for both jobs: every entry (the dropzone, either pane's sample
-  // row) lands here, and the panes reload only when the key changes.
-  // autoRun: the file arrives aimed at the metadata pane with its report
-  // wanted at once (the eraser's "Check it →" hand-off); plain entries just
-  // make both panes ready.
-  const takeFile = useCallback((file: File, autoRun = false) => {
+  // One upload box feeds the eraser; entries reload only when the key changes.
+  const takeFile = useCallback((file: File) => {
     keyRef.current += 1;
-    setShared({ file, key: keyRef.current, autoRun: autoRun || undefined });
-  }, []);
-
-  // The compare section's "Try this sample" hands the photo to the eraser:
-  // make sure the eraser is the pane showing when the photo lands.
-  useEffect(() => {
-    const onEraseSample = () => setMode("erase");
-    window.addEventListener("shipsite:erase-sample", onEraseSample);
-    return () => window.removeEventListener("shipsite:erase-sample", onEraseSample);
+    setShared({ file, key: keyRef.current });
   }, []);
 
   const openPicker = useCallback(() => inputRef.current?.click(), []);
-  // The in-card switch is a real tab group (the panes are its tab panels), so
-  // assistive tech — and QA's probe, which opens a tool sitting in a closed
-  // tab panel by clicking its tab, the way a visitor would — can reach the
-  // metadata pane from the default erase view.
-  const eraseTabRef = useRef<HTMLButtonElement | null>(null);
-  const metaTabRef = useRef<HTMLButtonElement | null>(null);
-  const onTablistKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      e.preventDefault();
-      const next: HomeToolMode = mode === "erase" ? "metadata" : "erase";
-      setMode(next);
-      (next === "erase" ? eraseTabRef : metaTabRef).current?.focus();
-    },
-    [mode],
-  );
 
   return (
-    // The card carries only the #tool anchor; each pane carries its own
-    // data-capability, so the eraser's tool surface is the eraser pane and
-    // never swallows the metadata pane's example chip (a capability on the
-    // card root made QA's per-tool example scan press the report's sample
-    // mid-eraser-run, which is why the report's markers once had to be
-    // dropped in the quiet strip).
+    // The card carries only the #tool anchor; the eraser surface carries its
+    // own data-capability, so the eraser pane is the tool surface QA and
+    // assistive tech reach.
     <div className="toolcard home-tool" id="tool">
-      <div className="tool-modes" role="tablist" aria-label={t.homeModeGroup} onKeyDown={onTablistKeyDown}>
-        <button
-          type="button"
-          ref={eraseTabRef}
-          role="tab"
-          id="home-tab-erase"
-          aria-selected={mode === "erase"}
-          aria-controls="home-panel-erase"
-          tabIndex={mode === "erase" ? 0 : -1}
-          className={"seg" + (mode === "erase" ? " on" : "")}
-          onClick={() => setMode("erase")}
-        >
-          {t.homeModeErase}
-        </button>
-        <button
-          type="button"
-          ref={metaTabRef}
-          role="tab"
-          id="home-tab-metadata"
-          aria-selected={mode === "metadata"}
-          aria-controls="home-panel-metadata"
-          tabIndex={mode === "metadata" ? 0 : -1}
-          className={"seg" + (mode === "metadata" ? " on" : "")}
-          onClick={() => setMode("metadata")}
-        >
-          {t.homeModeMetadata}
-        </button>
-      </div>
-
       <WatermarkEraser
         strings={t}
         examples={examples}
-        metadataHref="#tool"
+        metadataHref="/remove-metadata-from-photo/"
         hosted
-        active={mode === "erase"}
         hostFile={shared}
         onHostFile={takeFile}
         onHostClear={() => setShared(null)}
         onPickShared={openPicker}
-        onRequestMetadata={() => setMode("metadata")}
-        onCheckMetadata={(file) => {
-          takeFile(file, true);
-          setMode("metadata");
-        }}
-        panelId="home-panel-erase"
-        tabId="home-tab-erase"
-      />
-      <MetadataReport
-        strings={t}
-        hosted
-        active={mode === "metadata"}
-        hostFile={shared}
-        onHostFile={takeFile}
-        onHostClear={() => setShared(null)}
-        onPickShared={openPicker}
-        onActivate={() => setMode("metadata")}
-        panelId="home-panel-metadata"
-        tabId="home-tab-metadata"
       />
 
       <input

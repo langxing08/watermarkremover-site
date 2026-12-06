@@ -16,6 +16,7 @@ import "./tool-loop.css";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
+import { stashMetadataHandoff } from "../../lib/handoff";
 import { trackTask, trackTaskError } from "../../lib/analytics";
 import CompareSlider from "./CompareSlider";
 
@@ -1872,19 +1873,20 @@ export default function WatermarkEraser({
                   {t.clearedNote}{" "}
                   <a
                     href={metadataHref}
-                    onClick={
-                      hosted && (onCheckMetadata || onRequestMetadata)
-                        ? (e) => {
-                            e.preventDefault();
-                            const clean = cleanFileRef.current;
-                            if (onCheckMetadata && clean) {
-                              onCheckMetadata(clean);
-                            } else {
-                              onRequestMetadata?.();
-                            }
-                          }
-                        : undefined
-                    }
+                    onClick={(e) => {
+                      // P26: the clean copy rides in the visitor's browser
+                      // (IndexedDB, lib/handoff.ts) to the metadata page,
+                      // which runs the report on it at once. A plain left
+                      // click only; any modified click keeps the browser's
+                      // own behaviour (new tab, saved link).
+                      const clean = cleanFileRef.current;
+                      if (!clean) return;
+                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      stashMetadataHandoff(clean)
+                        .catch(() => {})
+                        .then(() => window.location.assign(metadataHref));
+                    }}
                   >
                     {t.clearedLink}
                   </a>

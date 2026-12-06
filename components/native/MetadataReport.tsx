@@ -9,6 +9,7 @@ import { fmt, bytesShort } from "./fmt";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
+import { takeMetadataHandoff } from "../../lib/handoff";
 
 export const ACCEPT = ".png,.jpg,.jpeg,.webp,.bmp,.heic,.heif,image/*";
 
@@ -751,15 +752,33 @@ export default function MetadataReport({
     if (hostFile.autoRun) void run(hostFile.file);
   }, [hosted, hostFile, choose, resetTool, run]);
 
+  // Standalone on /remove-metadata-from-photo/: the eraser's "Check it →"
+  // hand-off passes the exported clean copy through IndexedDB (lib/handoff.ts,
+  // P26 — nothing re-uploads). Take it once on mount and run the report at
+  // once, so the visitor lands on the report for the file they just cleaned.
+  useEffect(() => {
+    if (hosted) return;
+    let cancelled = false;
+    void (async () => {
+      const handed = await takeMetadataHandoff();
+      if (!handed || cancelled) return;
+      choose(handed);
+      void run(handed);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hosted, choose, run]);
+
   const r = load?.report;
   const metaLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.reportExportWorking : phase === "report" ? t.reportAnother : t.reportPrimary;
   const metaDim = phase === "working";
-  // Erase mode on the home card: this pane stays present as a quiet strip —
-  // its marked sample and nothing else — so the metadata job keeps a
-  // visible, working entry on the default view instead of hiding behind the
-  // tab (QA's example check reads the default view, and a visitor scanning
-  // the card sees both jobs). Selecting the tab, or pressing the sample,
-  // expands the full pane.
+  // Legacy hosted quiet strip (the old home-card mode switch): no caller
+  // hosts this pane any more — the metadata check lives on its own page,
+  // /remove-metadata-from-photo/ (owner call 2026-12), and the eraser hands
+  // its clean copy over through IndexedDB. The strip stays only so a future
+  // host of this pane keeps a visible entry on its default view instead of
+  // hiding the pane behind a tab.
   const quietStrip = hosted && !active && phase === "empty";
 
   return (
