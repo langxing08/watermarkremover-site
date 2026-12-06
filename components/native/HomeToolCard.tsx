@@ -66,7 +66,13 @@ export default function HomeToolCard({
   );
 
   return (
-    <div className="toolcard home-tool" id="tool" data-capability="erase-watermark">
+    // The card carries only the #tool anchor; each pane carries its own
+    // data-capability, so the eraser's tool surface is the eraser pane and
+    // never swallows the metadata pane's example chip (a capability on the
+    // card root made QA's per-tool example scan press the report's sample
+    // mid-eraser-run, which is why the report's markers once had to be
+    // dropped in the quiet strip).
+    <div className="toolcard home-tool" id="tool">
       <div className="tool-modes" role="tablist" aria-label={t.homeModeGroup} onKeyDown={onTablistKeyDown}>
         <button
           type="button"

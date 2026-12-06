@@ -917,7 +917,10 @@ export default function MetadataReport({
       )}
       {quietStrip && <p className="quiet-line">{t.homeMetaQuiet}</p>}
       {/* example controls stay present, enabled and clickable after a run:
-          pressing a sample restarts the flow with that sample */}
+          pressing a sample restarts the flow with that sample. The markers
+          stay on in every state — in the home card's quiet strip the sample
+          is this surface's offered example, and the eraser's own example
+          scan cannot reach it because each pane scopes its capability. */}
       {REPORT_EXAMPLES.length > 0 && phase !== "working" && (
         <div className="examples">
           <span>{t.examplesLine}</span>
@@ -926,14 +929,14 @@ export default function MetadataReport({
               key={example.src}
               type="button"
               className="thumb"
-              data-shipsite-example={hosted && !active ? undefined : example.src}
+              data-shipsite-example={example.src}
               onClick={() => loadReportExample(example)}
               title={t.exampleMetadataAlt}
             >
               <img src={example.src} alt={t.exampleMetadataAlt} />
             </button>
           ))}
-          <span className="example-credit" data-shipsite-example-credit={hosted && !active ? undefined : true}>
+          <span className="example-credit" data-shipsite-example-credit>
             {t.reportExamplesCredit}
           </span>
         </div>

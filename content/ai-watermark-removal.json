@@ -35,7 +35,7 @@
     {
       "id": "rights",
       "title": "4. Edit only what you have the right to change",
-      "body": "Only edit images you own or are licensed to change. Removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202), and hidden marks like SynthID and C2PA exist to meet transparency duties such as the EU AI Act's Article 50. The privacy promise is the same on every tool here: the free erase and the metadata report run on the visitor's device — nothing uploads unless you choose a paid cloud refine."
+      "body": "Only edit images you own or are licensed to change. Removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202), and hidden marks like SynthID and C2PA exist to meet transparency duties such as the EU AI Act's Article 50. If the file's provenance must survive the edit, keep the original alongside the cleaned copy: a client deliverable, press use or a compliance archive may need the recorded provenance, and the clean export removes it from the copy it writes."
     }
   ],
   "faq": [
