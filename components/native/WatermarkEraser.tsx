@@ -1636,21 +1636,14 @@ export default function WatermarkEraser({
               void loadFile(file);
             }}
           >
-            {/* the primary button leads the box: glyph above it, the heading
-                and format note below — the empty state is one bounded card
-                (capabilities.ts "empty" = "the dropzone with the Choose a
-                photo button and the format note"). The box is the input's
-                label, so a click anywhere else in it opens the same picker;
-                a click on this interactive descendant stays the button's own
-                (a label never forwards clicks from interactive children),
-                and startRun opens that one input. */}
-            <svg className="dz-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="7" y="10" width="34" height="28" rx="4" />
-                <circle cx="18" cy="20" r="4" />
-                <path d="M9 34 L20 24 L29 32 L34 27 L39 32" />
-              </g>
-            </svg>
+            {/* the primary button leads the box: the heading and format note
+                follow — the empty state is one bounded card (capabilities.ts
+                "empty" = "the dropzone with the Choose a photo button and the
+                format note"). The box is the input's label, so a click
+                anywhere else in it opens the same picker; a click on this
+                interactive descendant stays the button's own (a label never
+                forwards clicks from interactive children), and startRun opens
+                that one input. */}
             <button
               type="button"
               className="btn-primary primary"

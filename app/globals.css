@@ -223,7 +223,6 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   display: flex; flex-direction: column; align-items: center;
   gap: 10px; padding: 30px 24px 26px;
 }
-.empty-wrap .dropzone .dz-icon { width: 44px; height: 44px; color: var(--accent); flex: none; }
 .empty-wrap .dropzone .btn-primary { margin: 4px 0 0; }
 .empty-wrap .dropzone .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .empty-wrap .dropzone h2 { margin: 4px 0 0; }
@@ -233,7 +232,6 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .empty-wrap .dropzone:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (max-width: 640px) {
   .empty-wrap .dropzone { padding: 24px 14px 20px; gap: 8px; }
-  .empty-wrap .dropzone .dz-icon { width: 38px; height: 38px; }
 }
 .dropzone .choose {
   margin-top: 16px; display: inline-block; cursor: pointer;
@@ -566,6 +564,9 @@ section.section { padding: var(--space-section) 0; }
 p { max-width: var(--measure); }
 .read { max-width: var(--measure); margin-inline: auto; }
 .workprint { grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr); }
+/* How it works runs without its side photo: one column on the reading
+   measure, centred like every other section — no empty second column. */
+.workprint.workprint-steps { display: block; max-width: var(--measure); margin-inline: auto; }
 .article-lede { max-width: 840px; }
 .pagehead .read { max-width: var(--measure); }
 .hero .lede { max-width: none; }
@@ -625,6 +626,12 @@ p, li, dd { max-width: var(--measure-text); }
 /* Guide pages: closing call-to-action band and rendered step lists. */
 .guide-close { border-top: 1px solid rgba(240, 180, 41, 0.35); margin-top: 10px; padding-top: 8px; }
 .guide-actions { margin-top: 0; }
+/* The closing band stacks its lede and its CTA as separate blocks: .read is
+   a column, so the button always sits below the text — never on top of its
+   last line, at any viewport width (home closing overlap, 2026-12). */
+.guide-close .read { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.guide-close .read > p { margin: 0; }
+.guide-close .cta-row { margin-top: 0; }
 .guide-steps { margin-block: 2px; }
 .guide-steps li::marker { color: var(--accent); font-weight: 700; }
 
@@ -644,16 +651,6 @@ p, li, dd { max-width: var(--measure-text); }
 }
 @media (hover: hover) { .more-tools-link:hover {  color: var(--text);  } }
 
-/* Last-updated freshness marker (shared LastUpdated component): a quiet,
-   deliberately styled line inside .read so its left edge matches every other
-   block on the page — never an unstyled paragraph (home update-date,
-   2026-12-05). */
-.last-updated {
-  font-size: 0.85rem;
-  color: var(--muted, #9aa3ad);
-  padding-bottom: 8px;
-}
-.last-updated time { color: inherit; }
 /* .privacy-note now renders inside the dropzone's flex column, so no row
    basis: the 100% flex-basis it carried in the old actions row would have
    stretched it to the box's full height in the column direction. */

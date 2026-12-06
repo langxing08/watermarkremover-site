@@ -3,7 +3,6 @@
 // darkroom system: page head, prose sections in one reading column, lists
 // where the copy carries them, FAQ when the page has one.
 import { Md } from "../native/md";
-import LastUpdated from "./LastUpdated";
 
 type DocSection = { id: string; title: string; body?: string; items?: unknown[] };
 type DocFaq = { question: string; answer: string };
@@ -60,7 +59,6 @@ export default function LegalDoc({
             </div>
           </section>
         ) : null}
-        <LastUpdated content={content} />
       </div>
     </article>
   );

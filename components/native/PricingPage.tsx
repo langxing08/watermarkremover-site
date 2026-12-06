@@ -11,7 +11,6 @@ import { BillingToggle } from "./BillingToggle";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { fmt } from "./fmt";
 import type { NativeRouteProps } from "./registry";
-import LastUpdated from "../site/LastUpdated";
 
 type Cta = { label: string; href: string; primary?: boolean; action?: string; product?: string };
 type Sec = {
@@ -234,7 +233,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           }
           return null;
         })}
-        <LastUpdated content={content} />
       </main>
       <SiteFooter config={config} />
     </>

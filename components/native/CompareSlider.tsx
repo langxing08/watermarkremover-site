@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import "./tool-loop.css";
 
@@ -12,6 +12,23 @@ import "./tool-loop.css";
 // mobile), and the handle is a keyboard slider (arrow keys, Home/End). The
 // labels name both sides at all times. forceBefore shows the original alone
 // while the tool's hold-to-compare button is pressed.
+
+// P25: the resting split must show the sample's date stamp beside the cleaned
+// side without any interaction. Measured on the sample pair (desk-stamped.png
+// vs its clean copy, 1880×1253): the stamp "06 12 '24" spans 73.2%–96.3% of
+// the image width — "06" 73.2–79.4, "12" 81.0–86.3, "'24" 89.7–96.2 — so the
+// brief's 75% still hides it (only the left arc of the "0" would peek past
+// the divider). The rest sits at 88%, inside the gap between the digit
+// groups: "06 12" stays readable on the original side and the strip right of
+// the divider is the erased area where "'24" used to be. The first time a
+// slider enters the viewport it plays a one-time reveal — the handle glides
+// 50% → 88% in about 1.2 s, so the eye follows the divider uncovering the
+// stamp — and visitors with prefers-reduced-motion simply find it resting at
+// 88. A drag or an arrow key takes over from the animation at once.
+const INTRO_FROM = 50;
+const INTRO_TO = 88;
+const INTRO_MS = 1200;
+
 export default function CompareSlider({
   beforeSrc,
   afterSrc,
@@ -31,10 +48,65 @@ export default function CompareSlider({
   sliderLabel: string;
   forceBefore?: boolean;
 }) {
-  const [pos, setPos] = useState(50);
+  const [pos, setPos] = useState(INTRO_FROM);
   const frameRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
-  const posRef = useRef(50);
+  const posRef = useRef(INTRO_FROM);
+  const rafRef = useRef(0);
+  const playedRef = useRef(false);
+
+  const stopIntro = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+  }, []);
+
+  // The one-time reveal (P25): on first viewport entry the handle glides from
+  // 50% to the 88% rest; reduced motion skips straight to the rest position.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      posRef.current = INTRO_TO;
+      setPos(INTRO_TO);
+      return;
+    }
+    const play = () => {
+      if (playedRef.current) return;
+      playedRef.current = true;
+      const t0 = performance.now();
+      const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / INTRO_MS);
+        const next = Math.round(INTRO_FROM + (INTRO_TO - INTRO_FROM) * ease(t));
+        posRef.current = next;
+        setPos(next);
+        rafRef.current = t < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      playedRef.current = true;
+      posRef.current = INTRO_TO;
+      setPos(INTRO_TO);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          io.disconnect();
+          play();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(frame);
+    return () => {
+      io.disconnect();
+      stopIntro();
+    };
+  }, [stopIntro]);
 
   const moveTo = useCallback((clientX: number) => {
     const frame = frameRef.current;
@@ -48,6 +120,8 @@ export default function CompareSlider({
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
+    playedRef.current = true;
+    stopIntro();
     draggingRef.current = true;
     frameRef.current?.setPointerCapture(event.pointerId);
     moveTo(event.clientX);
@@ -67,6 +141,8 @@ export default function CompareSlider({
     else if (event.key === "End") next = 100;
     if (next != null) {
       event.preventDefault();
+      playedRef.current = true;
+      stopIntro();
       posRef.current = next;
       setPos(next);
     }
