@@ -1613,7 +1613,9 @@
     },
     {
       "id": "metadata-report",
-      "routes": ["/remove-metadata-from-photo/"],
+      "routes": [
+        "/remove-metadata-from-photo/"
+      ],
       "title": "Photo metadata reader and cleaner",
       "jtbd": "Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload.",
       "inputs": [
@@ -2253,6 +2255,7 @@
   },
   "analyticsTags": {
     "ga4": "G-FXWDJ5DSB0",
+    "clarity": "zomgvjt1ox",
     "cloudflare": "43908175252e4f08ac59d4d60ba17376",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
