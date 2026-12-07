@@ -186,6 +186,7 @@ async function main() {
       await download(page, '[data-tool-download="png"]', "\u0089PNG", "png");
       await download(page, '[data-tool-download="jpg"]', "\u00ff\u00d8", "jpg");
       out.realInput.push({ tool: "erase-watermark", fixtures: ["photo-water-lilies"], ok: true, finished: true, seconds: Math.round((Date.now() - t0) / 1000), detail: "12MP photo cleaned, PNG+JPG downloads checked" });
+      await page.evaluate(() => window.scrollTo(0, 0));
       const fold = await page.evaluate(() => {
         const els = [["primary", '[data-tool="erase-watermark"] [data-tool-primary]'], ["result", '[data-tool="erase-watermark"] [data-tool-output].result'], ["png", '[data-tool-download="png"]'], ["jpg", '[data-tool-download="jpg"]']];
         return els.map(([n, s]) => { const e = document.querySelector(s); if (!e) return `${n}:missing`; const r = e.getBoundingClientRect(); return `${n}:${Math.round(r.bottom)}:${r.bottom <= window.innerHeight ? "ok" : "FOLD"}`; }).join(" ");
