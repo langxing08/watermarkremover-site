@@ -6,9 +6,12 @@
 // and nothing is written to the browser on the page's behalf. A page_view is
 // an entrance when its referrer is empty or another host; nothing is kept in
 // the browser to tell. Task reasons are short site codes, never raw errors.
-// External analytics ids come from lib/site-config.json "analyticsTags"; the
-// site launches free-first, so the list is empty and nothing is injected.
-import siteConfig from "./site-config.json";
+// External analytics ids come from lib/site-config.json "analyticsTags" (a
+// provider → id map), passed in once from the root layout (app/layout.tsx)
+// through configureAnalyticsTags: the layout reads the map on the server and
+// hands the small id set down, so this module — imported by client components
+// — never bundles the site config itself. When none are set, no tags are
+// attached to events.
 
 type Ev = { name: string; path: string; at: string; props?: Record<string, unknown> };
 
@@ -18,9 +21,22 @@ declare global {
   }
 }
 
+// analyticsTags values are provider ids as strings, except the plan's Plausible
+// key, which carries { src, domain } (owner-accounts.md, Analytics). Flatten to
+// the domain string so an object value never reaches event props as an object
+// (Bing Analytics "Tags: [object Object]", 2026-12-04).
+export type TagValue = string | { src?: string; domain?: string };
+
+let analyticsTags: Record<string, TagValue> | null = null;
+
+export function configureAnalyticsTags(tags?: Record<string, TagValue>): void {
+  analyticsTags = tags ?? null;
+}
+
 function tagProps(): Record<string, unknown> | null {
-  const tags = ((siteConfig as { analyticsTags?: { id?: string }[] }).analyticsTags ?? []) as { id?: string }[];
-  const ids = tags.map((tag) => tag.id).filter(Boolean);
+  const ids = Object.values(analyticsTags ?? {})
+    .map((value) => (typeof value === "string" ? value : (value?.domain ?? "")))
+    .filter(Boolean);
   return ids.length ? { tags: ids } : null;
 }
 

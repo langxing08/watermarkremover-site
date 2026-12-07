@@ -150,7 +150,7 @@
     },
     {
       "question": "Do any of these tools remove Google's SynthID?",
-      "answer": "SynthID is not a visible mark you can brush out. Google embeds it in pixels when AI content is created and designs it to survive crops, filters and compression. No tool on this page claims to strip it. Read our page on [what can and cannot be removed](/synthid-remover/) before paying anyone who claims otherwise."
+      "answer": "SynthID is not a visible mark you can brush out. Google embeds it in pixels when AI content is created and designs it to survive crops, filters and compression. No tool on this page claims to strip it. Read our [SynthID remover page](/synthid-remover/) before paying anyone who claims otherwise."
     },
     {
       "question": "Which alternative keeps my photos private?",

@@ -4,6 +4,10 @@
 // rendered head via React's stylesheet precedence, so the link lands beside
 // the site's recipe sheet.
 import "./globals.css";
+import AnalyticsTags, { type AnalyticsTagsConfig } from "../components/site/AnalyticsTags";
+import PageViewTracker from "../components/site/PageViewTracker";
+import { siteConfig } from "../lib/site-config";
+import type { TagValue } from "../lib/analytics";
 
 export const metadata = {
   title: "Shipsite Generated Site",
@@ -11,5 +15,16 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  // The tag ids are public identifiers read once from lib/site-config.json
+  // "analyticsTags" and passed down as props: AnalyticsTags and PageViewTracker
+  // import no site config, so the rest of the config never bundles into the
+  // page's JavaScript.
+  const rawTags = (siteConfig as { analyticsTags?: Record<string, unknown> }).analyticsTags;
+  return (
+    <>
+      <AnalyticsTags analyticsTags={rawTags as AnalyticsTagsConfig | undefined} />
+      <PageViewTracker analyticsTags={rawTags as Record<string, TagValue> | undefined} />
+      {children}
+    </>
+  );
 }

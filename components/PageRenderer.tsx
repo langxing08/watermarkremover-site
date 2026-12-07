@@ -4,6 +4,8 @@ import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
+import { freshnessDate } from "../lib/freshness";
+import { chromeConfig, type ChromeConfig } from "../lib/chrome-config";
 import { shareCard } from "../lib/share-card";
 // Static import by construction: the registry template always ships (empty by
 // default), so a static export can resolve it at build time. The native
@@ -86,6 +88,7 @@ function latestCheckedAt(content: PageContent): string | null {
     }
   };
   add(content.heroText);
+  add(content.updatedAt);
   for (const section of content.sections ?? []) {
     add(section.body);
     add(section.table?.lastCheckedAt);
@@ -107,6 +110,17 @@ function latestCheckedAt(content: PageContent): string | null {
   }
   candidates.sort();
   return candidates.at(-1) ?? null;
+}
+
+// True when any schema node already states a dateModified (its own, or the one
+// completeJsonLd fills for Article/WebPage from latestCheckedAt), so a page
+// states its freshness exactly once.
+function hasDateModified(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some(hasDateModified);
+  return Object.entries(value as Record<string, unknown>).some(
+    ([key, child]) => (key === "dateModified" && typeof child === "string") || hasDateModified(child),
+  );
 }
 
 // Copy edits update content.faq independently of the originally authored
@@ -232,13 +246,16 @@ function completeJsonLd(
  * characters" on Pomodoro's English site, its acceptance answers went with it,
  * and the home weighed 630KB (2026-11-05). Pages render tools from their
  * inputs and output; the work order and samples stay in lib/site-config.json.
+ *
+ * Stripping two fields was not enough: the tool specs, route trees and runtime
+ * truth still rode inside the config object the native pages hand to the
+ * client chrome (SiteHeader/SiteFooter), and a capability id in that payload
+ * made QA's real-use run resolve the metadata tool onto every page it scanned,
+ * "/" included (2026-12-06). The chrome now receives exactly its own fields
+ * (lib/chrome-config.ts) and nothing else about the config ships.
  */
-function pageConfig(config: SiteConfig): SiteConfig {
-  return {
-    ...config,
-    toolSpecs: config.toolSpecs?.map((spec) => ({ ...spec, jtbd: spec.title, acceptance: [] })),
-    ...(config.runtimeRequirements ? { runtimeRequirements: { ...config.runtimeRequirements, toolPromises: [] } as SiteConfig["runtimeRequirements"] } : {}),
-  };
+function pageConfig(config: SiteConfig): ChromeConfig {
+  return chromeConfig(config);
 }
 
 export function PageRenderer({ route, content, config, locale }: { route: Route; content: PageContent; config: SiteConfig; locale?: SiteLocale }) {
@@ -370,7 +387,14 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
       : synchronizedSchema.value,
     origin,
   ), jsonLdCtx);
-  const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema]
+  // Freshness: every page states when its content last changed. A page whose
+  // own schema carries the date (Article/WebPage nodes get it from
+  // completeJsonLd) keeps it; SoftwareApplication and Product pages have no
+  // field for it, so a plain WebPage node for the same URL states it once.
+  const freshnessSchema = lastChecked && !hasDateModified(ownSchema)
+    ? { "@context": "https://schema.org", "@type": "WebPage", url: canonical, name: content.h1, dateModified: lastChecked }
+    : null;
+  const pageGraph = mergeJsonLdGraph(ownSchema, [faqSchema, organizationSchema, websiteSchema, breadcrumbSchema, freshnessSchema]
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
   return (
@@ -418,7 +442,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {/* Nothing is stamped around the page: the skip link, the preview
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}
-        {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
+        {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig({ ...renderConfig, contentRevised: freshnessDate(renderConfig.contentRevised) })} /> : null}
       </body>
     </html>
   );

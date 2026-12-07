@@ -1,12 +1,10 @@
 // SynthID page — the honest "what can and cannot be removed" page for the
-// SynthID search intent. Article hero with the approved copy and CTAs, the
-// sections in content order, and the eraser in the hero so the first
-// screen leads with the tool this page is about.
+// SynthID search intent. Article hero with the approved copy and CTAs; the
+// eraser itself lives on the home tool page, so the guide hands the ready
+// reader to the tool instead of embedding a second copy of it.
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import WatermarkEraser from "./WatermarkEraser";
 import { Md } from "./md";
-import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -27,13 +25,9 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
           </div>
         </div>
 
-        <div className="hero-tool" id="tool">
-          <WatermarkEraser strings={t} examples={eraseExamples(t)} />
-        </div>
-
         {content.sections?.map((s) => {
-          if (s.id === "what-works") {
-            const two = (s.steps?.length ?? 0) === 2;
+          if (s.steps) {
+            const two = s.steps.length === 2;
             return (
               <section className="section" id={s.id} key={s.id}>
                 <div className="read">
@@ -100,6 +94,7 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
         {content.ctas && content.ctas.length > 0 && (
           <section className="section guide-close" aria-label="Next step">
             <div className="read">
+              {content.closing?.text ? <p className="body-md">{content.closing.text}</p> : null}
               <div className="cta-row">
                 {content.ctas.map((c, i) => (
                   <a

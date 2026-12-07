@@ -26,6 +26,12 @@ export type UiStrings = {
   dropHere: string;
   formatsLine: string;
   privacyLine: string;
+  clearedNote: string;
+  clearedLink: string;
+  orDropNote: string;
+  dropzoneLabel: string;
+  moreToolsLine: string;
+  moreToolsLink: string;
   faqTitle: string;
   contactNextTitle: string;
   contactNextBody: string;
@@ -58,6 +64,10 @@ export type UiStrings = {
   stageInpaint: string;
   stageInpaintOne: string;
   stageExport: string;
+  stepRead: string;
+  stepModel: string;
+  stepRepair: string;
+  stepSave: string;
   eta: string;
 
   // -- erase tool: answer -------------------------------------------------
@@ -66,6 +76,16 @@ export type UiStrings = {
   compareShowOriginal: string;
   compareShowClean: string;
   compareOriginal: string;
+  compareCleanLabel: string;
+  compareSliderHint: string;
+  homeTrySample: string;
+  homeSampleCredit: string;
+  homeCompareNote: string;
+  homeMetaQuiet: string;
+  homeModeErase: string;
+  homeModeMetadata: string;
+  homeModeGroup: string;
+  homeMetaLink: string;
   download: string;
   exportJpg: string;
   fixMore: string;
@@ -207,7 +227,13 @@ export const enUS: UiStrings = {
   changePhoto: "Choose a different photo",
   dropHere: "Drop a photo here",
   formatsLine: "PNG, JPEG, WebP, BMP or HEIC",
-  privacyLine: "Runs entirely in your browser — the photo never leaves your device.",
+  privacyLine: "Photos never leave your device — processing happens right in your browser.",
+  clearedNote: "Photo cleared — want to confirm the metadata is clean too?",
+  clearedLink: "Check it →",
+  orDropNote: "or drop a photo here",
+  dropzoneLabel: "Photo drop zone",
+  moreToolsLine: "Check what else your photo reveals — EXIF, GPS and copyright metadata",
+  moreToolsLink: "Open metadata check",
   faqTitle: "Questions about SynthID",
   contactNextTitle: "While you are here",
   contactNextBody: "The eraser runs in your browser: drop in a photo, mark the watermark, download the clean copy. No account, nothing uploaded.",
@@ -239,6 +265,10 @@ export const enUS: UiStrings = {
   stageInpaint: "Rebuilding area {0} of {1}",
   stageInpaintOne: "Rebuilding the marked area",
   stageExport: "Preparing your clean copy",
+  stepRead: "Read the photo",
+  stepModel: "Load the model",
+  stepRepair: "Rebuild the marked area",
+  stepSave: "Save the result",
   eta: "About {0}s left",
 
   resultTitle: "Clean copy at {0}×{1}",
@@ -246,6 +276,16 @@ export const enUS: UiStrings = {
   compareShowOriginal: "Show original",
   compareShowClean: "Show clean copy",
   compareOriginal: "Compare with original",
+  compareCleanLabel: "Clean copy",
+  compareSliderHint: "Drag to compare the original with the clean copy — arrow keys work too",
+  homeTrySample: "Try this sample",
+  homeSampleCredit:
+    "The clean copy is a real run of this site's on-device model on the CC0 sample shown — nothing staged.",
+  homeCompareNote:
+    "The CC0 sample with its date stamp on one side, the clean copy the on-device eraser rebuilt from it on the other — drag the handle to sweep between them.",
+  homeModeErase: "Remove a watermark",
+  homeModeMetadata: "Check metadata",
+  homeModeGroup: "Tool mode",
   download: "Download result",
   exportJpg: "Export clean copy",
   fixMore: "Fix more areas",
@@ -317,7 +357,11 @@ export const enUS: UiStrings = {
   examplesCredit:
     "Sample photos: this site's own test images, dedicated to the public domain (CC0) — free for any use.",
   reportExamplesCredit:
-    "Sample photo — a real camera shot with the EXIF block intact: the report reads its GPS, lens and timestamps straight from the file. Same CC0 licence as the samples above.",
+    "Sample photo — a real camera shot with its EXIF intact: the report reads GPS, lens and timestamps straight from the file. Dedicated to the public domain (CC0).",
+  homeMetaQuiet:
+    "You can also read the metadata a photo carries. Try the sample:",
+  homeMetaLink:
+    "You can also read and remove a photo's metadata — EXIF, GPS, C2PA →",
 
   cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
   cloudRefineCta: "Learn about cloud refine",

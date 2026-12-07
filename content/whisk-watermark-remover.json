@@ -1,45 +1,45 @@
 {
-  "title": "Whisk Watermark Remover — Google Labs Images, Free Tool",
-  "description": "Whisk generates with Imagen 3, whose outputs carry SynthID; screenshots add visible marks. Remove marks and strip metadata free — in your browser, no sign-up.",
-  "h1": "Whisk watermark remover",
-  "heroText": "Whisk, Google Labs' visual prompt experiment, generates with Imagen 3 — and its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), the invisible watermark Google embeds in generated images. The visible marks on a Whisk image come from screenshots, previews and share cards. This page removes those and strips metadata, free, in your browser.",
-  "ctas": [
-    {
-      "label": "Remove the watermark now",
-      "href": "#tool",
-      "primary": true
-    },
-    {
-      "label": "More on SynthID",
-      "href": "/synthid-remover/",
-      "primary": false
-    }
-  ],
-  "sections": [
-    {
-      "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "As with Gemini's images, the layers differ: SynthID is embedded in the pixel data and built to survive edits — this tool does not claim to strip it. A visible stamp is overlay pixels from whatever surface saved the image, and that the on-device model rebuilds cleanly on most backgrounds."
-    },
-    {
-      "id": "how-to-remove-it",
-      "title": "How to clean it here",
-      "body": "1. Drop the image in.\n2. Mark the visible stamp — auto-detect or brush.\n3. Run the on-device repair and press-and-hold to compare.\n4. Export the clean copy at original resolution, metadata stripped."
-    },
-    {
-      "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "Whisk images are often composites of subject, scene and style references, so textures vary — check the rebuilt area at full zoom. The SynthID layer is out of scope by design; [our SynthID page](/synthid-remover/) explains why."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Does Whisk add a visible watermark?",
-      "answer": "Whisk's own outputs carry SynthID — invisible — rather than a drawn-on stamp. Marks you can see arrived with screenshots or sharing surfaces, and those are what this tool removes."
-    },
-    {
-      "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
-    }
-  ]
+ "title": "Whisk Watermark Remover — Google Labs Images, Free Tool",
+ "description": "Whisk generates with Imagen 3, whose outputs carry SynthID; screenshots add visible marks. Remove marks and strip metadata free — in your browser, no sign-up.",
+ "h1": "Whisk watermark remover",
+ "heroText": "Whisk, Google Labs' visual prompt experiment, generates with Imagen 3 — and its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), the invisible watermark Google embeds in generated images. The visible marks on a Whisk image come from screenshots, previews and share cards. This page removes those and strips metadata, free, in your browser.",
+ "ctas": [
+  {
+   "label": "Choose a photo first",
+   "href": "#tool",
+   "primary": true
+  },
+  {
+   "label": "More on SynthID",
+   "href": "/synthid-remover/",
+   "primary": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "what-the-mark-is",
+   "title": "What is on the file",
+   "body": "As with Gemini's images, the layers differ: SynthID is embedded in the pixel data and built to survive edits — this tool does not claim to strip it. A visible stamp is overlay pixels from whatever surface saved the image, and that the on-device model rebuilds cleanly on most backgrounds."
+  },
+  {
+   "id": "how-to-remove-it",
+   "title": "How to clean it here",
+   "body": "1. Drop the image in.\n2. Mark the visible stamp — auto-detect or brush.\n3. Run the on-device repair and press-and-hold to compare.\n4. Export the clean copy at original resolution, metadata stripped."
+  },
+  {
+   "id": "limits",
+   "title": "What this can and cannot do",
+   "body": "Whisk images are often composites of subject, scene and style references, so textures vary — check the rebuilt area at full zoom. The SynthID layer is out of scope by design; [our SynthID page](/synthid-remover/) explains why."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Does Whisk add a visible watermark?",
+   "answer": "Whisk's own outputs carry SynthID — invisible — rather than a drawn-on stamp. Marks you can see arrived with screenshots or sharing surfaces, and those are what this tool removes."
+  },
+  {
+   "question": "Is it free?",
+   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+  }
+ ]
 }

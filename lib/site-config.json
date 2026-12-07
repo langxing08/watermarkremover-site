@@ -42,13 +42,13 @@
       "copyContractRef": "copy:5eb5bcb785539ce304e06569f3df2db8895911d27a563b28320484225e4e298c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "lastModified": "2026-12-04"
     },
     {
       "path": "/synthid-remover/",
       "contentKey": "synthid-remover",
-      "title": "SynthID Watermarks: What Can and Cannot Be Removed",
-      "description": "What Google's SynthID mark is, why it survives edits, how to check an image for it, and what a browser inpainting tool can honestly do about AI traces.",
+      "title": "SynthID Remover — Remove SynthID Watermarks from Your Own Photos, Free",
+      "description": "A free SynthID remover that runs in your browser: remove SynthID-image marks and metadata from photos you own, and read what the hidden pixel layer resists.",
       "index": true,
       "canonical": "/synthid-remover/",
       "navLabel": "SynthID",
@@ -77,14 +77,15 @@
       "contentKey": "alternatives",
       "title": "Watermark Remover Alternatives Compared | WatermarkRemover",
       "description": "WatermarkRemover compared with WatermarkRemover.io, DeWatermark, Cleanup.pictures and EzRemove: free limits, price per job, where your photo goes.",
-      "index": false,
+      "index": true,
       "canonical": "/alternatives/",
       "navLabel": "Alternatives",
       "role": "compare",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/alternatives/",
+      "lastModified": "2026-12-04",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "03babbd920a9d9c031fc2719e46af102a19d3e67e9cf7d6a2f045ab4f781e7e2",
@@ -97,8 +98,7 @@
       ],
       "copyContractRef": "copy:faf7f3bcd6b78e862fdfaa033e5ab722deef9931fc0046213745c8be8271ee69",
       "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
+      "publicExposure": true
     },
     {
       "path": "/pricing/",
@@ -270,67 +270,6 @@
       "lastModified": "2026-11-29"
     },
     {
-      "path": "/checkout/",
-      "contentKey": "checkout",
-      "title": "Checkout — WatermarkRemover",
-      "description": "Complete your WatermarkRemover plan purchase. Buy a cloud-refine plan, keep the free browser tool, and export clean images at original resolution.",
-      "index": false,
-      "canonical": "/checkout/",
-      "navLabel": "Checkout",
-      "role": "detail",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/checkout/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "31f7206b97629829c8f4b6bee1bc2094618333d65ba49cbd52eb5f7e873b289e",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:23f3e8744b22fef7330c62cad3f90b3200afded63c7b334e0fe24ccfe04fe366",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
-      "path": "/account/",
-      "contentKey": "account",
-      "title": "Your Account — WatermarkRemover",
-      "description": "Manage your WatermarkRemover plan: see your current tier, this month's remaining cloud refine jobs, and where to cancel. The free tool needs no account.",
-      "index": false,
-      "canonical": "/account/",
-      "navLabel": "Account",
-      "role": "detail",
-      "routeArchetype": "account",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/account/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "4bf301b4a8d79f4124adbf46d55d3bc94d3c8a420c6cacf68704a0b05e93eafc",
-      "requiredStates": [
-        "unauthenticated_redirect",
-        "loading",
-        "ready",
-        "error",
-        "session_expired"
-      ],
-      "requiredActions": [
-        "load_session_identity",
-        "navigate_account_sections",
-        "logout"
-      ],
-      "copyContractRef": "copy:6e8c7c3bea5bb88ac79dfe1883c0482e90a8cd232f9fe4f7b3505ed5185ce0fd",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-29"
-    },
-    {
       "path": "/adobe-firefly-watermark-remover/",
       "contentKey": "adobe-firefly-watermark-remover",
       "title": "Adobe Firefly Watermark Remover — Credentials & Marks, Free",
@@ -383,6 +322,33 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/ai-watermark-removal/",
+      "contentKey": "ai-watermark-removal",
+      "title": "How to Remove an AI Watermark from a Photo",
+      "description": "How to remove AI watermarks from a photo: erase visible marks on-device, strip EXIF/XMP metadata, and what SynthID and C2PA can and cannot lose.",
+      "index": true,
+      "canonical": "/ai-watermark-removal/",
+      "navLabel": "AI watermark removal guide",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-05"
     },
     {
       "path": "/content-credentials-remover/",
@@ -658,7 +624,7 @@
       "path": "/nano-banana-watermark-remover/",
       "contentKey": "nano-banana-watermark-remover",
       "title": "Nano Banana Watermark Remover — Gemini Image Marks, Free",
-      "description": "'Nano Banana' is Gemini's image model (2.5 Flash Image); its outputs carry SynthID. Remove visible marks and strip metadata free — in your browser, original resolution.",
+      "description": "'Nano Banana' is Gemini's image model; its outputs carry SynthID, a visible watermark and hidden metadata. Remove all of it free in your browser.",
       "index": true,
       "canonical": "/nano-banana-watermark-remover/",
       "navLabel": "Nano Banana",
@@ -1163,11 +1129,6 @@
                   "type": "tool",
                   "variant": "one bounded darkroom canvas card: dropzone with dashed amber",
                   "capability": "erase-watermark"
-                },
-                {
-                  "type": "tool",
-                  "variant": "a slim strip at the card's foot: Read metadata report as a q",
-                  "capability": "metadata-report"
                 }
               ]
             }
@@ -1224,11 +1185,6 @@
                     "type": "tool",
                     "variant": "one bounded darkroom canvas card: dropzone with dashed amber",
                     "capability": "erase-watermark"
-                  },
-                  {
-                    "type": "tool",
-                    "variant": "a slim strip at the card's foot: Read metadata report as a q",
-                    "capability": "metadata-report"
                   }
                 ]
               }
@@ -1401,102 +1357,6 @@
         ]
       }
     },
-    "/checkout/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "hero",
-                    "emphasis": "lead"
-                  },
-                  {
-                    "type": "dataGrid",
-                    "variant": "the plan's facts as a labelled data list",
-                    "source": "what-checkout-covers"
-                  },
-                  {
-                    "type": "prose",
-                    "source": "before-after-export"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "the plan summary card with price, what it adds, and the chec",
-                    "source": "plan-choices"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "hero",
-                    "emphasis": "lead"
-                  },
-                  {
-                    "type": "dataGrid",
-                    "variant": "plan, jobs left this month and reset date as a labelled data",
-                    "source": "what-you-see"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "prose",
-                    "source": "when-free-is-enough"
-                  },
-                  {
-                    "type": "prose",
-                    "source": "cancellation",
-                    "emphasis": "quiet"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
     "/contact/": {
       "root": {
         "type": "shell",
@@ -1534,6 +1394,60 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/remove-metadata-from-photo/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "what a photo file's hidden metadata is, stated plainly",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "tool",
+                "variant": "the site's real metadata report embedded, with this page's example and any clean copy handed over from the eraser",
+                "span": 7,
+                "capability": "metadata-report"
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "sticky": true,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-the-mark-is"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "variant": "how to clean a file's metadata, plain numbered steps",
+            "source": "how-to-remove-it"
+          },
+          {
+            "type": "prose",
+            "source": "limits",
+            "emphasis": "quiet"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
           },
           {
             "type": "footer"
@@ -1699,6 +1613,9 @@
     },
     {
       "id": "metadata-report",
+      "routes": [
+        "/remove-metadata-from-photo/"
+      ],
       "title": "Photo metadata reader and cleaner",
       "jtbd": "Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload.",
       "inputs": [
@@ -2069,6 +1986,66 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
+    },
+    {
+      "path": "/images/gallery-ai-tag.png",
+      "subject": "A hand-coloured vintage street photograph (Mulberry Street, New York, c1900) carrying a small round synthetic 'AI' badge in its bottom-left corner — an illustration of the maker's tag AI images ship with",
+      "purpose": "",
+      "alt": "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner",
+      "source": "https://commons.wikimedia.org/wiki/File:Mulberry_Street_NYC_c1900_LOC_3g04637u.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Mulberry_Street_NYC_c1900_LOC_3g04637u.jpg",
+      "license": "public-domain",
+      "attribution": "Detroit Publishing Co. (photograph c1900, hand-coloured), via Wikimedia Commons — public domain; the corner 'AI' badge is synthetic and fictional, drawn by scripts/make-gallery-ai-tag.mjs (it is not any real product's mark)",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": "/",
+      "sectionId": "use-cases",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Third use-case card: a real public-domain 1900 street photograph carrying a synthetic fictional corner badge drawn by scripts/make-gallery-ai-tag.mjs, standing in for the maker's tag AI images carry",
+      "caption": "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame."
+    },
+    {
+      "path": "/images/gallery-print-shop.png",
+      "subject": "A large-format HP Latex printer running a wide print in a print production hall",
+      "purpose": "",
+      "alt": "A large-format printer running a wide print in a print production hall",
+      "source": "https://commons.wikimedia.org/w/index.php?curid=76365268",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg",
+      "license": "cc-by-sa-4.0",
+      "attribution": "Smokeonthewater via Wikimedia Commons, CC BY-SA 4.0",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": null,
+      "sectionId": null,
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Retired from the home use-cases by the 2026-12 repair: card 4 now carries an original inline SVG illustration (PrintShopArt in components/native/HomePage.tsx). File kept in the repo under this licence record.",
+      "caption": "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk."
+    },
+    {
+      "path": "/images/sample-desk-clean.png",
+      "subject": "The site's CC0 sample desk photo (sample-desk.png) with its date stamp erased — the on-device eraser's own verified output",
+      "purpose": "",
+      "alt": "The sample desk photo with its date stamp erased",
+      "source": "own-tool-output",
+      "sourcePage": null,
+      "license": "site-original",
+      "attribution": "Generated by scripts/generate-sample-clean.mjs from public/samples/desk-stamped.png with the mask in lib/examples.ts; pixels changed only inside the mask (74.4% inside, 0.00% outside)",
+      "kind": "decorative",
+      "role": "gallery-media",
+      "route": "/",
+      "sectionId": "tool",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "The after half of the home sample before/after split slider, next to sample-desk.png",
+      "caption": "The sample, cleaned by the tool on this page."
     }
   ],
   "recipeCss": ":root{--background:#14161a;--surface:#1e222a;--surface-2:#262b34;--text:#f1f3f6;--text-quiet:#9aa6b2;--accent:#f0b429;--on-accent:#14161a;--line:#3a4150;--radius:10px;--radius-lg:14px;--container:1200px;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:40px;--space-5:64px;--font-display:'Instrument Sans','Segoe UI',sans-serif;--font-body:'Instrument Sans','Segoe UI',sans-serif}html{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6}body{margin:0;max-width:var(--container);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-0.015em;line-height:1.15;text-wrap:balance}p,li,figcaption{text-wrap:pretty}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[role=slider]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.btn-primary{background:var(--accent);color:var(--on-accent);border:0;border-radius:var(--radius);font-weight:600;padding:12px 22px;min-height:44px;cursor:pointer}.btn-primary:hover{background:#f6c453}.btn-primary:active{background:#d99e1f}.btn-primary[aria-disabled=true]{opacity:.45;cursor:not-allowed}.btn-quiet{background:transparent;color:var(--text);border:1.5px solid var(--line);border-radius:var(--radius);padding:12px 20px;min-height:44px;cursor:pointer;font-size:15px}.btn-quiet:hover{border-width:2.5px;color:#d7dde4;border-color:#d7dde4;padding:11px 19px}.btn-quiet:active{background:#191c22}.btn-quiet[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.dropzone{border:2px dashed var(--accent);border-radius:var(--radius-lg);background:var(--surface-2)}.dropzone:hover{background:#2d333e}.dropzone.dragover,.dropzone:focus-visible{border-style:solid}input[type=text],input[type=email],textarea,select{background:var(--surface);color:var(--text);border:1.5px solid var(--line);border-radius:var(--radius);padding:10px 14px;min-height:44px}select{appearance:none}input[type=range]{accent-color:var(--accent)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left}canvas.tool-canvas{display:block;background:var(--surface-2);border-radius:var(--radius)}@keyframes result-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.result[data-arrived]{animation:result-in .2s ease-out both}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}@media (max-width:900px){.cols-2,.cols-3{display:block}}",
@@ -2111,16 +2088,8 @@
       ]
     },
     {
-      "title": "Account",
+      "title": "Support",
       "links": [
-        {
-          "label": "Checkout",
-          "href": "/checkout/"
-        },
-        {
-          "label": "Your account",
-          "href": "/account/"
-        },
         {
           "label": "Contact",
           "href": "/contact/"
@@ -2231,6 +2200,10 @@
         {
           "label": "LinkedIn credentials",
           "href": "/linkedin-content-credentials/"
+        },
+        {
+          "label": "AI watermark removal guide",
+          "href": "/ai-watermark-removal/"
         }
       ]
     },
@@ -2275,10 +2248,19 @@
   "footerNote": "An independent site run by its owner. Use it only on images you own or have the right to edit; removing a watermark you have no rights to may be unlawful. Paid plans renew until cancelled — refunds follow the refund policy.",
   "contactEmail": "hello@watermarkrm.com",
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in"
     ]
+  },
+  "analyticsTags": {
+    "ga4": "G-FXWDJ5DSB0",
+    "clarity": "zomgvjt1ox",
+    "cloudflare": "43908175252e4f08ac59d4d60ba17376",
+    "gtm": "GTM-NP5XSH5X",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "watermarkrm.com"
+    }
   }
 }

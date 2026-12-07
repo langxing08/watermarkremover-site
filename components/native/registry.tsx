@@ -1,13 +1,12 @@
 import type { ComponentType } from "react";
 
-import type { Route, SiteConfig } from "../../lib/site-config";
+import type { Route } from "../../lib/site-config";
+import type { ChromeConfig } from "../../lib/chrome-config";
 
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
-import AccountPage from "./AccountPage";
 import AlternativesPage from "./AlternativesPage";
-import CheckoutPage from "./CheckoutPage";
 import ContactPage from "./ContactPage";
 import CookiePolicyPage from "./CookiePolicyPage";
 import PricingPage from "./PricingPage";
@@ -31,7 +30,9 @@ import TermsPage from "./TermsPage";
 export type NativeRouteProps = {
   route: Route;
   content: PageContent;
-  config: SiteConfig;
+  // The chrome's own fields only (lib/chrome-config.ts): a page passes this
+  // object to client components, so nothing beyond it may ship to the browser.
+  config: ChromeConfig;
 };
 
 import GuidePage from "./GuidePage";
@@ -39,9 +40,7 @@ import { EraseVariantPage, MetadataToolPage } from "./VariantToolPage";
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
-  "/account/": AccountPage,
   "/alternatives/": AlternativesPage,
-  "/checkout/": CheckoutPage,
   "/contact/": ContactPage,
   "/cookie-policy/": CookiePolicyPage,
   "/pricing/": PricingPage,
@@ -81,4 +80,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/what-is-c2pa/": GuidePage,
   "/what-is-exif-data/": GuidePage,
   "/what-is-synthid/": GuidePage,
+
+  // How-to guides
+  "/ai-watermark-removal/": GuidePage,
 };

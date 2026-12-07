@@ -59,11 +59,21 @@ export default function AlternativesPage({ route, content, config }: NativeRoute
           if (sec.id === "answer") {
             return (
               <section className="section" id={sec.id} key={sec.id}>
-                <div className="read">
-                  <h2>{sec.title}</h2>
-                  {sec.body ? (
-                    <Md className="body-md" text={sec.body} />
-                  ) : null}
+                <div className="answer-grid">
+                  <div className="read">
+                    <h2>{sec.title}</h2>
+                    {sec.body ? (
+                      <Md className="body-md" text={sec.body} />
+                    ) : null}
+                  </div>
+                  <aside className="answer-aside" aria-label="Key facts at a glance">
+                    <h3>At a glance</h3>
+                    <ul>
+                      <li>Same core job everywhere: erase a visible mark, rebuild the pixels underneath.</li>
+                      <li>The honest differences: free limits, price per job, where your file goes.</li>
+                      <li>Free use here stays on your device; only a paid cloud refine sends a file to a server.</li>
+                    </ul>
+                  </aside>
                 </div>
               </section>
             );

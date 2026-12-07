@@ -6,7 +6,6 @@ import { Md } from "./md";
 import { ContactForm } from "./ContactForm";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
-import LastUpdated from "../site/LastUpdated";
 
 type Cta = { label: string; href: string; primary?: boolean };
 type Sec = { id: string; title?: string; body?: string; items?: { title: string; body?: string }[] };
@@ -51,14 +50,18 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
                 {sec.body ? (
                   <Md className="section-body" text={sec.body} />
                 ) : null}
-                <ul className="points">
-                  {(sec.items ?? []).map((p) => (
-                    <li key={p.title}>
-                      <h3>{p.title}</h3>
-                      <Md text={p.body ?? ""} />
-                    </li>
-                  ))}
-                </ul>
+                <div className="dtable-wrap">
+                  <table className="dtable contact-topics">
+                    <tbody>
+                      {(sec.items ?? []).map((p) => (
+                        <tr key={p.title}>
+                          <th scope="row">{p.title}</th>
+                          <td>{p.body ? <Md text={p.body ?? ""} /> : null}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </section>
             );
           }
@@ -86,7 +89,6 @@ export default function ContactPage({ route, content, config }: NativeRouteProps
         </section>
 
         </article>
-        <LastUpdated content={content} />
       </main>
       <SiteFooter config={config} />
     </>

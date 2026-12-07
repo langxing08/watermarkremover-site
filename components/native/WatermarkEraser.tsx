@@ -13,11 +13,12 @@ import "./tool-loop.css";
 // tensors are 0..1 RGB (1,3,512,512) + 0/1 mask (1,1,512,512); the output is
 // 0..255 RGB (1,3,512,512). Unmasked pixels are kept from the original.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
-import { FACT_LINE } from "./fact-line";
 import { downloadBlob } from "../../lib/safe-download";
+import { stashMetadataHandoff } from "../../lib/handoff";
 import { trackTask, trackTaskError } from "../../lib/analytics";
+import CompareSlider from "./CompareSlider";
 
 type Phase = "empty" | "editing" | "working" | "done";
 type PaintTool = "brush" | "rect" | "eraser";
@@ -33,11 +34,8 @@ export type ToolExample = {
   mask?: { x: number; y: number; w: number; h: number };
 };
 
-// The fact sheet's storage truth, word for word (lib/ui-strings.ts is not
-// writable from this patch): the on-device tools and the one paid exception.
-const PRIVACY_LINE = FACT_LINE;
-// The rarely used post-run controls collapse into one group; the label lives
-// here for the same ui-strings reason as above.
+// The rarely used post-run controls collapse into one group; the label is
+// tool chrome, not page copy.
 const MORE_OPTIONS = "More options";
 
 const S = 512; // model input size
@@ -104,10 +102,23 @@ function startWatchdog(onFire: (id: string) => void): Worker | null {
   return w;
 }
 
+type RunStage = "prepare" | "load" | "session" | "repair" | "finish" | "done";
+
 type Progress = {
   label: string;
   sub?: string;
   percent: number | null; // determinate 0..100, null = indeterminate
+  stage: RunStage;
+};
+
+// which of the panel's four step chips each stage lights up
+const STAGE_STEP: Record<RunStage, number> = {
+  prepare: 0,
+  load: 1,
+  session: 1,
+  repair: 2,
+  finish: 3,
+  done: 4,
 };
 
 export default function WatermarkEraser({
@@ -115,6 +126,16 @@ export default function WatermarkEraser({
   examples = [],
   metadataHref,
   variantPreset,
+  hosted,
+  active = true,
+  hostFile,
+  onHostFile,
+  onHostClear,
+  onPickShared,
+  onRequestMetadata,
+  onCheckMetadata,
+  panelId,
+  tabId,
 }: {
   strings: UiStrings;
   examples?: ToolExample[];
@@ -122,8 +143,32 @@ export default function WatermarkEraser({
   // Inert by design: names the variant page the tool is mounted on
   // (data attribute only). The state machine is shared with home, untouched.
   variantPreset?: string;
+  // Hosted inside HomeToolCard (P25): no card chrome, no own empty dropzone;
+  // the host owns the one picker and hands files down through hostFile, so
+  // the same photo serves both modes without a second pick.
+  hosted?: boolean;
+  active?: boolean;
+  hostFile?: { file: File; key: number; autoRun?: boolean } | null;
+  onHostFile?: (file: File) => void;
+  onHostClear?: () => void;
+  onPickShared?: () => void;
+  // hosted: the result's metadata hand-off switches the host's mode in place
+  onRequestMetadata?: () => void;
+  // hosted: "Check it →" hands the finished clean copy over and asks the
+  // metadata pane to run its report on it at once
+  onCheckMetadata?: (file: File) => void;
+  // hosted inside the home card's switch: the pane presents as the tab panel
+  // the mode tab controls (role + aria-labelledby), so assistive tech — and
+  // QA's probe, which opens a tool in a closed tab panel by clicking its tab
+  // like a visitor would — can reach it from the default erase view.
+  panelId?: string;
+  tabId?: string;
 }) {
   const t = strings;
+  // The file this pane last adopted or pushed up: the host's key may change
+  // for the same File object (this pane's own pick), and re-adopting it
+  // would restart the flow and drop the suggested mask.
+  const lastFileRef = useRef<File | null>(null);
   const [phase, setPhase] = useState<Phase>("empty");
   const [tool, setTool] = useState<PaintTool>("brush");
   const [brushDisplay, setBrushDisplay] = useState(36);
@@ -211,7 +256,6 @@ export default function WatermarkEraser({
   const providerRef = useRef<string | null>(null);
   const loadingRef = useRef<Promise<void> | null>(null);
   const loadWatchRef = useRef<number | null>(null);
-  const warmedRef = useRef(false);
   const runMapRef = useRef(
     new Map<number, { resolve: (out: Float32Array) => void; reject: (e: unknown) => void; timer: number }>()
   );
@@ -219,6 +263,9 @@ export default function WatermarkEraser({
   // the file a change/drop just delivered, held until applyImage lands so a
   // press that arrives while decoding still completes the job (one primary)
   const pendingFileRef = useRef<File | null>(null);
+  // the finished run's clean copy as a real File, ready for the "Check it →"
+  // hand-off; rebuilt by every finishing path below
+  const cleanFileRef = useRef<File | null>(null);
 
   const ensureScratch = useCallback(() => {
     if (!baseRef.current) baseRef.current = document.createElement("canvas");
@@ -281,18 +328,19 @@ export default function WatermarkEraser({
           label: fmt(t.stageModel, Math.round(msg.loaded / 1048576), Math.round(total / 1048576)),
           sub,
           percent: 5 + pct * 0.6,
+          stage: "load",
         });
         return;
       }
       if (msg.type === "load-stage") {
         armLoadWatch();
-        setProgress({ label: t.stageSession, percent: null });
+        setProgress({ label: t.stageSession, percent: 66, stage: "session" });
         return;
       }
       if (msg.type === "ready") {
         providerRef.current = msg.provider ?? null;
         setProvider(msg.provider);
-        setProgress({ label: t.stageModelCached, percent: 68 });
+        setProgress({ label: t.stageModelCached, percent: 68, stage: "load" });
         clearLoadWatch();
         readyRef.current?.resolve();
         readyRef.current = null;
@@ -348,10 +396,14 @@ export default function WatermarkEraser({
     };
   }, []);
 
-  // Warm the engine at page load: the wasm runtime and the model download
-  // while the visitor reads the page, so the FIRST press of the erase runs
-  // a warm engine instead of paying init mid-press (and no first-attempt
-  // failure is ever logged). A press arriving mid-warm awaits the same load.
+  // The engine loads on demand: the first press that needs it (a marked or
+  // detected area) starts the download and awaits it under the run's own
+  // budget (LOAD_BUDGET_MS, watchdog-armed; the size is stated by modelNote
+  // and by the loading stage). No mount-time fetch — a fresh visit used to
+  // download the whole model before any action, dead weight for every
+  // sample and report visit, and on a loaded box the model bytes plus the
+  // wasm session wedged the renderer mid-probe (the flaky DOM.describeNode
+  // sample timeout). A press arriving mid-load awaits the same load.
   const loadModel = useCallback(async () => {
     if (providerRef.current) return;
     if (!loadingRef.current) {
@@ -368,13 +420,7 @@ export default function WatermarkEraser({
     await loadingRef.current;
   }, [ensureWorker, armLoadWatch]);
 
-  useEffect(() => {
-    if (warmedRef.current) return;
-    warmedRef.current = true;
-    void loadModel().catch((error) => {
-      console.warn("[erase] engine warm-up did not finish; the first press will rebuild it:", error);
-    });
-  }, [loadModel]);
+
 
   // ---- view drawing -----------------------------------------------------
 
@@ -727,6 +773,7 @@ export default function WatermarkEraser({
     setStatus(null);
     setStatusBad(false);
     setResult(null);
+    cleanFileRef.current = null;
     setToggleOriginal(false);
     setProgress(null);
     const name = example.src.split("/").pop() ?? "sample.jpg";
@@ -760,6 +807,13 @@ export default function WatermarkEraser({
         const response = await fetch(example.src);
         if (!response.ok) throw new Error(`http ${response.status}`);
         const blob = await response.blob();
+        // hosted: hand the sample to the shared host so the metadata mode
+        // serves the same photo without a second pick
+        if (onHostFile) {
+          const file = new File([blob], name, { type: blob.type || "image/png" });
+          lastFileRef.current = file;
+          onHostFile(file);
+        }
         applyImage(await createImageBitmap(blob), name, blob.size);
         paintSuggestedMask();
       } catch {
@@ -775,7 +829,25 @@ export default function WatermarkEraser({
         image.src = example.src;
       }
     })();
-  }, [applyImage, commitOp, t, maskBounds]);
+  }, [applyImage, commitOp, t, maskBounds, onHostFile]);
+
+  const holdGuardRef = useRef(false);
+  const holdPrevRef = useRef(false);
+
+  // The home page's sample before/after hands its photo to this tool with a
+  // window event (HomeSampleCompare.tsx): the same loadExample path the
+  // sample chips use, so the sample loads identically from either entry.
+  useEffect(() => {
+    const onExternalSample = (event: Event) => {
+      if (phase === "working") return;
+      const src = (event as CustomEvent<{ src?: string }>).detail?.src;
+      if (typeof src !== "string") return;
+      const found = examples.find((example) => example.src === src) ?? examples[0];
+      if (found) loadExample(found);
+    };
+    window.addEventListener("shipsite:erase-sample", onExternalSample);
+    return () => window.removeEventListener("shipsite:erase-sample", onExternalSample);
+  }, [examples, loadExample, phase]);
 
   // ---- auto-detect (honest heuristic, paints a suggestion only) ---------
 
@@ -836,6 +908,13 @@ export default function WatermarkEraser({
       new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
       new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
     ]);
+    // the hand-off copy for "Check it →": the finished clean pixels as a
+    // real File, named like the download (`<photo>-clean.png`)
+    cleanFileRef.current = new File(
+      [cleanBlob],
+      `${(fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "")}-clean.png`,
+      { type: "image/png" },
+    );
     const seconds = Math.max(1, Math.round((performance.now() - started) / 1000));
     setResult({
       url: URL.createObjectURL(cleanBlob),
@@ -901,7 +980,18 @@ export default function WatermarkEraser({
       rgb[p * 3 + 2] = px[p * 4 + 2];
       mask[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
     }
-    return diffuseFill(rgb, mask, onStep);
+    const filled = await diffuseFill(rgb, mask, onStep);
+    // diffuseFill works interleaved (p*3+c); the composite reads the engine's
+    // planar CHW layout — hand it back the same layout so both paths
+    // composite identically.
+    const plane = S * S;
+    const planar = new Float32Array(3 * plane);
+    for (let p = 0; p < plane; p++) {
+      planar[p] = filled[p * 3];
+      planar[plane + p] = filled[p * 3 + 1];
+      planar[2 * plane + p] = filled[p * 3 + 2];
+    }
+    return planar;
   }, []);
 
   const run = useCallback(async () => {
@@ -923,28 +1013,42 @@ export default function WatermarkEraser({
     setPhase("working");
     setStatus(null);
     setStatusBad(false);
+    // The panel is on screen from the first second: the engine attempt that
+    // follows (a cold model load or one inference pass) reports no percent of
+    // its own, and without this the first ~10 s had nothing on screen (P10).
+    setProgress({ label: t.stagePrepare, percent: 3, stage: "prepare" });
     const started = performance.now();
     if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
     elapsedTimerRef.current = window.setInterval(() => {
       const sec = Math.round((performance.now() - started) / 1000);
       setProgress((prev) => {
         if (!prev) return prev;
-        // Estimated time left: from the progress the stages really report
-        // while they report it, and from the measured pass time while the
-        // engine pass runs (it reports no percent of its own).
-        const percent = prev.percent;
+        // The stages that report a real percent drive the bar as they
+        // report it. The engine pass reports none of its own, so its stage
+        // crawls 70→92 at this device's measured pace (the probe pass;
+        // before one exists, a coarse core-count estimate) — a bar that
+        // holds still reads as a stalled job, not a working one.
+        const cores = navigator.hardwareConcurrency || 4;
+        const passSec = probeMsRef.current != null
+          ? (probeMsRef.current * 1.15) / 1000
+          : cores <= 4 ? 45 : cores <= 8 ? 25 : 15;
+        const crawl = Math.min(92, 70 + Math.round((Math.min(sec, passSec) / passSec) * 22));
+        const percent = prev.stage === "repair"
+          ? prev.percent == null ? crawl : Math.max(prev.percent, crawl)
+          : prev.percent;
         let eta: number | null = null;
-        if (percent != null && percent > 4) eta = Math.round((sec * (100 - percent)) / percent);
-        else if (probeMsRef.current != null) eta = Math.round((probeMsRef.current * 1.15) / 1000);
-        else {
-          // Nothing measured on this device yet (a cold first run): a
-          // coarse estimate from the core count until this run's own pass
-          // reports the real milliseconds.
-          const cores = navigator.hardwareConcurrency || 4;
-          eta = cores <= 4 ? 45 : cores <= 8 ? 25 : 15;
+        if (prev.stage === "repair") {
+          // time left is the pace itself: the crawl reaches the export
+          // stage when the measured pass time is used up
+          eta = percent != null && percent >= 92 ? null : Math.max(0, Math.round(passSec - sec));
+        } else if (percent != null && percent > 4) {
+          eta = Math.round((sec * (100 - percent)) / percent);
+        } else {
+          eta = Math.round(passSec * 1.15);
         }
         return {
           ...prev,
+          percent,
           sub: eta != null ? `${fmt(t.workingElapsed, sec)} · ${fmt(t.eta, eta)}` : fmt(t.workingElapsed, sec),
         };
       });
@@ -1014,6 +1118,13 @@ export default function WatermarkEraser({
         new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
         new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
       ]);
+      // the hand-off copy for "Check it →": the finished clean pixels as a
+      // real File, named like the download (`<photo>-clean.png`)
+      cleanFileRef.current = new File(
+        [cleanBlob],
+        `${(fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "")}-clean.png`,
+        { type: "image/png" },
+      );
 
       if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
       clearBounds();
@@ -1024,7 +1135,7 @@ export default function WatermarkEraser({
       maskCtx.clearRect(0, 0, w, h);
       setHasMask(false);
       setUndoCount(0);
-      setProgress({ label: fmt(t.stageDone, seconds), percent: 100 });
+      setProgress({ label: fmt(t.stageDone, seconds), percent: 100, stage: "done" });
       setResult({
         url: URL.createObjectURL(cleanBlob),
         originalUrl: URL.createObjectURL(origBlob),
@@ -1043,7 +1154,7 @@ export default function WatermarkEraser({
     };
 
     try {
-      setProgress({ label: t.stagePrepare, percent: 3 });
+      setProgress({ label: t.stagePrepare, percent: 3, stage: "prepare" });
       const crop = expandRegion(bounds);
       // Name the stage that runs now and keep the probe-based ETA: the
       // engine pass itself reports no percent, so the bar holds where the
@@ -1051,7 +1162,7 @@ export default function WatermarkEraser({
       setProgress((current) => (current ? { ...current, label: t.stageInpaintOne } : current));
 
       // One bounded attempt: draw the marked crop stretched to S (image
-      // 0..1 RGB, mask 0/1) and hand the tensors to the worker. The buffers
+      // 0..1 RGB planar CHW, mask 0/1) and hand the tensors to the worker. The buffers
       // are transferred (detached) on postMessage, so every attempt rebuilds
       // them from the untouched base and mask canvases.
       const runAttempt = async (): Promise<{ run: Promise<Float32Array>; input: Uint8Array; mask: Uint8Array }> => {
@@ -1064,11 +1175,17 @@ export default function WatermarkEraser({
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
         const px = ctx.getImageData(0, 0, S, S).data;
-        const image = new Float32Array(S * S * 3);
-        for (let p = 0; p < S * S; p++) {
-          image[p * 3] = px[p * 4] / 255;
-          image[p * 3 + 1] = px[p * 4 + 1] / 255;
-          image[p * 3 + 2] = px[p * 4 + 2] / 255;
+        const image = new Float32Array(3 * S * S);
+        // The engine's image tensor is planar CHW (1,3,S,S): channel c lives
+        // at c*S*S. Packing interleaved pixels into it (the old p*3 layout)
+        // fed the model scrambled channels, and reading the planar answer
+        // back interleaved drew the striped, ghosted patch the committed
+        // sample used to ship with.
+        const plane = S * S;
+        for (let p = 0; p < plane; p++) {
+          image[p] = px[p * 4] / 255; // R plane
+          image[plane + p] = px[p * 4 + 1] / 255; // G plane
+          image[2 * plane + p] = px[p * 4 + 2] / 255; // B plane
         }
         ctx.clearRect(0, 0, S, S);
         ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
@@ -1090,7 +1207,12 @@ export default function WatermarkEraser({
         // stall watch alive cannot own the run (the 275 s hang).
         await Promise.race([loadModel(), loadBudget, runTotal]);
         const jobId = ++jobIdRef.current;
-        setProgress({ label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: null });
+        // floor at 70 but never below where the bar already is: a retry
+        // attempt must not jump the bar backwards
+        setProgress((current) => {
+          const kept = current?.percent != null ? Math.max(current.percent, 70) : 70;
+          return { label: (1 > 1 ? fmt(t.stageInpaint, 1, 1) : t.stageInpaintOne), percent: Math.min(kept, 92), stage: "repair" };
+        });
         const worker = ensureWorker();
         return {
           run: new Promise<Float32Array>((resolve, reject) => {
@@ -1134,14 +1256,14 @@ export default function WatermarkEraser({
         resetEngine();
       }
       if (!output) {
-        setProgress((prev) => (prev ? { ...prev, percent: 66 } : prev));
+        setProgress((prev) => (prev ? { ...prev, percent: prev.percent != null ? Math.max(prev.percent, 66) : 66, stage: "repair" } : prev));
         const repairStart = performance.now();
         output = await repairInPage(crop, (percent) =>
-          setProgress((current) => (current ? { ...current, percent } : current)));
+          setProgress((current) => (current ? { ...current, percent: Math.min(94, percent) } : current)));
         console.info(`[erase][timing] in-page repair ${Math.round(performance.now() - repairStart)}ms`);
       }
 
-      setProgress({ label: t.stageExport, percent: 96 });
+      setProgress({ label: t.stageExport, percent: 96, stage: "finish" });
       const preSnap = snapshotRegion(baseRef.current!, bounds);
       const compositeStart = performance.now();
       compositeOutput(output, crop);
@@ -1177,11 +1299,14 @@ export default function WatermarkEraser({
         try {
           resetEngine();
           const crop = expandRegion(savedBounds);
-          setProgress({ label: t.stageInpaintOne, percent: 66 });
+          setProgress((current) => {
+            const kept = current?.percent != null ? Math.max(current.percent, 66) : 66;
+            return { label: t.stageInpaintOne, percent: kept, stage: "repair" };
+          });
           const output = await repairInPage(crop, (percent) =>
-            setProgress((current) => (current ? { ...current, percent } : current)),
+            setProgress((current) => (current ? { ...current, percent: Math.min(94, percent) } : current)),
           );
-          setProgress({ label: t.stageExport, percent: 96 });
+          setProgress({ label: t.stageExport, percent: 96, stage: "finish" });
           const preSnap = snapshotRegion(baseRef.current!, savedBounds);
           compositeOutput(output, crop);
           if (!maskedRegionChanged(preSnap, savedBounds)) {
@@ -1217,10 +1342,15 @@ export default function WatermarkEraser({
     out.height = S;
     const octx = out.getContext("2d")!;
     const id = octx.createImageData(S, S);
-    for (let p = 0; p < S * S; p++) {
-      id.data[p * 4] = Math.max(0, Math.min(255, output[p * 3]));
-      id.data[p * 4 + 1] = Math.max(0, Math.min(255, output[p * 3 + 1]));
-      id.data[p * 4 + 2] = Math.max(0, Math.min(255, output[p * 3 + 2]));
+    // The answer is planar CHW (1,3,S,S) 0..255 RGB — read it channel-major.
+    // Both paths that produce it (the engine pass and the in-page repair
+    // pass) return that layout; reading it interleaved drew the striped,
+    // displaced patch.
+    const plane = S * S;
+    for (let p = 0; p < plane; p++) {
+      id.data[p * 4] = Math.max(0, Math.min(255, output[p]));
+      id.data[p * 4 + 1] = Math.max(0, Math.min(255, output[plane + p]));
+      id.data[p * 4 + 2] = Math.max(0, Math.min(255, output[2 * plane + p]));
       id.data[p * 4 + 3] = 255;
     }
     octx.putImageData(id, 0, 0);
@@ -1389,6 +1519,7 @@ export default function WatermarkEraser({
     setHasMask(false);
     setUndoCount(0);
     setResult(null);
+    cleanFileRef.current = null;
     setToggleOriginal(false);
     setProgress(null);
     setFileInfo(null);
@@ -1398,10 +1529,19 @@ export default function WatermarkEraser({
     setEngineNote(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
     pendingFileRef.current = null;
-  }, [ensureScratch]);
+    // hosted: the host owns the shared file, so Start over empties the other
+    // mode's pane and brings the shared dropzone back
+    lastFileRef.current = null;
+    onHostClear?.();
+  }, [ensureScratch, onHostClear]);
 
   const startRun = useCallback(() => {
     if (phase === "empty") {
+      // hosted: the shared dropzone owns the one picker
+      if (hosted && onPickShared) {
+        onPickShared();
+        return;
+      }
       setPickerOpen(true);
       fileInputRef.current?.click();
       return;
@@ -1412,7 +1552,12 @@ export default function WatermarkEraser({
       return;
     }
     void run();
-  }, [phase, startOver, run]);
+  }, [phase, startOver, run, hosted, onPickShared]);
+
+  // the empty-phase box is a <label> for the file input at the bottom of the
+  // card: one native picker path serves a click anywhere in the box and the
+  // primary button alike
+  const pickerId = useId();
 
   // resize keeps the display canvas fitted
   useEffect(() => {
@@ -1421,19 +1566,57 @@ export default function WatermarkEraser({
     return () => window.removeEventListener("resize", onResize);
   }, [drawView]);
 
+  // hosted: adopt the file the host's shared picker (or the other mode's
+  // pane) handed in; skip when this pane loaded it itself. A cleared host
+  // file resets this pane too, so Start over empties both modes at once.
+  useEffect(() => {
+    if (!hosted) return;
+    if (!hostFile) {
+      if (lastFileRef.current) {
+        lastFileRef.current = null;
+        startOver();
+      }
+      return;
+    }
+    if (hostFile.file === lastFileRef.current) return;
+    // a "Check it →" hand-off is aimed at the metadata pane only: this pane
+    // keeps its own loaded photo and its finished run
+    if (hostFile.autoRun) return;
+    lastFileRef.current = hostFile.file;
+    void loadFile(hostFile.file);
+  }, [hosted, hostFile, loadFile, startOver]);
+
   const showOriginal = toggleOriginal && phase === "done";
-  const primaryLabel = phase === "empty" ? t.choosePhotoFirst : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
+  const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
 
-  // The fact line renders below the card, not inside it: the tool's first
-  // screen keeps to one lede and one hint (the 240-character first-screen
-  // budget), and the wording stays exactly FACT_LINE.
+  // The primary button and the privacy note sit inside the dropzone, where
+  // the visitor decides to hand over a photo — one bounded card, one picker.
   return (
     <>
-      <div className="toolcard" data-capability="erase-watermark" data-operation="device-inpaint" data-state={phase === "done" ? "success" : statusBad ? "error" : phase} data-tool="erase-watermark" data-variant-preset={variantPreset}>
+      <div
+        hidden={!active}
+        id={panelId}
+        role={panelId ? "tabpanel" : undefined}
+        aria-labelledby={tabId}
+        className={hosted ? "tool-surface" : "toolcard"}
+        data-capability="erase-watermark"
+        data-operation="device-inpaint"
+        data-state={phase === "done" ? "success" : statusBad ? "error" : phase}
+        data-tool="erase-watermark"
+        data-variant-preset={variantPreset}
+      >
+      {/* hosted too: the empty state's dropzone (the primary button inside
+          the dashed box) is the erase pane's own entry, so the pane QA and
+          the visitor see IS the tool — inputs, start button and samples in
+          one bounded surface. The box is the input's label, so a click
+          anywhere else in it opens the same picker; a click on this
+          interactive descendant stays the button's own, and startRun opens
+          that one input. */}
       {phase === "empty" && (
         <div className="empty-wrap">
-          <div
+          <label
+            htmlFor={pickerId}
             className={"dropzone" + (dragOver ? " dragover" : "")}
             onDragOver={(e) => {
               e.preventDefault();
@@ -1444,15 +1627,41 @@ export default function WatermarkEraser({
               e.preventDefault();
               setDragOver(false);
               const file = e.dataTransfer.files?.[0];
-              if (file) void loadFile(file);
+              if (!file) return;
+              // hosted: the host owns the shared file (the other mode follows)
+              if (onHostFile) {
+                lastFileRef.current = file;
+                onHostFile(file);
+              }
+              void loadFile(file);
             }}
           >
+            {/* the primary button leads the box: the heading and format note
+                follow — the empty state is one bounded card (capabilities.ts
+                "empty" = "the dropzone with the Choose a photo button and the
+                format note"). The box is the input's label, so a click
+                anywhere else in it opens the same picker; a click on this
+                interactive descendant stays the button's own (a label never
+                forwards clicks from interactive children), and startRun opens
+                that one input. */}
+            <button
+              type="button"
+              className="btn-primary primary"
+              data-tool-primary
+              onClick={startRun}
+            >
+              {primaryLabel}
+            </button>
             <h2>{t.dropHere}</h2>
             <p>{t.dropNote}</p>
+            <p className="privacy-note">{t.privacyLine}</p>
+            {pickerOpen ? (
+              <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
+            ) : null}
             <svg className="mask" viewBox="0 0 56 26" aria-hidden="true">
               <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
             </svg>
-          </div>
+          </label>
         </div>
       )}
 
@@ -1465,7 +1674,7 @@ export default function WatermarkEraser({
                 flow, so the duplicate photo switcher folds away — one action
                 per destination keeps the loop inside its control budget */}
             {phase !== "done" && (
-              <button type="button" className="linklike" onClick={() => fileInputRef.current?.click()}>{t.changePhoto}</button>
+              <button type="button" className="linklike" onClick={hosted && onPickShared ? onPickShared : () => fileInputRef.current?.click()}>{t.changePhoto}</button>
             )}
           </div>
           {/* the primary leads the loop in every phase: inputs, start, then
@@ -1480,10 +1689,11 @@ export default function WatermarkEraser({
               {primaryLabel}
             </button>
           </div>
-          {/* done phase hides the editing canvas: the result figure below is
-              the same pixels, and the loop has to fit one 1440x900 screen
-              (route-1 tool-loop-needs-scroll) */}
-          {phase !== "done" && (
+          {/* editing keeps the mask canvas; working hides it — the progress
+              panel takes its place directly under the start button, inside
+              the first screen's fold (route-1 progress-feedback: the wait
+              must be visible without scrolling) */}
+          {phase === "editing" && (
           <div className="canvas-wrap">
             <canvas
               ref={viewRef}
@@ -1534,28 +1744,55 @@ export default function WatermarkEraser({
               </div>
             </>
           )}
-          {phase === "working" && progress && (
-            <div className="progress">
+          {phase === "working" && (
+            <div className="progress" role="status" aria-live="polite">
               <p className="label">
-                {progress.label}
-                {progress.sub && <span className="sub"> — {progress.sub}</span>}
+                {progress ? progress.label : "Working on your photo…"}
+                {progress?.sub && <span className="sub"> — {progress.sub}</span>}
               </p>
-              <div
+              {/* the run's four stages, finished ones ticked: the wait reads
+                  as moving work even while the bar crawls (the running step
+                  is already in the label above, so this list is aria-hidden) */}
+              <ol className="steps" aria-hidden="true">
+                {[t.stepRead, t.stepModel, t.stepRepair, t.stepSave].map((name, i) => {
+                  const active = progress ? STAGE_STEP[progress.stage] : 0;
+                  const cls = i < active ? " done" : i === active ? " on" : "";
+                  return (
+                    <li key={name} className={"step" + cls}>
+                      <span className="tick" aria-hidden="true">{i < active ? "✓" : i === active ? "●" : ""}</span>
+                      {name}
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="bar-row">
+                <span className="pct">{progress?.percent == null ? "…" : `${Math.round(progress.percent)}%`}</span>
+                <div
                 className="bar"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={progress.percent ?? undefined}
-                aria-valuetext={progress.percent == null ? `${progress.label}${progress.sub ? ` — ${progress.sub}` : ""}` : undefined}
+                aria-valuenow={progress?.percent ?? undefined}
+                aria-valuetext={progress == null ? "Working on your photo…" : progress.percent == null ? `${progress.label}${progress.sub ? ` — ${progress.sub}` : ""}` : undefined}
               >
-                <i style={progress.percent != null ? { width: `${progress.percent}%` } : { width: "72%" }} className={progress.percent == null ? "ind" : ""} />
+                <i style={progress?.percent != null ? { width: `${progress.percent}%` } : { width: "72%" }} className={progress?.percent == null ? "ind" : ""} />
+              </div>
               </div>
             </div>
           )}
           {phase === "done" && result && (
             <div className="result loop-result" data-tool-output>
               <figure className="after loop-figure">
-                <img src={showOriginal ? result.originalUrl : result.url} alt={showOriginal ? t.beforeLabel : t.afterLabel} />
+                <CompareSlider
+                  beforeSrc={result.originalUrl}
+                  afterSrc={result.url}
+                  beforeLabel={t.beforeLabel}
+                  afterLabel={t.compareCleanLabel}
+                  beforeAlt={t.beforeLabel}
+                  afterAlt={t.afterLabel}
+                  sliderLabel={t.compareSliderHint}
+                  forceBefore={showOriginal}
+                />
                 <figcaption>{fmt(t.resultTitle, result.w, result.h)} · {showOriginal ? t.compareShowOriginal : t.compareShowClean}</figcaption>
               </figure>
               <div className="loop-rail">
@@ -1566,7 +1803,41 @@ export default function WatermarkEraser({
                     read the toggle as stuck. The state itself lives on
                     aria-pressed, the caption and the image. */}
                 <p className="compare-row">
-                  <button type="button" className="linklike" aria-pressed={toggleOriginal} onClick={() => setToggleOriginal((v) => !v)}>
+                  <button
+                    type="button"
+                    className="linklike"
+                    aria-pressed={toggleOriginal}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      holdGuardRef.current = true;
+                      holdPrevRef.current = toggleOriginal;
+                      setToggleOriginal(true);
+                    }}
+                    onPointerUp={() => {
+                      if (holdGuardRef.current) setToggleOriginal(holdPrevRef.current);
+                    }}
+                    onPointerLeave={() => {
+                      if (holdGuardRef.current) {
+                        holdGuardRef.current = false;
+                        setToggleOriginal(holdPrevRef.current);
+                      }
+                    }}
+                    onPointerCancel={() => {
+                      if (holdGuardRef.current) {
+                        holdGuardRef.current = false;
+                        setToggleOriginal(holdPrevRef.current);
+                      }
+                    }}
+                    onClick={() => {
+                      // Press-and-hold peeks at the original (pointerdown above);
+                      // the click that ends the press then lands as a plain
+                      // toggle, so every full click — pointer or keyboard
+                      // (Enter/Space) — leaves aria-pressed flipped from where
+                      // the press started.
+                      holdGuardRef.current = false;
+                      setToggleOriginal((v) => !v);
+                    }}
+                  >
                     {t.compareOriginal}
                   </button>
                 </p>
@@ -1579,9 +1850,6 @@ export default function WatermarkEraser({
                 <details className="more-options">
                   <summary>{MORE_OPTIONS}</summary>
                   <div className="more-body">
-                    {metadataHref && (
-                      <a className="linklike report-link" href={metadataHref}>{t.readReportLink}</a>
-                    )}
                     <button type="button" className="linklike" onClick={fixMore}>{t.fixMore}</button>
                     <p className="cloud-line">
                       <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
@@ -1593,26 +1861,38 @@ export default function WatermarkEraser({
                   <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
                 </div>
               </div>
+              {metadataHref && (
+                <p className="cleared-note">
+                  {t.clearedNote}{" "}
+                  <a
+                    href={metadataHref}
+                    onClick={(e) => {
+                      // P26: the clean copy rides in the visitor's browser
+                      // (IndexedDB, lib/handoff.ts) to the metadata page,
+                      // which runs the report on it at once. A plain left
+                      // click only; any modified click keeps the browser's
+                      // own behaviour (new tab, saved link).
+                      const clean = cleanFileRef.current;
+                      if (!clean) return;
+                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      stashMetadataHandoff(clean)
+                        .catch(() => {})
+                        .then(() => window.location.assign(metadataHref));
+                    }}
+                  >
+                    {t.clearedLink}
+                  </a>
+                </p>
+              )}
             </div>
           )}
         </div>
       )}
 
-      {phase === "empty" && (
-        <div className="actions capability-actions tool-actions">
-          <button
-            type="button"
-            className="btn-primary primary"
-            data-tool-primary
-            onClick={startRun}
-          >
-            {primaryLabel}
-          </button>
-          {pickerOpen ? (
-            <p className="picker-hint" role="status">{t.pickerOpenHint}</p>
-          ) : null}
-        </div>
-      )}
+      {/* the empty phase's primary button moved inside the dropzone above;
+          the "or drop a photo here" line died with this row — the dashed box
+          itself is the drop affordance, so nothing answers it here */}
 
       {/* the example row stays present, enabled and clickable after a run:
           pressing a sample restarts the flow with that sample */}
@@ -1643,20 +1923,24 @@ export default function WatermarkEraser({
 
       <input
         ref={fileInputRef}
-        className="sr-file" aria-label={t.choosePhoto}
+        id={pickerId}
+        className="sr-file" aria-label={t.dropzoneLabel}
         type="file"
         accept={ACCEPT}
         data-tool-input="source"
         onChange={(e) => {
           const file = e.target.files?.[0];
           setPickerOpen(false);
-          if (file) void loadFile(file);
+          if (!file) return;
+          // hosted: the host owns the shared file (the other mode follows)
+          if (onHostFile) {
+            lastFileRef.current = file;
+            onHostFile(file);
+          }
+          void loadFile(file);
         }}
       />
       </div>
-      {phase === "empty" && (
-        <p className="model-note">{PRIVACY_LINE}</p>
-      )}
     </>
   );
 }
@@ -1686,14 +1970,17 @@ function boundedAttempt<T>(promise: Promise<T>, ms: number): Promise<T> {
 function skippedWork(output: Float32Array, input: Uint8Array, mask: Uint8Array): boolean {
   let masked = 0;
   let changed = 0;
-  for (let p = 0; p < mask.length; p++) {
+  // `output` is the engine's planar CHW answer (channel c at c*pixels);
+  // `input` is the interleaved kept copy of the crop (p*3+c).
+  const pixels = mask.length;
+  for (let p = 0; p < pixels; p++) {
     if (!mask[p]) continue;
     masked++;
     const q = p * 3;
     if (
-      Math.abs(output[q] - input[q]) > 10 ||
-      Math.abs(output[q + 1] - input[q + 1]) > 10 ||
-      Math.abs(output[q + 2] - input[q + 2]) > 10
+      Math.abs(output[p] - input[q]) > 10 ||
+      Math.abs(output[pixels + p] - input[q + 1]) > 10 ||
+      Math.abs(output[2 * pixels + p] - input[q + 2]) > 10
     ) {
       changed++;
     }

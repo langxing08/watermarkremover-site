@@ -1,49 +1,49 @@
 {
-  "title": "Grok Watermark Remover — Clean Marks & Metadata, Free",
-  "description": "Grok-generated images arrive with or without a visible mark depending on the surface. Remove any mark and strip metadata from a Grok image free — in your browser.",
-  "h1": "Grok watermark remover",
-  "heroText": "Images generated with Grok on [xAI](https://x.ai/)'s surfaces arrive with or without a visible mark depending on where you view and save them — screenshots, shared cards and app previews are where stamps come from. This page removes such a mark from a Grok image and strips its metadata, free, in your browser. Only an optional paid cloud refine sends a file to our server.",
-  "ctas": [
-    {
-      "label": "Remove the watermark now",
-      "href": "#tool",
-      "primary": true
-    },
-    {
-      "label": "See the full tool",
-      "href": "/",
-      "primary": false
-    }
-  ],
-  "sections": [
-    {
-      "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "A visible stamp is pixels — an overlay drawn on the image — so removing it means rebuilding the pixels underneath, which is what the on-device inpainting model does. The metadata side is simpler: whatever identifying tags the file carries are listed in the report and stripped by the clean export."
-    },
-    {
-      "id": "how-to-remove-it",
-      "title": "How to clean it here",
-      "body": "1. Drop the image in.\n2. Auto-detect the mark or brush it precisely.\n3. Run the repair and compare before/after with a press-and-hold.\n4. Download the clean copy at original resolution, metadata stripped."
-    },
-    {
-      "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "If a mark overlaps faces, text or intricate texture, rebuild quality drops at that spot — mark the smallest area possible. Copies of the image already circulating keep their marks; this cleans your file."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Which mark does this remove?",
-      "answer": "Any visible overlay: app badges, preview stamps, screenshot artifacts, timestamp strips. Auto-detect targets overlay-like regions; the brush lets you mark exactly what you see."
-    },
-    {
-      "question": "Does it also strip the metadata?",
-      "answer": "Yes — every export is a clean copy: the report lists what the original carried, and the export writes no tags back."
-    },
-    {
-      "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
-    }
-  ]
+ "title": "Grok Watermark Remover — Clean Marks & Metadata, Free",
+ "description": "Grok-generated images arrive with or without a visible mark depending on the surface. Remove any mark and strip metadata from a Grok image free — in your browser.",
+ "h1": "Grok watermark remover",
+ "heroText": "Images generated with Grok on [xAI](https://x.ai/)'s surfaces arrive with or without a visible mark depending on where you view and save them — screenshots, shared cards and app previews are where stamps come from. This page removes such a mark from a Grok image and strips its metadata, free, in your browser. Only an optional paid cloud refine sends a file to our server.",
+ "ctas": [
+  {
+   "label": "Choose a photo first",
+   "href": "#tool",
+   "primary": true
+  },
+  {
+   "label": "See the full tool",
+   "href": "/",
+   "primary": false
+  }
+ ],
+ "sections": [
+  {
+   "id": "what-the-mark-is",
+   "title": "What is on the file",
+   "body": "A visible stamp is pixels — an overlay drawn on the image — so removing it means rebuilding the pixels underneath, which is what the on-device inpainting model does. The metadata side is simpler: whatever identifying tags the file carries are listed in the report and stripped by the clean export."
+  },
+  {
+   "id": "how-to-remove-it",
+   "title": "How to clean it here",
+   "body": "1. Drop the image in.\n2. Auto-detect the mark or brush it precisely.\n3. Run the repair and compare before/after with a press-and-hold.\n4. Download the clean copy at original resolution, metadata stripped."
+  },
+  {
+   "id": "limits",
+   "title": "What this can and cannot do",
+   "body": "If a mark overlaps faces, text or intricate texture, rebuild quality drops at that spot — mark the smallest area possible. Copies of the image already circulating keep their marks; this cleans your file."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Which mark does this remove?",
+   "answer": "Any visible overlay: app badges, preview stamps, screenshot artifacts, timestamp strips. Auto-detect targets overlay-like regions; the brush lets you mark exactly what you see."
+  },
+  {
+   "question": "Does it also strip the metadata?",
+   "answer": "Yes — every export is a clean copy: the report lists what the original carried, and the export writes no tags back."
+  },
+  {
+   "question": "Is it free?",
+   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+  }
+ ]
 }

@@ -12,12 +12,12 @@ export type EraseExample = {
 export function eraseExamples(t: { exampleDeskAlt: string; examplePrintsAlt: string }): EraseExample[] {
   return [
     {
-      src: "/images/examples/desk-stamped.png",
+      src: "/samples/desk-stamped.png",
       alt: t.exampleDeskAlt,
-      mask: { x: 0.69, y: 0.85, w: 0.31, h: 0.14 },
+      mask: { x: 0.68, y: 0.84, w: 0.32, h: 0.16 },
     },
     {
-      src: "/images/examples/prints-stamped.png",
+      src: "/samples/prints-stamped.png",
       alt: t.examplePrintsAlt,
       mask: { x: 0.0, y: 0.93, w: 0.2, h: 0.07 },
     },

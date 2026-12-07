@@ -219,6 +219,21 @@ export function planPeriodMeta(planId) {
   return null;
 }
 
+// The events table, exactly as migrations/0002_backend_tables.sql defines it,
+// created on demand: a freshly provisioned database (a clean checkout's local
+// D1 in the build check, a brand-new environment) has no schema until its
+// migration run, and the page_view funnel must record without depending on
+// out-of-band migration state. Idempotent, so a miss can always call it.
+// Payment code is untouched — this helper is used by the events route only.
+export async function ensureEventsTable(env) {
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL)"
+  ).run();
+  await env.DB.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_shipsite_events_name ON shipsite_events(name, occurred_at)"
+  ).run();
+}
+
 // Grant the bought period, extending an existing paid period when one runs.
 export async function applyPurchase(env, userId, planId, { paymentRef, subscriptionRef, customerRef, amountUsd, test } = {}) {
   const meta = planPeriodMeta(planId);

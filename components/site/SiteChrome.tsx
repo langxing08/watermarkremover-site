@@ -9,21 +9,13 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { uiStringsFor } from "../../lib/ui-strings";
+import type { ChromeConfig } from "../../lib/chrome-config";
 
 export type ChromeLink = { label: string; href: string };
-export type ChromeRoute = { path: string; navLabel?: string | null };
-
-export type ChromeConfig = {
-  brandName?: string | null;
-  brandLogo?: string | null;
-  language?: string | null;
-  nav?: ChromeLink[] | null;
-  navGroups?: { label: string; items: ChromeLink[] }[] | null;
-  footerGroups?: { title: string; links: ChromeLink[] }[] | null;
-  footerNote?: string | null;
-  contactEmail?: string | null;
-  routes?: ChromeRoute[] | null;
-};
+// ChromeConfig — the chrome's own slice of the site config — lives in
+// lib/chrome-config.ts next to the server-side builder that produces it: the
+// native pages pass this object to client components, so every field it
+// carries ships in the visitor's HTML and nothing beyond it may ride along.
 
 // The brand mark: a photo frame crossed by one amber mask stroke — the only
 // recurring glyph on the site.
@@ -71,14 +63,16 @@ export function SiteHeader({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // The last nav item is the header's primary action (Pricing); the rest are
-  // grouped links beside the brand, then the nav groups, then the contact
-  // page so it is reachable from the header as the comp drew it.
+  // Every nav item, including Pricing, is an ordinary link in the nav list;
+  // the contact page sits last so it is reachable from the header.
   const nav = config.nav ?? [];
-  const cta = nav.length > 1 ? nav[nav.length - 1] : undefined;
+  // Order: first nav item, the grouped guide links, the remaining nav items
+  // (Pricing among them), then Contact last — Watermark Remover, SynthID,
+  // Alternatives, Pricing, Contact. Pricing is an ordinary link like the rest.
   const links = [
-    ...nav.slice(0, nav.length > 1 ? nav.length - 1 : nav.length),
+    ...nav.slice(0, 1),
     ...(config.navGroups ?? []).flatMap((group) => group.items),
+    ...nav.slice(1),
   ];
   const contact = (config.routes ?? []).find((candidate) => candidate.path === "/contact/");
   if (contact?.navLabel && !links.some((link) => link.href === "/contact/")) {
@@ -103,11 +97,6 @@ export function SiteHeader({
           </a>
         ))}
       </nav>
-      {cta ? (
-        <a className="btn-primary header-cta" href={cta.href} {...currentProps(cta.href, route)}>
-          {cta.label}
-        </a>
-      ) : null}
       {/* Native <details> drawer: the Menu toggle works before hydration
           (static export), so a first-paint click still opens the menu. */}
       <details
@@ -119,8 +108,8 @@ export function SiteHeader({
           <span className="menu-label-closed">{t.menuOpen}</span>
           <span className="menu-label-open">{t.menuClose}</span>
         </summary>
-        <nav id="mobile-menu" className="mobile-panel" aria-label="Mobile">
-          {[...links, ...(cta ? [cta] : [])].map((link) => (
+        <nav id="mobile-menu" className="mobile-panel mobile-nav" aria-label="Mobile">
+          {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -134,6 +123,17 @@ export function SiteHeader({
       </details>
     </header>
   );
+}
+
+// "2026-12-06" → "December 6, 2026" in the site's language, UTC so the named
+// day is the one the resolved ISO date wrote.
+function revisedLabel(iso: string, language: string | null | undefined): string {
+  try {
+    return new Intl.DateTimeFormat(language || "en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+      .format(new Date(`${iso}T00:00:00Z`));
+  } catch {
+    return iso;
+  }
 }
 
 export function SiteFooter({ config }: { config: ChromeConfig }) {
@@ -157,10 +157,11 @@ export function SiteFooter({ config }: { config: ChromeConfig }) {
         </p>
       ) : null}
       <p className="fineprint">{config.footerNote}</p>
-      <p className="fineprint made-with">
-        Made with{" "}
-        <a href="https://shipsite.ai">ShipSite.ai</a>
-      </p>
+      {config.contentRevised ? (
+        <p className="fineprint">
+          Updated <time dateTime={config.contentRevised}>{revisedLabel(config.contentRevised, config.language)}</time>
+        </p>
+      ) : null}
     </footer>
   );
 }
