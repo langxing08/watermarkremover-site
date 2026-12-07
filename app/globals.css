@@ -60,7 +60,7 @@ h2 { font-size: clamp(24px, 2.4vw, 30px); }
 h3 { font-size: 19px; }
 
 /* ---- shared reading column ---- */
-.read { max-width: 72ch; margin-inline: auto; }
+.read { max-width: 72ch; }
 .lead { font-size: clamp(17px, 1.5vw, 19px); color: var(--text-quiet); max-width: 880px; }
 .section { padding: 56px 0; }
 
@@ -384,14 +384,14 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .body-md { margin-top: 10px; color: var(--text-quiet); font-size: 15.5px; line-height: 1.65; }
 .body-md a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(240, 180, 41, 0.7); }
 @media (hover: hover) { .body-md a:hover {  color: var(--accent);  } }
-.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; max-width: 1100px; margin-inline: auto; padding-inline: 16px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; max-width: 1100px; padding-inline: 0; }
 /* Every home content block starts on the shared container edge (QA block-left-edge). */
 #use-cases .read { margin-inline: 0; }
 #use-cases .cases { margin-inline: 0; max-width: none; padding-inline: 0; }
 .case { background: var(--surface); border-radius: var(--radius-lg); padding: 20px 22px; }
 .case h3 { font-size: 16px; }
 .case p { color: var(--text-quiet); font-size: 14px; margin-top: 6px; line-height: 1.55; }
-.faq-list { display: grid; gap: 4px; margin-top: 20px; max-width: 860px; margin-inline: auto; padding-inline: 16px; }
+.faq-list { display: grid; gap: 4px; margin-top: 20px; max-width: 860px; padding-inline: 0; }
 .faq-item summary {
   cursor: pointer; list-style: none; display: flex; gap: 12px; align-items: baseline;
   padding: 13px 6px; font-weight: 600; font-size: 16px; color: var(--text); border-radius: 8px;
@@ -562,11 +562,11 @@ p, li, figcaption { text-wrap: pretty; }
 section.section { padding: var(--space-section) 0; }
 .stage { padding-bottom: var(--space-section); }
 p { max-width: var(--measure); }
-.read { max-width: var(--measure); margin-inline: auto; }
+.read { max-width: var(--measure); }
 .workprint { grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr); }
 /* How it works runs without its side photo: one column on the reading
    measure, centred like every other section — no empty second column. */
-.workprint.workprint-steps { display: block; max-width: var(--measure); margin-inline: auto; }
+.workprint.workprint-steps { display: block; max-width: var(--measure); }
 .article-lede { max-width: 840px; }
 .pagehead .read { max-width: var(--measure); }
 .hero .lede { max-width: none; }
@@ -613,7 +613,7 @@ p, li, dd { max-width: var(--measure-text); }
 @media (max-width: 640px) { .contact-card, .contact-next-card { padding-block: 24px; } .case-media img, .case-media svg { height: 150px; } }
 
 /* ---- turn 8: first-screen budget + signature sample size ---- */
-.hero-rest { max-width: 880px; margin: 20px auto 0; color: var(--text-quiet); font-size: clamp(15px, 1.3vw, 16px); }
+.hero-rest { max-width: 880px; margin: 20px 0 0; color: var(--text-quiet); font-size: clamp(15px, 1.3vw, 16px); }
 .hero-rest a { color: var(--text); }
 .examples .thumb img { width: 168px; }
 @media (max-width: 480px) { .examples .thumb img { width: 128px; height: 86px; } }

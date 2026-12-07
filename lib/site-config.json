@@ -270,6 +270,34 @@
       "lastModified": "2026-11-29"
     },
     {
+      "path": "/checkout/",
+      "contentKey": "checkout",
+      "title": "Checkout — WatermarkRemover",
+      "description": "Complete your WatermarkRemover plan purchase. Buy a cloud-refine plan, keep the free browser tool, and export clean images at original resolution.",
+      "index": false,
+      "canonical": "/checkout/",
+      "navLabel": "Checkout",
+      "role": "checkout",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/checkout/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": false,
+      "lastModified": "2026-11-29"
+    },
+    {
       "path": "/adobe-firefly-watermark-remover/",
       "contentKey": "adobe-firefly-watermark-remover",
       "title": "Adobe Firefly Watermark Remover — Credentials & Marks, Free",
@@ -1394,6 +1422,28 @@
                 ]
               }
             ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/checkout/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "source": "sections",
+            "emphasis": "quiet"
           },
           {
             "type": "footer"

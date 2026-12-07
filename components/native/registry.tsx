@@ -6,7 +6,11 @@ import type { ChromeConfig } from "../../lib/chrome-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
+import { EraseVariantPage } from "./VariantToolPage";
+import { MetadataToolPage } from "./VariantToolPage";
+import GuidePage from "./GuidePage";
 import AlternativesPage from "./AlternativesPage";
+import CheckoutPage from "./CheckoutPage";
 import ContactPage from "./ContactPage";
 import CookiePolicyPage from "./CookiePolicyPage";
 import PricingPage from "./PricingPage";
@@ -35,52 +39,43 @@ export type NativeRouteProps = {
   config: ChromeConfig;
 };
 
-import GuidePage from "./GuidePage";
-import { EraseVariantPage, MetadataToolPage } from "./VariantToolPage";
-
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
-  "/alternatives/": AlternativesPage,
-  "/contact/": ContactPage,
-  "/cookie-policy/": CookiePolicyPage,
-  "/pricing/": PricingPage,
-  "/privacy/": PrivacyPage,
-  "/refund-policy/": RefundPolicyPage,
-  "/synthid-remover/": SynthidRemoverPage,
-  "/terms/": TermsPage,
-
-  // Per-generator erase variants — real erase-watermark tool on the page.
   "/adobe-firefly-watermark-remover/": EraseVariantPage,
+  "/ai-metadata-remover/": MetadataToolPage,
+  "/ai-watermark-removal/": GuidePage,
+  "/alternatives/": AlternativesPage,
+  "/c2pa-remover/": MetadataToolPage,
   "/chatgpt-image-watermark-remover/": EraseVariantPage,
+  "/checkout/": CheckoutPage,
+  "/contact/": ContactPage,
+  "/content-credentials-remover/": MetadataToolPage,
+  "/cookie-policy/": CookiePolicyPage,
   "/copilot-watermark-remover/": EraseVariantPage,
   "/dall-e-watermark-remover/": EraseVariantPage,
+  "/exif-remover/": MetadataToolPage,
+  "/exif-viewer/": MetadataToolPage,
   "/gemini-watermark-remover/": EraseVariantPage,
   "/gpt-image-watermark-remover/": EraseVariantPage,
   "/grok-watermark-remover/": EraseVariantPage,
-  "/meta-ai-watermark-remover/": EraseVariantPage,
-  "/midjourney-watermark-remover/": EraseVariantPage,
-  "/nano-banana-watermark-remover/": EraseVariantPage,
-  "/whisk-watermark-remover/": EraseVariantPage,
-
-  // Metadata routes — real metadata-report tool on the page.
-  "/ai-metadata-remover/": MetadataToolPage,
-  "/c2pa-remover/": MetadataToolPage,
-  "/content-credentials-remover/": MetadataToolPage,
-  "/exif-remover/": MetadataToolPage,
-  "/exif-viewer/": MetadataToolPage,
-  "/remove-chatgpt-metadata/": MetadataToolPage,
-  "/remove-location-from-photo/": MetadataToolPage,
-  "/remove-metadata-from-photo/": MetadataToolPage,
-
-  // Explainers and platform-label guides — article pages, no embedded tool.
   "/linkedin-content-credentials/": GuidePage,
   "/made-with-ai-label/": GuidePage,
   "/made-with-ai-tag-instagram/": GuidePage,
+  "/meta-ai-watermark-remover/": EraseVariantPage,
+  "/midjourney-watermark-remover/": EraseVariantPage,
+  "/nano-banana-watermark-remover/": EraseVariantPage,
   "/pinterest-ai-modified/": GuidePage,
+  "/pricing/": PricingPage,
+  "/privacy/": PrivacyPage,
+  "/refund-policy/": RefundPolicyPage,
+  "/remove-chatgpt-metadata/": MetadataToolPage,
+  "/remove-location-from-photo/": MetadataToolPage,
+  "/remove-metadata-from-photo/": MetadataToolPage,
+  "/synthid-remover/": SynthidRemoverPage,
+  "/terms/": TermsPage,
   "/what-is-c2pa/": GuidePage,
   "/what-is-exif-data/": GuidePage,
   "/what-is-synthid/": GuidePage,
-
-  // How-to guides
-  "/ai-watermark-removal/": GuidePage,
+  "/whisk-watermark-remover/": EraseVariantPage,
 };
+

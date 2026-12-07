@@ -1,0 +1,75 @@
+// Checkout — a quiet detail page: what a purchase covers and what it does
+// not, with the way back to the pricing page and the tool. Choosing a plan
+// lives on /pricing/, so every price is stated in one place.
+import { SiteFooter, SiteHeader } from "../site/SiteChrome";
+import { Md } from "./md";
+import { uiStringsFor } from "../../lib/ui-strings";
+import type { NativeRouteProps } from "./registry";
+
+type Cta = { label: string; href: string; primary?: boolean };
+type Sec = { id: string; title?: string; body?: string };
+type Faq = { question: string; answer: string };
+
+export default function CheckoutPage({ route, content, config }: NativeRouteProps) {
+  const t = uiStringsFor(config.language ?? "en");
+  const ctas = (content.ctas ?? []) as Cta[];
+  const sections = (content.sections ?? []) as unknown as Sec[];
+  const faq = (content.faq ?? []) as unknown as Faq[];
+
+  return (
+    <>
+      <SiteHeader config={config} route={route} />
+      <main id="main">
+        <article>
+          <div className="pagehead">
+            <h1>{content.h1}</h1>
+            <Md className="article-lede" text={content.heroText ?? ""} />
+            {ctas.length ? (
+              <div className="cta-row">
+                {ctas.map((c) => (
+                  <a key={c.label} className={c.primary ? "btn-primary" : "btn-outline"} href={c.href}>
+                    {c.label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          {sections.map((sec) => (
+            <section className="section" id={sec.id} key={sec.id}>
+              <div className="read">
+                <h2>{sec.title}</h2>
+                {sec.body ? <Md className="body-md" text={sec.body} /> : null}
+              </div>
+            </section>
+          ))}
+
+          {faq.length ? (
+            <section className="section" id="checkout-faq">
+              <h2>{t.faqTitle}</h2>
+              <div className="faq-list faq-left">
+                {faq.map((f) => (
+                  <details className="faq-item" key={f.question}>
+                    <summary>{f.question}</summary>
+                    <div className="faq-answer">
+                      <Md text={f.answer} />
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section className="section contact-next" id="checkout-next">
+            <div className="contact-next-card">
+              <h2>{t.contactNextTitle}</h2>
+              <p>{t.contactNextBody}</p>
+              <a className="btn-primary" href="/">{t.contactNextCta}</a>
+            </div>
+          </section>
+        </article>
+      </main>
+      <SiteFooter config={config} />
+    </>
+  );
+}
