@@ -1,0 +1,129 @@
+{
+  "title": "Remove SynthID Watermark — How to Remove SynthID from a Photo, Free",
+  "description": "How to remove SynthID watermark traces from a photo you own: erase the visible marks and strip the metadata free in your browser, and what the hidden pixel layer honestly resists.",
+  "h1": "Remove SynthID Watermark from a Photo You Own",
+  "heroText": "Looking up how to remove SynthID from a photo? Split the job the honest way. The visible marks on the pixels and the metadata beside them come off free in your browser, at original resolution, with no sign-up and nothing leaving your device. SynthID itself — the invisible pattern woven into the pixel values — is built to survive edits, so this page names exactly what can be removed and what can only be checked. [How SynthID detection works](/synthid-detection-checker/).",
+  "ctas": [
+    {
+      "label": "Choose a photo first",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Check whether SynthID is still there",
+      "href": "/synthid-detection-checker/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-removes",
+      "title": "What removes SynthID watermark traces",
+      "body": "Most of what people mean by a \"SynthID watermark\" on a downloaded file is visible and shallow: a corner emblem, a small model badge, or the metadata the app wrote beside the pixels. Those are the traces a browser tool acts on.",
+      "steps": [
+        {
+          "title": "Visible marks",
+          "body": "A mark you can see is a pixel problem. The tool masks it — auto-detect or brush — and an on-device inpainting model rebuilds that area from the surrounding image, at full original resolution."
+        },
+        {
+          "title": "File metadata",
+          "body": "The tool also reads EXIF, GPS and C2PA metadata in your browser and exports a clean copy with all of it stripped and every pixel outside the mask untouched."
+        }
+      ]
+    },
+    {
+      "id": "what-stays",
+      "title": "What no tool removes: the hidden pixel pattern",
+      "body": "SynthID itself is not a stamp you can brush out. Google weaves it into pixel values across the whole image at the moment the image is generated, and builds it to survive cropping, filters and compression — so a removal pass that rebuilds one masked area does not reliably clear it, and no tool we know of credibly claims it does. If a service promises a guaranteed SynthID strip, ask what independent detection proves it. To find out whether the pattern is still on your file after an edit, run it through Google's own readers — the [SynthID detection checker](/synthid-detection-checker/) walks through that check step by step. For the full background on the watermark and its detection, see [what is SynthID](/what-is-synthid/)."
+    },
+    {
+      "id": "legal",
+      "title": "Remove only what you have the right to change",
+      "body": "Visible marks and metadata fall under copyright law: removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202). Hidden marks like SynthID exist to meet transparency duties such as the EU AI Act's Article 50. Use these tools on photos you own or are licensed to edit."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can SynthID watermarks be removed?",
+      "answer": "The traces you can act on, yes: visible marks on the pixels and the metadata beside them come off in your browser, free, at original resolution. The hidden SynthID pixel pattern itself is designed to survive crops, filters and compression, and no tool we know of credibly claims dependable removal of it while keeping the picture intact. Treat any tool that promises otherwise with skepticism until it shows independent detection results."
+    },
+    {
+      "question": "How do I remove SynthID from a Gemini photo?",
+      "answer": "The same way as from any AI-generated image: clean the visible marks with the eraser, export the metadata-stripped copy, and check the hidden layer with Google's own readers if you need to know whether it survived. [The Gemini page](/gemini-watermark-remover/) covers what a Gemini download actually carries."
+    },
+    {
+      "question": "Does stripping metadata remove SynthID?",
+      "answer": "No. SynthID lives in the pixel values, not in the file's metadata, so an export that strips EXIF, GPS and C2PA leaves the watermark pattern untouched."
+    },
+    {
+      "question": "Is it free — does my photo leave my device?",
+      "answer": "The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Nothing uploads; you never need an account."
+    },
+    {
+      "question": "Is removing a watermark legal?",
+      "answer": "It depends on the mark and your right to the image. Removing copyright management information without the owner's authority is illegal in the US (17 U.S.C. § 1202), and SynthID supports transparency duties like the EU AI Act's Article 50. Clean your own photos and files you are licensed to edit."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove SynthID Watermark from a Photo You Own",
+        "description": "How to remove SynthID watermark traces from a photo you own: erase the visible marks and strip the metadata free in your browser, and what the hidden pixel layer honestly resists.",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can SynthID watermarks be removed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The visible marks and the metadata come off in your browser, free. The hidden SynthID pixel pattern is designed to survive edits, and no tool we know of credibly claims dependable removal of it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does stripping metadata remove SynthID?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. SynthID lives in the pixel values, not in the file's metadata, so a metadata-stripping export leaves the watermark pattern untouched."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it free — does my photo leave my device?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Nothing uploads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is removing a watermark legal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Removing copyright management information without the owner's authority is illegal in the US (17 U.S.C. § 1202). Use these tools on images you own or are licensed to edit."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Ready to clean the photo? Drop it into the remover on the home page — nothing uploads, and the report appears in seconds.",
+    "cta": {
+      "label": "Choose a photo first",
+      "href": "/"
+    }
+  }
+}

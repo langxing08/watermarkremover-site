@@ -126,6 +126,10 @@
         {
           "title": "WatermarkRemover",
           "body": "You want to remove a watermark or a logo from photo files without making an account, and you want the free job to run on your own device. When a mark is stubborn, a stronger cloud model is available on a paid subscription."
+        },
+        {
+          "title": "SynthID remover (Google's hidden mark)",
+          "body": "SynthID is not a visible stamp, so it sits outside the table above: no tool here — or anywhere honest — brushes it out of the pixels. Our [SynthID remover page](/synthid-remover/) explains what a tool can take off a SynthID-marked file (visible marks, metadata) and how to check whether the hidden pattern is still there."
         }
       ]
     },

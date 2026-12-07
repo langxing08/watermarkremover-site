@@ -70,7 +70,7 @@
       "copyContractRef": "copy:d07df323e8e897b55d2d5d84b461165a8027be76fb8c49fbe3a3a89028ab8115",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/alternatives/",
@@ -85,7 +85,7 @@
       "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/alternatives/",
-      "lastModified": "2026-12-04",
+      "lastModified": "2026-12-07",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
       "designIrHash": "03babbd920a9d9c031fc2719e46af102a19d3e67e9cf7d6a2f045ab4f781e7e2",
@@ -376,7 +376,7 @@
       ],
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-05"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/content-credentials-remover/",
@@ -511,7 +511,7 @@
       ],
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/gpt-image-watermark-remover/",
@@ -757,6 +757,33 @@
       "lastModified": "2026-12-01"
     },
     {
+      "path": "/remove-synthid-watermark/",
+      "contentKey": "remove-synthid-watermark",
+      "title": "Remove SynthID Watermark — How to Remove SynthID from a Photo, Free",
+      "description": "How to remove SynthID watermark traces from a photo you own: erase the visible marks and strip the metadata free in your browser, and what the hidden pixel layer honestly resists.",
+      "index": true,
+      "canonical": "/remove-synthid-watermark/",
+      "navLabel": "Remove SynthID",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
       "path": "/what-is-exif-data/",
       "contentKey": "what-is-exif-data",
       "title": "What Is EXIF Data? Fields, Risks, How to View or Remove It",
@@ -1000,6 +1027,33 @@
       "lastModified": "2026-12-02"
     },
     {
+      "path": "/synthid-detection-checker/",
+      "contentKey": "synthid-detection-checker",
+      "title": "SynthID Detection Checker — Is SynthID Detectable?",
+      "description": "SynthID detection explained: who can actually check an image for Google's AI watermark, how to run a check for free, and why a browser tool cannot see it.",
+      "index": true,
+      "canonical": "/synthid-detection-checker/",
+      "navLabel": "SynthID Detection",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
       "path": "/what-is-synthid/",
       "contentKey": "what-is-synthid",
       "title": "What Is SynthID? Google's Invisible AI Watermark, Explained",
@@ -1024,7 +1078,7 @@
       ],
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-07"
     }
   ],
   "nav": [
@@ -2168,12 +2222,20 @@
       ]
     },
     {
-      "title": "Watermark guides",
-      "links": [
-        {
-          "label": "SynthID",
-          "href": "/synthid-remover/"
-        },
+    "title": "Watermark guides",
+    "links": [
+      {
+        "label": "SynthID",
+        "href": "/synthid-remover/"
+      },
+      {
+        "label": "Remove SynthID watermark",
+        "href": "/remove-synthid-watermark/"
+      },
+      {
+        "label": "SynthID detection checker",
+        "href": "/synthid-detection-checker/"
+      },
         {
           "label": "Gemini",
           "href": "/gemini-watermark-remover/"
