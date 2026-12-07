@@ -325,7 +325,7 @@ export const enUS: UiStrings = {
   reportCameraRow: "Camera",
   reportSoftwareRow: "Software",
   reportTakenRow: "Taken",
-  reportGpsRow: "Location (GPS)",
+  reportGpsRow: "GPS location",
   reportGpsPresent: "Present — {0}",
   reportGpsAbsent: "Not present",
   reportCredentialsRow: "Content credentials (C2PA)",
