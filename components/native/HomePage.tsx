@@ -53,22 +53,20 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           if (s.id === "how-it-works") {
             return (
               <section className="section" id="how-it-works" key={s.id}>
-                <div className="workprint workprint-steps">
-                  <div className="centered-head">
-                    <h2>{s.title}</h2>
-                    {s.body && <Md text={s.body} className="body-md" />}
-                    {s.steps && (
-                      <ol className="steps">
-                        {s.steps.map((st, i) => (
-                          <li key={st.title ?? i}>
-                            <h3>{st.title}</h3>
-                            {st.body ? <Md text={st.body} /> : null}
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </div>
+                <div className="read">
+                  <h2>{s.title}</h2>
+                  {s.body && <Md text={s.body} className="body-md" />}
                 </div>
+                {s.steps && (
+                  <ol className="steps">
+                    {s.steps.map((st, i) => (
+                      <li key={st.title ?? i}>
+                        <h3>{st.title}</h3>
+                        {st.body ? <Md text={st.body} /> : null}
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </section>
             );
           }
