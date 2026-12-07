@@ -46,7 +46,7 @@ export default function CheckoutPage({ route, content, config }: NativeRouteProp
 
           {faq.length ? (
             <section className="section" id="checkout-faq">
-              <h2>{t.faqTitle}</h2>
+              <h2>{t.faqTitleCheckout}</h2>
               <div className="faq-list faq-left">
                 {faq.map((f) => (
                   <details className="faq-item" key={f.question}>

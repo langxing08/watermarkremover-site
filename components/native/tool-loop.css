@@ -107,8 +107,12 @@
 }
 
 .home-tool .loop-figure img {
-  width: 100%;
-  max-height: none;
+  width: auto;
+  max-width: 100%;
+  /* the loop must stay inside 900px at 1440: the 4:3 compare at the card's
+     full 760px width ran the downloads past the fold */
+  max-height: min(420px, 46vh);
+  margin-inline: auto;
 }
 
 .home-tool .loop-figure .compare-frame {

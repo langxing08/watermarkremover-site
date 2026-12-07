@@ -33,6 +33,7 @@ export type UiStrings = {
   moreToolsLine: string;
   moreToolsLink: string;
   faqTitle: string;
+  faqTitleCheckout: string;
   contactNextTitle: string;
   contactNextBody: string;
   contactNextCta: string;
@@ -236,6 +237,7 @@ export const enUS: UiStrings = {
   moreToolsLink: "Open metadata check",
   faqTitle: "Questions about SynthID",
   contactNextTitle: "While you are here",
+  faqTitleCheckout: "Questions about checkout",
   contactNextBody: "The eraser runs in your browser: drop in a photo, mark the watermark, download the clean copy. No account, nothing uploaded.",
   contactNextCta: "Erase a watermark now",
   modelNote:

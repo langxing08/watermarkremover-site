@@ -13,6 +13,7 @@ const MODEL_DIR = "/runtime/lama-fp32-1.0.0";
 const CACHE_FILE = "lama-fp32-1.0.0.onnx";
 
 ort.env.wasm.wasmPaths = "/runtime/ort-1.23.2/";
+ort.env.logLevel = "error";
 // Static hosting sends no COOP/COEP, so SharedArrayBuffer is unavailable and
 // ORT must stay single-threaded. SIMD is still on.
 ort.env.wasm.numThreads = 1;
