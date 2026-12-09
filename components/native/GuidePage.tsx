@@ -7,7 +7,8 @@ import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md, renderCopy } from "./md";
 import type { NativeRouteProps } from "./registry";
 
-type GuideSection = { id: string; title: string; body?: string };
+type GuideSectionImage = { src: string; alt: string; caption?: string; credit?: string };
+type GuideSection = { id: string; title: string; body?: string; image?: GuideSectionImage };
 type GuideFaq = { question: string; answer: string };
 type GuideCta = { label: string; href: string; primary?: boolean };
 
@@ -69,6 +70,18 @@ export default function GuidePage({ route, content, config }: NativeRouteProps) 
                   <div className="body-md">
                     <Prose text={section.body} />
                   </div>
+                ) : null}
+                {section.image ? (
+                  <figure className="doc-figure">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={section.image.src} alt={section.image.alt} loading="lazy" />
+                    {section.image.caption || section.image.credit ? (
+                      <figcaption>
+                        {section.image.caption}
+                        {section.image.credit ? <span className="doc-figure-credit">{section.image.credit}</span> : null}
+                      </figcaption>
+                    ) : null}
+                  </figure>
                 ) : null}
               </section>
             ))}

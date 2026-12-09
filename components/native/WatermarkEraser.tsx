@@ -932,6 +932,7 @@ export default function WatermarkEraser({
     setStatus(t.resultUnchanged);
     setStatusBad(false);
     setPhase("done");
+    trackTask("erase-watermark", "complete", { mode: "unchanged" });
   }, [fileInfo, t]);
 
   // Tear the engine down so the next attempt starts from a fresh worker: a
@@ -996,6 +997,7 @@ export default function WatermarkEraser({
 
   const run = useCallback(async () => {
     if (!baseRef.current || !imgRef.current.w) return;
+    trackTask("erase-watermark", "start");
     let bounds = maskBounds();
     if (!bounds) {
       // the press asked for the removal, so try to find the mark first
@@ -1149,6 +1151,7 @@ export default function WatermarkEraser({
       });
       setToggleOriginal(false);
       setPhase("done");
+      trackTask("erase-watermark", "complete");
       drawView();
       console.info(`[erase][timing] previews+export ${Math.round(performance.now() - finishStart)}ms preview=${preview.width}x${preview.height}`);
     };

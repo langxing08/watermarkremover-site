@@ -1912,6 +1912,51 @@
       "treatment": "Set inside the what-synthid-is section as a dim amber-leaning photograph, framed like a darkroom inspection print"
     },
     {
+      "path": "/images/ai-label-two-signals-diagram.png",
+      "subject": "made-with-ai-label",
+      "purpose": "section illustration",
+      "alt": "Diagram of the two signals behind an AI label: generator metadata inside the file, and the platform classifier at upload",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "cc0",
+      "attribution": "Diagram: own original work, released under CC0 1.0 (no attribution required).",
+      "kind": "diagram",
+      "role": "section-media",
+      "route": "/made-with-ai-label/",
+      "sectionId": "what-the-mark-is",
+      "caption": "Where the label comes from: the generator's own provenance metadata inside the file, and the platform's classifier reading pixels and context at upload."
+    },
+    {
+      "path": "/images/exif-fields-diagram.png",
+      "subject": "remove-metadata-from-photo",
+      "purpose": "section illustration",
+      "alt": "Diagram of the metadata a photo carries besides its pixels: EXIF camera data, timestamps, GPS coordinates, XMP tags and C2PA provenance",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "cc0",
+      "attribution": "Diagram: own original work, released under CC0 1.0 (no attribution required).",
+      "kind": "diagram",
+      "role": "section-media",
+      "route": "/remove-metadata-from-photo/",
+      "sectionId": "what-the-mark-is",
+      "caption": "What a photo can carry besides its pixels: EXIF camera and lens data, timestamps, GPS coordinates, XMP/IPTC editing tags and C2PA provenance — all inside the file."
+    },
+    {
+      "path": "/images/clean-copy-pipeline-diagram.png",
+      "subject": "ai-watermark-removal",
+      "purpose": "section illustration",
+      "alt": "Diagram of the clean-copy pipeline: the photo is read and edited in the browser, metadata is dropped on export, nothing is uploaded",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "cc0",
+      "attribution": "Diagram: own original work, released under CC0 1.0 (no attribution required).",
+      "kind": "diagram",
+      "role": "section-media",
+      "route": "/ai-watermark-removal/",
+      "sectionId": "hidden-traces",
+      "caption": "The clean-copy pipeline, start to finish: the photo is read and edited in the browser, metadata is dropped on export, and nothing is uploaded at any step."
+    },
+    {
       "path": "/images/entities/own-tool.svg",
       "subject": "WatermarkRemover",
       "purpose": "",
@@ -2222,20 +2267,20 @@
       ]
     },
     {
-    "title": "Watermark guides",
-    "links": [
-      {
-        "label": "SynthID",
-        "href": "/synthid-remover/"
-      },
-      {
-        "label": "Remove SynthID watermark",
-        "href": "/remove-synthid-watermark/"
-      },
-      {
-        "label": "SynthID detection checker",
-        "href": "/synthid-detection-checker/"
-      },
+      "title": "Watermark guides",
+      "links": [
+        {
+          "label": "SynthID",
+          "href": "/synthid-remover/"
+        },
+        {
+          "label": "Remove SynthID watermark",
+          "href": "/remove-synthid-watermark/"
+        },
+        {
+          "label": "SynthID detection checker",
+          "href": "/synthid-detection-checker/"
+        },
         {
           "label": "Gemini",
           "href": "/gemini-watermark-remover/"
