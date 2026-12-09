@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { siteConfig, resolveRoute, normalizeRoutePath, localePublicPath, isPreviewDeployment } from "@/lib/site-config";
+import { siteConfig, resolveRoute, normalizeRoutePath, localePublicPath, isPreviewDeployment, absoluteSiteUrl } from "@/lib/site-config";
 import { loadPageContent } from "@/lib/content-loader";
 import { PageRenderer } from "@/components/PageRenderer";
 
@@ -22,6 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const resolved = resolveRoute("/" + (path?.join("/") ?? ""));
   const route = resolved?.route;
   const content = route ? await loadPageContent(route.contentKey, route) : null;
+  // Canonical and og:url use the page's own canonical path (trailing slash;
+  // the locale's public /{code}/ path for translated pages) on this site's
+  // own origin — never a foreign domain. Unknown paths (404) set no canonical.
+  const canonicalUrl = route ? absoluteSiteUrl(route.canonical || route.path) : undefined;
   return {
     // The same chain PageRenderer uses for pageTitle/pageDescription.
     title: content?.title || route?.title || content?.h1 || siteConfig.title,
@@ -32,6 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     robots: isPreviewDeployment()
       ? { index: false, follow: false }
       : { index: route?.index ?? true, follow: true },
+    alternates: canonicalUrl ? { canonical: canonicalUrl } : undefined,
+    openGraph: canonicalUrl ? { url: canonicalUrl } : undefined,
   };
 }
 

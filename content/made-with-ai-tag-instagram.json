@@ -29,7 +29,7 @@
     {
       "id": "what-no-tool-can-do",
       "title": "What no tool can do",
-      "body": "No file edit can delete a label Instagram has already applied to a published post — that label lives on Instagram's side, not in your file. Instagram itself gives the poster a control that removes the AI info label: it sits in the post's options menu (the ••• menu on your own post). If a label is wrong, that menu is the platform-side fix, and re-sharing a clean export handles the file half. Be wary of any tool promising to remove the tag itself; [what platforms actually read](/made-with-ai-label/) is the part you can clean."
+      "body": "No file edit can delete a label Instagram has already applied to a published post — that label lives on Instagram's side, not in your file. Re-sharing a clean export handles the file half; [what platforms actually read](/made-with-ai-label/) is the part you can clean. The two halves also behave differently after the fact: the label control Instagram offers changes only the display on that post, not the file — the original you uploaded keeps its provenance tags, so re-uploading it carries the metadata signal again. Be wary of any tool promising to remove the tag itself."
     }
   ],
   "faq": [

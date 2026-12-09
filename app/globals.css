@@ -635,6 +635,14 @@ p, li, dd { max-width: var(--measure-text); }
 .guide-steps { margin-block: 2px; }
 .guide-steps li::marker { color: var(--accent); font-weight: 700; }
 
+/* Guide sections that carry an own-made diagram (asset pool): the figure
+   keeps the page's reading measure; the caption's credit line states the
+   licence in words on the page, not only in the site's config data. */
+.doc-figure { margin: 24px 0 0; max-width: var(--measure-text); }
+.doc-figure img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+.doc-figure figcaption { font-size: 12.5px; color: var(--text-quiet); margin-top: 8px; line-height: 1.45; }
+.doc-figure .doc-figure-credit { display: block; margin-top: 2px; }
+
 /* ---- home: More tools strip (#tool) + the eraser's hand-off notes ---- */
 .more-tools { max-width: 860px; margin: 0 auto; padding-inline: 16px; }
 .more-tools > .more-tools-line {

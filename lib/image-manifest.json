@@ -35,6 +35,78 @@
       }
     ]
   },
+  "/images/ai-label-two-signals-diagram.png": {
+    "width": 2400,
+    "height": 1350,
+    "variants": [
+      {
+        "src": "/images/derived/ai-label-two-signals-diagram.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/ai-label-two-signals-diagram.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/ai-label-two-signals-diagram.w1440.avif",
+        "width": 1440,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/ai-label-two-signals-diagram.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/ai-label-two-signals-diagram.w960.webp",
+        "width": 960,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/ai-label-two-signals-diagram.w1440.webp",
+        "width": 1440,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/clean-copy-pipeline-diagram.png": {
+    "width": 2400,
+    "height": 1350,
+    "variants": [
+      {
+        "src": "/images/derived/clean-copy-pipeline-diagram.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/clean-copy-pipeline-diagram.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/clean-copy-pipeline-diagram.w1440.avif",
+        "width": 1440,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/clean-copy-pipeline-diagram.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/clean-copy-pipeline-diagram.w960.webp",
+        "width": 960,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/clean-copy-pipeline-diagram.w1440.webp",
+        "width": 1440,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/compare-reading.png": {
     "width": 867,
     "height": 1300,
@@ -47,6 +119,42 @@
       {
         "src": "/images/derived/compare-reading.w480.webp",
         "width": 480,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/exif-fields-diagram.png": {
+    "width": 2400,
+    "height": 1350,
+    "variants": [
+      {
+        "src": "/images/derived/exif-fields-diagram.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/exif-fields-diagram.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/exif-fields-diagram.w1440.avif",
+        "width": 1440,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/exif-fields-diagram.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/exif-fields-diagram.w960.webp",
+        "width": 960,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/exif-fields-diagram.w1440.webp",
+        "width": 1440,
         "format": "webp"
       }
     ]

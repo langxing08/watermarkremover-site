@@ -16,7 +16,10 @@
     "/images/entities/cmp-batch.svg",
     "/images/entities/cmp-device.svg",
     "/images/entities/cmp-queue.svg",
-    "/images/entities/cmp-quality.svg"
+    "/images/entities/cmp-quality.svg",
+    "/images/ai-label-two-signals-diagram.png",
+    "/images/exif-fields-diagram.png",
+    "/images/clean-copy-pipeline-diagram.png"
   ],
   "missing": []
 }

@@ -19,7 +19,13 @@
     {
       "id": "what-the-mark-is",
       "title": "What is on the file",
-      "body": "Cameras write EXIF: camera and lens model, exposure settings, timestamps and, if location services were on, precise GPS coordinates. Editing apps add XMP and IPTC tags, and AI tools attach C2PA content credentials — the [C2PA](https://c2pa.org/) provenance standard. The metadata report here lists every field it finds, including the [EXIF](https://en.wikipedia.org/wiki/Exif) block, before anything is removed. For the full walk-through covering visible marks and hidden tags together, see the [AI watermark removal guide](/ai-watermark-removal/)."
+      "body": "Cameras write EXIF: camera and lens model, exposure settings, timestamps and, if location services were on, precise GPS coordinates. Editing apps add XMP and IPTC tags, and AI tools attach C2PA content credentials — the [C2PA](https://c2pa.org/) provenance standard. The metadata report here lists every field it finds, including the [EXIF](https://en.wikipedia.org/wiki/Exif) block, before anything is removed. For the full walk-through covering visible marks and hidden tags together, see the [AI watermark removal guide](/ai-watermark-removal/).",
+      "image": {
+        "src": "/images/exif-fields-diagram.png",
+        "alt": "Diagram of the metadata a photo carries besides its pixels: EXIF camera data, timestamps, GPS coordinates, XMP tags and C2PA provenance",
+        "caption": "What a photo can carry besides its pixels: EXIF camera and lens data, timestamps, GPS coordinates, XMP/IPTC editing tags and C2PA provenance — all inside the file.",
+        "credit": "Diagram: own original work, released under CC0 1.0 (no attribution required)."
+      }
     },
     {
       "id": "how-to-remove-it",
