@@ -151,7 +151,7 @@
     },
     {
       "question": "Why this tool differs from the others in the table",
-      "answer": "It names the honest split: the free version is the product, runs on your device, and no cloud job is given away free. The competitors above meter their free versions in credits or resolution because every job costs them server time."
+      "answer": "It names the honest split: the free version is the product, runs on your device, and no cloud job is given away free. The competitors above meter their free versions in credits or resolution because every job costs them server time. If your job is many images with the same mark, the [bulk removal workflow](/remove-watermark-bulk/) keeps the whole folder on the free on-device path."
     },
     {
       "question": "Is it legal to remove a watermark from a photo?",
