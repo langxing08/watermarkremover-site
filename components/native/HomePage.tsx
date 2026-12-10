@@ -15,11 +15,24 @@ import type { NativeRouteProps } from "./registry";
 
 // Card images align positionally with the use-cases items in content/home.json:
 // each card's photo, lead (figcaption), title and body must tell the same story.
-const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
+// Card 4's photo is a CC BY-SA 4.0 photograph from Wikimedia Commons (licence
+// record: docs/image-provenance.md), so its entry carries a `credit` licence
+// line rendered under the caption — visible attribution is part of the licence.
+const caseMedia: ({ src: string; alt: string; caption: string; credit?: { author: string; authorHref: string; source: string; sourceHref: string } } | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
   { src: "/images/gallery-ai-tag.png", alt: "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
-  { src: "/images/gallery-prints.png", alt: "Photographic prints laid out on a studio table", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
+  {
+    src: "/images/gallery-prints.png",
+    alt: "Photographic prints laid out on a studio table",
+    caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk.",
+    credit: {
+      author: "Smokeonthewater",
+      authorHref: "https://commons.wikimedia.org/wiki/User:Smokeonthewater",
+      source: "Wikimedia Commons",
+      sourceHref: "https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg",
+    },
+  },
 ];
 
 export default function HomePage({ route, content, config }: NativeRouteProps) {
@@ -107,7 +120,18 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                       {caseMedia[i] ? (
                         <figure className="case-media">
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
-                          <figcaption>{caseMedia[i]!.caption}</figcaption>
+                          <figcaption>
+                            {caseMedia[i]!.caption}
+                            {caseMedia[i]!.credit ? (
+                              <span className="photo-credit">
+                                {"Photo: "}
+                                <a href={caseMedia[i]!.credit!.authorHref}>{caseMedia[i]!.credit!.author}</a>
+                                {" / "}
+                                <a href={caseMedia[i]!.credit!.sourceHref}>{caseMedia[i]!.credit!.source}</a>
+                                {", CC BY-SA 4.0, cropped and downscaled for this page."}
+                              </span>
+                            ) : null}
+                          </figcaption>
                         </figure>
                       ) : (
                         /* no photo for this card: one inline single-stroke icon
