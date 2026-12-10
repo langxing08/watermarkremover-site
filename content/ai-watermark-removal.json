@@ -20,7 +20,7 @@
     {
       "id": "visible-marks",
       "title": "1. Visible AI marks: corner badges, date stamps and tool logos",
-      "body": "Most of what people call an AI watermark is a visible mark sitting on the pixels: a corner badge the generator stamped on, a date stamp burned in by a camera, or a small tool logo in the corner of the frame. These are ordinary pixel problems, and the [on-device eraser](/) removes them the way any inpainting tool does — mask the mark (auto-detect or brush), and a model running in your browser rebuilds that area from the surrounding image, at full original resolution.\n\nThe same job covers marks from any source, not just one generator. If you are weighing this tool against a specific service first, the [alternatives comparison](/alternatives/) lists how each one handles the visible-mark pass, the export and the price."
+      "body": "Most of what people call an AI watermark is a visible mark sitting on the pixels: a corner badge the generator stamped on, a date stamp burned in by a camera, or a small tool logo in the corner of the frame. These are ordinary pixel problems, and the [on-device eraser](/) removes them the way any inpainting tool does — mask the mark (auto-detect or brush), and a model running in your browser rebuilds that area from the surrounding image, at full original resolution.\n\nThe same job covers marks from any source, not just one generator — [removing the Nano Banana watermark](/nano-banana-watermark-remover/) covers Gemini's image model badge specifically. If you are weighing this tool against a specific service first, the [alternatives comparison](/alternatives/) lists how each one handles the visible-mark pass, the export and the price. If the job is just one ordinary photo of yours, [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) is the plain walk-through."
     },
     {
       "id": "hidden-traces",
@@ -36,7 +36,7 @@
     {
       "id": "platform-labels",
       "title": "3. Platform AI labels",
-      "body": "A third trace is not in your file at all: platforms such as Instagram and Pinterest apply their own \"AI info\" or \"AI-modified\" labels to uploads they classify as AI-generated, based on the file's metadata, their own classifiers or the label you select when posting. Stripping metadata reduces one input to that decision, but the platform's classifier still runs on its copy — [how the made-with-AI label works](/made-with-ai-label/) explains what triggers it and what a cleaned upload can and cannot change."
+      "body": "A third trace is not in your file at all: platforms such as Instagram and Pinterest apply their own \"AI info\" or \"AI-modified\" labels to uploads they classify as AI-generated, based on the file's metadata, their own classifiers or the label you select when posting. Stripping metadata reduces one input to that decision, but the platform's classifier still runs on its copy — [how the made-with-AI label works](/made-with-ai-label/) explains what triggers it and what a cleaned upload can and cannot change. [Pinterest's AI-modified label](/pinterest-ai-modified/) is the same story on Pinterest. If Instagram is the destination, [remove watermark for Instagram](/remove-watermark-for-instagram/) puts the three traces in posting order."
     },
     {
       "id": "rights",
