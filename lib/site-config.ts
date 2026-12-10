@@ -210,6 +210,20 @@ export type SiteConfig = {
 
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;
 
+// The generation pipeline resolves contentRevised (lib/freshness.ts: newest
+// source-commit day) and writes it into site-config.json. When the generated
+// config carries no date, SiteFooter's quiet "Updated <time>" marker — the
+// 2026-12-06 growth change that replaced the stale per-page "Last updated"
+// lines — never renders, so fall back to the newest route lastModified (the
+// routes' own sitemap lastmod), which names the same revision day.
+const routeRevisionDays = (siteConfig.routes ?? [])
+  .map((route) => route.lastModified)
+  .filter((day): day is string => typeof day === "string")
+  .sort();
+if (!siteConfig.contentRevised && routeRevisionDays.length > 0) {
+  siteConfig.contentRevised = routeRevisionDays[routeRevisionDays.length - 1];
+}
+
 // Route paths are compared after normalization. The catch-all segment array
 // never carries a trailing slash, while route contracts frequently do
 // ("/how-to-redeem/"), so a raw equality check silently 404s every inner page.
