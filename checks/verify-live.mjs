@@ -2,7 +2,14 @@
 // and WebKit against the deployed preview. Drives the real visitor paths:
 // the eraser's whole loop (pick → mask → run → compare → download), the
 // metadata report on its own page, the example flow, the contact form, and
-// every route's load, overflow and console hygiene.
+// every route's load, overflow and console hygiene. Around that loop the
+// gate also probes what the on-device engine now depends on: COOP/COEP
+// response headers on the home page and every inner route plus
+// crossOriginIsolated in Chromium (the multi-threaded WASM contract), a
+// no-paid-cloud-API guard over every request the pages make, and — only
+// when the budget fallback surfaced it — the opt-in "continue waiting for
+// the fine result" path, raced under a hard bound that can never stretch
+// or fail the acceptance.
 import { chromium, webkit } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +19,7 @@ const URL_BASE = process.env.SHIPSITE_URL.replace(/\/$/, "");
 const BROWSER = process.env.SHIPSITE_BROWSER || "chromium";
 const manifest = process.env.SHIPSITE_FIXTURES ? JSON.parse(fs.readFileSync(process.env.SHIPSITE_FIXTURES, "utf8")) : null;
 
-const out = { controls: [], downloads: [], realInput: [], overflow: [], consoleErrors: [], failedRequests: [] };
+const out = { controls: [], downloads: [], realInput: [], overflow: [], consoleErrors: [], failedRequests: [], cloudApiCalls: [] };
 const ok = (name, cond, detail) => { out.controls.push({ name, ok: !!cond, detail: String(detail).slice(0, 160) }); };
 const fail = [];
 
@@ -27,6 +34,22 @@ function firstBytes(file, n = 4) {
   const fd = fs.openSync(file, "r"); const b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, 0); fs.closeSync(fd); return b;
 }
 
+// The free tools promise all-on-device processing, so no paid cloud API may
+// enter the visitor's request stream. One matcher over every request the
+// pages make: known paid AI-API hosts, plus any first-party /api route that
+// is not the site's own `_site` backend or that reads like a cloud task (a
+// cloud refine path would have to be one of those). Model bytes and every
+// engine call stay same-origin, so a healthy run records zero hits.
+const PAID_CLOUD_RE = /(replicate\.com|api\.openai\.com|api\.anthropic\.com|stability\.ai|fal\.run|fal\.ai|runwayml\.com|api\.deepgram\.com|api\.together\.xyz|api\.groq\.com|generativelanguage\.googleapis\.com|api\.cloudflare\.com)/i;
+function paidCloudHit(url) {
+  if (PAID_CLOUD_RE.test(url)) return url;
+  let p = "";
+  try { p = new URL(url, URL_BASE).pathname; } catch { return null; }
+  if (p.startsWith("/api/") && !p.startsWith("/api/_site/")) return url;
+  if (/^\/api\/.*(refine|replicate|generate|inpaint|upscale|enhance)/i.test(p)) return url;
+  return null;
+}
+
 async function watch(page) {
   page.on("console", (m) => {
     if (m.type() === "error" && !m.text().startsWith("[Report Only]") && !m.text().includes("delivered in report-only")) out.consoleErrors.push(m.text().slice(0, 200));
@@ -35,6 +58,9 @@ async function watch(page) {
   // fetch keepalive teardown, not a failed request to the site.
   page.on("requestfailed", (r) => { if (r.url().startsWith(URL_BASE) && !r.url().includes("/api/_site/events")) out.failedRequests.push(`${r.url()} ${r.failure()?.errorText ?? ""}`.slice(0, 200)); });
   page.on("response", (r) => { if (r.url().startsWith(URL_BASE) && r.status() >= 400) out.failedRequests.push(`${r.url()} HTTP ${r.status()}`.slice(0, 200)); });
+  // The paid-cloud guard: hits are recorded per request and judged once at
+  // the end, so watching never changes what the pages do.
+  page.on("request", (r) => { const hit = paidCloudHit(r.url()); if (hit) out.cloudApiCalls.push(hit); });
 }
 
 async function overflow(page, route) {
@@ -48,6 +74,22 @@ async function loadRoute(page, route) {
   const h1 = await page.locator("h1").first().textContent().catch(() => null);
   ok(`h1 ${route}`, h1 && h1.trim().length > 0, (h1 || "none").trim().slice(0, 60));
   await overflow(page, route);
+  // Cross-origin isolation probes on the headers the route actually answered
+  // with — free, they ride the navigation every load already pays for. The
+  // worker sends COOP same-origin + COEP credentialless on every asset
+  // response; the multi-threaded WASM engine needs both, and the analytics
+  // tags keep loading under credentialless. The isolation bit itself is
+  // asserted in Chromium only — the engines disagree on credentialless
+  // support and the multithreaded engine only runs there; the header
+  // asserts above already cover every browser on every route.
+  const coop = res ? res.headers()["cross-origin-opener-policy"] : null;
+  const coep = res ? res.headers()["cross-origin-embedder-policy"] : null;
+  ok(`coop ${route}`, coop === "same-origin", `COOP ${coop || "missing"}`);
+  ok(`coep ${route}`, coep === "credentialless" || coep === "require-corp", `COEP ${coep || "missing"}`);
+  if (BROWSER === "chromium") {
+    const isolated = await page.evaluate(() => self.crossOriginIsolated === true).catch(() => false);
+    ok(`isolated ${route}`, isolated, `crossOriginIsolated=${isolated}`);
+  }
   return res;
 }
 
@@ -129,6 +171,19 @@ async function eraseLoop(page, { label, timeoutMs, driveToolbar = true }) {
   const dims = await result.locator("img").first().evaluate((img) => `${img.naturalWidth}x${img.naturalHeight}`).catch(() => "?");
   ok(`${label} result shown`, true, dims);
 
+  // The budget fallback's contract (①): whatever delivered this result — the
+  // engine inside its budget or the bounded repair at the budget point — it
+  // landed on its own, inside the bounded wait above (that wait IS the
+  // no-hang proof), as a visible copy the visitor can download. When the
+  // fallback delivered it, the tool owes the opt-in offer with its
+  // "continue waiting" button on screen.
+  const strip = page.locator('[data-tool="erase-watermark"] .refine-strip');
+  if (await strip.count()) {
+    const st = await strip.getAttribute("data-refine-state").catch(() => null);
+    const offer = strip.locator("button").filter({ hasText: /continue waiting/i });
+    ok(`${label} fine-result offer`, st === "offer" && (await offer.count()) > 0, `data-refine-state=${st || "none"}`);
+  }
+
   const cmp = page.locator('.compare-row button');
   const before = await cmp.getAttribute("aria-pressed");
   await cmp.click();
@@ -160,6 +215,45 @@ async function download(page, selector, expect, name) {
   return bytes;
 }
 
+// The budget fallback's opt-in fine wait (②): probed only when the fallback
+// actually surfaced its offer — a healthy in-budget engine leaves nothing
+// to probe — and always under a hard wall-clock bound, so the check can
+// never stretch the acceptance or hang it. The wait's outcome is recorded
+// as information: the gate stands on the quick-copy loop above, because
+// the tool itself keeps that quick copy whenever the fine pass fails,
+// stalls, or is still running when the bound closes. Only two things in
+// this path can fail the run: a surfaced offer without its button (caught
+// in the loop above) and a fine result that lands but then cannot
+// download.
+const REFINE_PROBE_BOUND_MS = 90_000; // the tool's own inference stall bound
+async function refineProbe(page, label) {
+  const strip = page.locator('[data-tool="erase-watermark"] .refine-strip');
+  if (!(await strip.count())) return;
+  if ((await strip.getAttribute("data-refine-state").catch(() => null)) !== "offer") return;
+  const btn = strip.locator("button").filter({ hasText: /continue waiting/i }).first();
+  if (!(await btn.count())) return;
+  const t0 = Date.now();
+  await btn.click().catch(() => {});
+  let outcome = "still running at the probe bound — quick copy kept";
+  const t1 = Date.now();
+  while (Date.now() - t1 < REFINE_PROBE_BOUND_MS) {
+    await page.waitForTimeout(2000);
+    if (!(await strip.count())) { outcome = "fine result replaced the quick copy"; break; }
+    if ((await strip.getAttribute("data-refine-state").catch(() => null)) === "offer") { outcome = "fine wait ended on its own — quick copy kept"; break; }
+  }
+  ok(`${label} fine wait (optional probe)`, true, `${outcome} in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  // A fine result that really landed must hand the visitor the swapped
+  // download: one cheap download proves the replacement end to end.
+  if (outcome === "fine result replaced the quick copy") {
+    try {
+      await download(page, '[data-tool-download="png"]', "\u0089PNG", "png-fine");
+      ok(`${label} fine download swap`, true, "PNG downloads after the swap");
+    } catch (e) {
+      ok(`${label} fine download swap`, false, String(e).slice(0, 120));
+    }
+  }
+}
+
 async function main() {
   const browserType = BROWSER === "webkit" ? webkit : chromium;
   const browser = await browserType.launch();
@@ -185,7 +279,12 @@ async function main() {
     if (er) {
       await download(page, '[data-tool-download="png"]', "\u0089PNG", "png");
       await download(page, '[data-tool-download="jpg"]', "\u00ff\u00d8", "jpg");
-      out.realInput.push({ tool: "erase-watermark", fixtures: ["photo-water-lilies"], ok: true, finished: true, seconds: Math.round((Date.now() - t0) / 1000), detail: "12MP photo cleaned, PNG+JPG downloads checked" });
+      const seconds = Math.round((Date.now() - t0) / 1000);
+      // The fine continuation is the visitor's opt-in: probe it only when
+      // the budget fallback surfaced the offer, under refineProbe's own
+      // hard bound — the quick copy's time is already banked above.
+      await refineProbe(page, "real erase");
+      out.realInput.push({ tool: "erase-watermark", fixtures: ["photo-water-lilies"], ok: true, finished: true, seconds, detail: "12MP photo cleaned, PNG+JPG downloads checked" });
       await page.evaluate(() => window.scrollTo(0, 0));
       const fold = await page.evaluate(() => {
         const els = [["primary", '[data-tool="erase-watermark"] [data-tool-primary]'], ["result", '[data-tool="erase-watermark"] [data-tool-output].result'], ["png", '[data-tool-download="png"]'], ["jpg", '[data-tool-download="jpg"]']];
@@ -294,7 +393,9 @@ async function main() {
   await ctx.close(); await pctx.close();
   await browser.close();
 
-  const pass = out.consoleErrors.length === 0 && out.failedRequests.length === 0 && out.overflow.length === 0 && out.controls.every((c) => c.ok) && out.downloads.every((d) => d.ok) && fail.length === 0;
+  // The paid-cloud guard is judged once here, over the whole run.
+  if (out.cloudApiCalls.length) fail.push(`paid cloud API request(s): ${out.cloudApiCalls.slice(0, 3).join(" | ")}`);
+  const pass = out.consoleErrors.length === 0 && out.failedRequests.length === 0 && out.overflow.length === 0 && out.cloudApiCalls.length === 0 && out.controls.every((c) => c.ok) && out.downloads.every((d) => d.ok) && fail.length === 0;
   console.log("VERIFY_LIVE " + JSON.stringify({ ...out, pass }));
   process.exit(pass ? 0 : 1);
 }
