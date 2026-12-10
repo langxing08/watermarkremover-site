@@ -18,6 +18,9 @@ type Ev = { name: string; path: string; at: string; props?: Record<string, unkno
 declare global {
   interface Window {
     __shipsiteEvents?: Ev[];
+    // Microsoft Clarity's project id sets window.clarity when its script loads
+    // (production only); the optional call chain is a no-op before that.
+    clarity?: ((action: "event" | "set", ...rest: unknown[]) => void) & { q?: unknown[] };
   }
 }
 
@@ -43,6 +46,11 @@ function tagProps(): Record<string, unknown> | null {
 function report(ev: Ev): void {
   if (typeof window === "undefined") return;
   (window.__shipsiteEvents ??= []).push({ name: ev.name, path: ev.path, at: ev.at });
+  // Microsoft Clarity (owner-accounts.md, Events): tag every recorded event so
+  // the owner's Studio can open the recordings of one funnel step. A no-op
+  // wherever the Clarity script is not loaded (a preview, or the tag unset).
+  window.clarity?.("event", ev.name);
+  window.clarity?.("set", "funnel_step", ev.name);
   const body = JSON.stringify({ name: ev.name, path: ev.path, props: ev.props });
   try {
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {

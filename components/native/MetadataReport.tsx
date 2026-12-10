@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { takeMetadataHandoff } from "../../lib/handoff";
+import { trackTask, trackTaskError } from "../../lib/analytics";
 
 import { ACCEPT } from "../../lib/accept";
 
@@ -597,6 +598,7 @@ export default function MetadataReport({
     async (fileArg?: File) => {
       const file = fileArg ?? pendingFile;
       if (!file) return;
+      trackTask("metadata-report", "start");
       setPhase("working");
       setStatus(null);
       setStatusBad(false);
@@ -626,6 +628,7 @@ export default function MetadataReport({
         }
         setLoad({ file, report, clean });
         setPhase("report");
+        trackTask("metadata-report", "complete");
         const nothing =
           !report.camera &&
           !report.software &&
@@ -635,6 +638,7 @@ export default function MetadataReport({
           report.aiTraces.length === 0;
         if (nothing) setStatus(t.reportNone);
       } catch {
+        trackTaskError("metadata-report", "decode");
         setStatus(t.errDecode);
         setStatusBad(true);
         setPhase("empty");
@@ -695,6 +699,7 @@ export default function MetadataReport({
       // target is always a verified blob: object URL, never a computed
       // location write.
       downloadBlob(target.blob, name);
+      trackTask("metadata-report", "export", { ext: target.ext });
       setCleanBytes(target.blob.size);
       setExportMsg(fmt(t.reportExportDone));
     } finally {

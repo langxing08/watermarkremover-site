@@ -17,7 +17,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { stashMetadataHandoff } from "../../lib/handoff";
-import { trackTask, trackTaskError } from "../../lib/analytics";
+import { trackTask } from "../../lib/analytics";
 import CompareSlider from "./CompareSlider";
 
 type Phase = "empty" | "editing" | "working" | "done";
@@ -37,6 +37,27 @@ export type ToolExample = {
 // The rarely used post-run controls collapse into one group; the label is
 // tool chrome, not page copy.
 const MORE_OPTIONS = "More options";
+
+// The budget fallback's continue-wait chrome (like MORE_OPTIONS, tool chrome
+// rather than page copy — no UiStrings key exists for this state). The fine
+// wait's progress text is bound to the engine's real step out of a fixed
+// step count; the only percent ever shown comes from the model download's
+// real byte counter.
+const REFINE_STEPS = 3;
+const REFINE_OFFER_NOTE =
+  "This is the quick result. Keep waiting and the fine engine replaces it — this copy stays downloadable meanwhile.";
+const REFINE_BUTTON_LABEL = "Continue waiting for the fine result";
+const REFINE_CANCEL_LABEL = "Cancel";
+const REFINE_CANCELLED_NOTE = "Fine wait cancelled — the quick result is kept and stays downloadable.";
+const REFINE_FAILED_NOTE = "The fine engine did not finish — the quick result is kept and stays downloadable.";
+const REFINE_DONE_NOTE = "Fine result ready — it replaced the quick pass.";
+const REFINE_STEP_LOAD = "Reloading the fine model";
+const REFINE_STEP_SESSION = "Starting the fine engine session";
+const REFINE_STEP_INFER = "Running the fine inpainting pass";
+// The waited-for fine pass gets a longer silence bound than the in-run
+// attempt (45 s): the visitor explicitly opted into waiting. Past it the
+// quick result simply stays.
+const REFINE_STALL_MS = 90_000;
 
 const S = 512; // model input size
 const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
@@ -109,6 +130,28 @@ type Progress = {
   sub?: string;
   percent: number | null; // determinate 0..100, null = indeterminate
   stage: RunStage;
+};
+
+// The budget fallback's continue-wait line: the fine engine's real step out
+// of its fixed step count, a percent only while a real byte counter drives
+// it, and real elapsed seconds.
+type RefineProgress = {
+  step: number;
+  steps: number;
+  label: string;
+  percent: number | null;
+  elapsed: number;
+};
+
+// Everything the fine continuation needs after the budget fallback has
+// delivered the quick copy: the bounded crop, its original tensors kept as
+// bytes (rebuilt per attempt — posted tensors detach), and the working-size
+// mask snapshot the fine composite feathers with.
+type FinePending = {
+  crop: Region;
+  input: Uint8Array;
+  maskBytes: Uint8Array;
+  maskSnap: HTMLCanvasElement;
 };
 
 // which of the panel's four step chips each stage lights up
@@ -195,6 +238,13 @@ export default function WatermarkEraser({
     seconds: number;
   } | null>(null);
   const [toggleOriginal, setToggleOriginal] = useState(false);
+  // The budget fallback's "continue waiting for the fine result" state: the
+  // offer (payload ready), the wait's live progress, and the wait's visible
+  // on/off. The quick result stays on screen and downloadable the whole
+  // time; only a proven fine answer replaces it.
+  const [refineOffer, setRefineOffer] = useState(false);
+  const [refining, setRefining] = useState(false);
+  const [refineProgress, setRefineProgress] = useState<RefineProgress | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -266,6 +316,13 @@ export default function WatermarkEraser({
   // the finished run's clean copy as a real File, ready for the "Check it →"
   // hand-off; rebuilt by every finishing path below
   const cleanFileRef = useRef<File | null>(null);
+  // the budget fallback keeps what a later fine pass needs, the wait's
+  // in-flight markers, and the cancel plumbing (a reject function the
+  // wait's raced promises share)
+  const fineRef = useRef<FinePending | null>(null);
+  const refiningRef = useRef(false);
+  const refineActiveRef = useRef(false);
+  const refineCancelRef = useRef<((reason?: unknown) => void) | null>(null);
 
   const ensureScratch = useCallback(() => {
     if (!baseRef.current) baseRef.current = document.createElement("canvas");
@@ -304,6 +361,17 @@ export default function WatermarkEraser({
       const msg = event.data;
       if (msg.type === "load-progress") {
         armLoadWatch();
+        // A refine wait owns the progress surface while it runs: the same
+        // real byte counters drive its step-1 percent instead of the main
+        // run's panel.
+        if (refineActiveRef.current) {
+          const total = msg.total || 1;
+          const pct = Math.min(100, Math.round((msg.loaded / total) * 100));
+          setRefineProgress((prev) =>
+            prev ? { ...prev, percent: Math.max(prev.percent ?? 0, 6 + pct * 0.6) } : prev,
+          );
+          return;
+        }
         const now = performance.now();
         const prev = rateRef.current;
         if (prev && msg.loaded > prev.loaded) {
@@ -334,6 +402,13 @@ export default function WatermarkEraser({
       }
       if (msg.type === "load-stage") {
         armLoadWatch();
+        // refine wait: the session step is a real worker event
+        if (refineActiveRef.current) {
+          setRefineProgress((prev) =>
+            prev ? { ...prev, step: 2, label: REFINE_STEP_SESSION, percent: Math.max(prev.percent ?? 0, 72) } : prev,
+          );
+          return;
+        }
         setProgress({ label: t.stageSession, percent: 66, stage: "session" });
         return;
       }
@@ -636,7 +711,23 @@ export default function WatermarkEraser({
 
   // ---- file loading -----------------------------------------------------
 
+  // Drop the pending fine-result offer and stop a wait in flight: the flow
+  // the wait belonged to has moved on (start over, fix more, a new photo).
+  // Plain function on purpose: every value it closes over is a ref, a
+  // stable setter or the stable resetEngine, so callbacks memoized before
+  // this line keep using it safely.
+  const discardFine = () => {
+    fineRef.current = null;
+    setRefineOffer(false);
+    if (refiningRef.current) {
+      refineCancelRef.current?.(new Error("refine_cancelled"));
+      resetEngine();
+    }
+  };
+
   const applyImage = useCallback((bitmap: ImageBitmap | HTMLImageElement, name: string, bytes: number) => {
+    // a new photo invalidates any fine-result wait from the previous one
+    discardFine();
     ensureScratch();
     const naturalW = "width" in bitmap ? bitmap.width : 0;
     const naturalH = "height" in bitmap ? bitmap.height : 0;
@@ -874,6 +965,19 @@ export default function WatermarkEraser({
 
   // ---- the run ----------------------------------------------------------
 
+  // One bounded snapshot of a region, downscaled for a cheap pixel compare.
+  // Declared before `run`: the memoized run callback's dependency array names
+  // this, and a later declaration there was a block-scoped
+  // use-before-declaration that failed the production type check.
+  const snapshotRegion = useCallback((src: HTMLCanvasElement, r: Region, maxSide = 256) => {
+    const scale = Math.min(1, maxSide / Math.max(r.w, r.h, 1));
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(r.w * scale));
+    c.height = Math.max(2, Math.round(r.h * scale));
+    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    return c;
+  }, []);
+
   const expandRegion = useCallback((r: Region): Region => {
     const { w, h } = imgRef.current;
     const mx = Math.max(32, Math.round(r.w * 0.3));
@@ -932,6 +1036,7 @@ export default function WatermarkEraser({
     setStatus(t.resultUnchanged);
     setStatusBad(false);
     setPhase("done");
+    trackTask("erase-watermark", "complete", { mode: "unchanged" });
   }, [fileInfo, t]);
 
   // Tear the engine down so the next attempt starts from a fresh worker: a
@@ -954,6 +1059,35 @@ export default function WatermarkEraser({
     providerRef.current = null;
     setProvider(null);
   }, [clearLoadWatch]);
+
+  // The bounded crop's engine tensors, kept as bytes: the base and mask are
+  // still the original pixels when the budget fallback captures them, and
+  // every later "continue" attempt rebuilds its Float32 tensors from these
+  // (the posted tensors detach when they cross to the worker), so a
+  // cancelled wait can be attempted again.
+  const buildFineInput = useCallback((crop: Region): { input: Uint8Array; maskBytes: Uint8Array } => {
+    const scratch = scratchARef.current!;
+    scratch.width = S;
+    scratch.height = S;
+    const ctx = scratch.getContext("2d", { willReadFrequently: true })!;
+    ctx.clearRect(0, 0, S, S);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(baseRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+    const px = ctx.getImageData(0, 0, S, S).data;
+    ctx.clearRect(0, 0, S, S);
+    ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+    const mp = ctx.getImageData(0, 0, S, S).data;
+    const input = new Uint8Array(S * S * 3);
+    const maskBytes = new Uint8Array(S * S);
+    for (let p = 0; p < S * S; p++) {
+      input[p * 3] = px[p * 4];
+      input[p * 3 + 1] = px[p * 4 + 1];
+      input[p * 3 + 2] = px[p * 4 + 2];
+      maskBytes[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+    }
+    return { input, maskBytes };
+  }, []);
 
   // The in-page repair pass: rebuilds the same bounded crop the engine was
   // given, so a wedged or work-skipping engine still yields the real
@@ -996,6 +1130,7 @@ export default function WatermarkEraser({
 
   const run = useCallback(async () => {
     if (!baseRef.current || !imgRef.current.w) return;
+    trackTask("erase-watermark", "start");
     let bounds = maskBounds();
     if (!bounds) {
       // the press asked for the removal, so try to find the mark first
@@ -1149,6 +1284,7 @@ export default function WatermarkEraser({
       });
       setToggleOriginal(false);
       setPhase("done");
+      trackTask("erase-watermark", "complete");
       drawView();
       console.info(`[erase][timing] previews+export ${Math.round(performance.now() - finishStart)}ms preview=${preview.width}x${preview.height}`);
     };
@@ -1303,6 +1439,18 @@ export default function WatermarkEraser({
             const kept = current?.percent != null ? Math.max(current.percent, 66) : 66;
             return { label: t.stageInpaintOne, percent: kept, stage: "repair" };
           });
+          // Capture — while base and mask still hold the original pixels —
+          // what "continue waiting for the fine result" will need later: the
+          // bounded crop's tensors as bytes (rebuilt per attempt, so a
+          // cancelled wait can be attempted again) and the working-size mask
+          // the fine composite feathers with (finishRun clears the live
+          // mask canvas).
+          const fineInput = buildFineInput(crop);
+          const maskSnap = snapshotRegion(
+            maskRef.current!,
+            { x: 0, y: 0, w: imgRef.current.w, h: imgRef.current.h },
+            Math.max(imgRef.current.w, imgRef.current.h),
+          );
           const output = await repairInPage(crop, (percent) =>
             setProgress((current) => (current ? { ...current, percent: Math.min(94, percent) } : current)),
           );
@@ -1321,6 +1469,10 @@ export default function WatermarkEraser({
           await finishRun();
           setStatus(timedOutMsg === "engine_load_budget" ? t.budgetModel : t.budgetSlow);
           setStatusBad(true);
+          // The quick copy is on screen and downloadable; keep everything
+          // the fine engine needs and surface the opt-in wait.
+          fineRef.current = { crop, input: fineInput.input, maskBytes: fineInput.maskBytes, maskSnap };
+          setRefineOffer(true);
           return;
         } catch (repairError) {
           console.error("[erase] budget fallback repair failed:", repairError);
@@ -1332,11 +1484,14 @@ export default function WatermarkEraser({
       setPhase("editing");
       setProgress(null);
     }
-  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, resetEngine, repairInPage, t, fileInfo, drawView]);
+  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, resetEngine, repairInPage, buildFineInput, snapshotRegion, t, fileInfo, drawView]);
 
   // the one primary, in every phase: no photo yet -> open the picker; a photo
   // still decoding -> finish loading it; editing -> run the eraser
-  const compositeOutput = useCallback((output: Float32Array, crop: Region) => {
+  // maskSource: the mask the feather reads. Defaults to the live mask
+  // canvas; the fine-result pass hands over the snapshot captured at the
+  // budget fallback, because the live canvas is cleared by then.
+  const compositeOutput = useCallback((output: Float32Array, crop: Region, maskSource?: HTMLCanvasElement) => {
     const out = scratchBRef.current!;
     out.width = S;
     out.height = S;
@@ -1398,23 +1553,13 @@ export default function WatermarkEraser({
     feather.height = fh;
     const fctx = feather.getContext("2d")!;
     fctx.filter = `blur(${Math.max(1, Math.round(fw / 170))}px)`;
-    fctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fw, fh);
+    fctx.drawImage(maskSource ?? maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fw, fh);
     fctx.filter = "none";
     lctx.globalCompositeOperation = "destination-in";
     lctx.drawImage(feather, 0, 0, fw, fh, 0, 0, fullW, fullH);
     pctx.drawImage(layer, 0, 0);
     baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y, crop.w, crop.h);
     origFullRef.current!.getContext("2d")!.drawImage(patch, fullX, fullY);
-  }, []);
-
-  // One bounded snapshot of a region, downscaled for a cheap pixel compare.
-  const snapshotRegion = useCallback((src: HTMLCanvasElement, r: Region, maxSide = 256) => {
-    const scale = Math.min(1, maxSide / Math.max(r.w, r.h, 1));
-    const c = document.createElement("canvas");
-    c.width = Math.max(2, Math.round(r.w * scale));
-    c.height = Math.max(2, Math.round(r.h * scale));
-    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
-    return c;
   }, []);
 
   // The honest-success gate: the repair must actually move the pixels the
@@ -1445,6 +1590,167 @@ export default function WatermarkEraser({
     console.info(`[erase][timing] masked-region delta mean=${mean.toFixed(2)} moved=${(share * 100).toFixed(1)}%`);
     return mean > 2 || share > 0.05;
   }, [snapshotRegion]);
+
+  // Stop waiting: the fine engine is torn down (its in-flight pass dies
+  // with the worker) and the quick result stays exactly as delivered —
+  // preview, downloads and the offer to try the fine pass again.
+  const cancelRefine = useCallback(() => {
+    if (!refiningRef.current) return;
+    refineCancelRef.current?.(new Error("refine_cancelled"));
+    resetEngine();
+  }, [resetEngine]);
+
+  // The fine result replaces the quick one in place: same result card, new
+  // pixels, new download target — previews, the hand-off file and the meta
+  // line are rebuilt by the same finish path the quick copy used.
+  const finishFine = useCallback(async (startedAt: number) => {
+    const base = baseRef.current!;
+    const { w, h } = imgRef.current;
+    const previewMax = Math.min(1280, w);
+    const preview = document.createElement("canvas");
+    preview.width = previewMax;
+    preview.height = Math.round(previewMax * h / w);
+    preview.getContext("2d")!.drawImage(base, 0, 0, w, h, 0, 0, preview.width, preview.height);
+    const previewOrig = document.createElement("canvas");
+    previewOrig.width = preview.width;
+    previewOrig.height = preview.height;
+    previewOrig.getContext("2d")!.drawImage(origRef.current!, 0, 0, w, h, 0, 0, preview.width, preview.height);
+    const [cleanBlob, origBlob] = await Promise.all([
+      new Promise<Blob>((resolve) => preview.toBlob((b) => resolve(b!), "image/png")),
+      new Promise<Blob>((resolve) => previewOrig.toBlob((b) => resolve(b!), "image/png")),
+    ]);
+    cleanFileRef.current = new File(
+      [cleanBlob],
+      `${(fileInfo?.name ?? "photo").replace(/\.[^.]+$/, "")}-clean.png`,
+      { type: "image/png" },
+    );
+    const seconds = Math.max(1, Math.round((performance.now() - startedAt) / 1000));
+    const previous = result;
+    setResult({
+      url: URL.createObjectURL(cleanBlob),
+      originalUrl: URL.createObjectURL(origBlob),
+      w: naturalRef.current.w || w,
+      h: naturalRef.current.h || h,
+      before: fileInfo?.bytes ?? 0,
+      after: cleanBlob.size,
+      seconds,
+    });
+    // the replaced quick copy's URLs are revoked late — after the swap has
+    // committed — so the visible preview never re-requests a dead URL
+    if (previous) {
+      window.setTimeout(() => {
+        try {
+          URL.revokeObjectURL(previous.url);
+          URL.revokeObjectURL(previous.originalUrl);
+        } catch {
+          /* nothing to clean up */
+        }
+      }, 30_000);
+    }
+    setToggleOriginal(false);
+    setEngineNote(false);
+    setProgress(null);
+    setStatus(REFINE_DONE_NOTE);
+    setStatusBad(false);
+    setRefineProgress(null);
+    setRefining(false);
+    setRefineOffer(false);
+    fineRef.current = null;
+    drawView();
+    trackTask("erase-watermark", "complete", { mode: "refined" });
+  }, [fileInfo, result, drawView]);
+
+  // The fine continuation: rebuild the engine over the SAME bounded crop
+  // the budget fallback captured, with the wait's progress bound to the
+  // engine's real steps (model bytes → session → inference) — never a fake
+  // crawl. The quick result stays on screen and downloadable throughout;
+  // cancelling keeps it, and only a proven fine answer (the masked pixels
+  // really moved) replaces preview and download.
+  const startRefine = useCallback(async () => {
+    const fine = fineRef.current;
+    if (!fine || refiningRef.current || phase !== "done") return;
+    refiningRef.current = true;
+    refineActiveRef.current = true;
+    setRefineOffer(false);
+    setRefining(true);
+    setStatus(null);
+    setStatusBad(false);
+    setRefineProgress({ step: 1, steps: REFINE_STEPS, label: REFINE_STEP_LOAD, percent: null, elapsed: 0 });
+    const startedAt = performance.now();
+    // Cancellation is a rejecting promise every await races against, so a
+    // cancel breaks the wait at once wherever it is parked.
+    const cancelled = new Promise<never>((_, reject) => {
+      refineCancelRef.current = reject;
+    });
+    cancelled.catch(() => {});
+    const elapsedTimer = window.setInterval(() => {
+      const sec = Math.round((performance.now() - startedAt) / 1000);
+      setRefineProgress((prev) => (prev ? { ...prev, elapsed: sec } : prev));
+    }, 1000);
+    try {
+      // Fresh engine: the budget path tore the wedged one down. A slow model
+      // load stays bounded; the worker's load messages drive step 1's real
+      // byte percent, its load-stage message moves the counter to step 2.
+      resetEngine();
+      await Promise.race([withDeadline(loadModel(), LOAD_BUDGET_MS), cancelled]);
+      if (fineRef.current !== fine) throw new Error("refine_cancelled");
+      // The inference pass is the fine engine's last real step; its line is
+      // bound to the step counter — no invented percent exists to show.
+      setRefineProgress((prev) => (prev ? { ...prev, step: 3, label: REFINE_STEP_INFER, percent: null } : prev));
+      const plane = S * S;
+      const image = new Float32Array(3 * plane);
+      for (let p = 0; p < plane; p++) {
+        image[p] = fine.input[p * 3] / 255;
+        image[plane + p] = fine.input[p * 3 + 1] / 255;
+        image[2 * plane + p] = fine.input[p * 3 + 2] / 255;
+      }
+      const maskTensor = new Float32Array(plane);
+      for (let p = 0; p < plane; p++) maskTensor[p] = fine.maskBytes[p] ? 1 : 0;
+      const worker = ensureWorker();
+      const jobId = ++jobIdRef.current;
+      const runPromise = new Promise<Float32Array>((resolve, reject) => {
+        // A longer silence bound than the in-run attempt's 45 s: this pass
+        // was explicitly waited for. Past it the quick result simply stays.
+        const timer = window.setTimeout(() => {
+          runMapRef.current.delete(jobId);
+          reject(new Error("inpaint_stalled"));
+        }, REFINE_STALL_MS);
+        runMapRef.current.set(jobId, { resolve, reject, timer });
+        worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor }, [image.buffer, maskTensor.buffer]);
+      });
+      const output = await Promise.race([runPromise, cancelled]);
+      if (fineRef.current !== fine) throw new Error("refine_cancelled");
+      if (skippedWork(output, fine.input, fine.maskBytes)) throw new Error("fine_skipped_work");
+      if (!fineOutputMoved(output, fine.input, fine.maskBytes)) throw new Error("fine_no_change");
+      compositeOutput(output, fine.crop, fine.maskSnap);
+      await finishFine(startedAt);
+    } catch (error) {
+      const aborted = error instanceof Error && error.message === "refine_cancelled";
+      for (const pending of runMapRef.current.values()) window.clearTimeout(pending.timer);
+      runMapRef.current.clear();
+      resetEngine();
+      setRefineProgress(null);
+      setRefining(false);
+      // the flow moved on (start over, fix more, a new photo): its state is
+      // already reset — leave it alone
+      if (fineRef.current !== fine) return;
+      if (aborted) {
+        setStatus(REFINE_CANCELLED_NOTE);
+        setStatusBad(false);
+        setRefineOffer(true);
+      } else {
+        console.error("[erase] fine continuation failed:", error);
+        setStatus(REFINE_FAILED_NOTE);
+        setStatusBad(true);
+        setRefineOffer(true);
+      }
+    } finally {
+      refiningRef.current = false;
+      refineActiveRef.current = false;
+      refineCancelRef.current = null;
+      window.clearInterval(elapsedTimer);
+    }
+  }, [phase, resetEngine, loadModel, ensureWorker, compositeOutput, finishFine]);
 
   // ---- exports / compare / reset ----------------------------------------
 
@@ -1498,6 +1804,9 @@ export default function WatermarkEraser({
   }, [result, fileInfo, t]);
 
   const fixMore = useCallback(() => {
+    // the editor re-enters on the repaired pixels: any fine-result wait
+    // captured against the pre-repair crop is stale now
+    discardFine();
     setResult((prev) => prev); // keep the result for now; the canvas already holds the clean copy
     setPhase("editing");
     setProgress(null);
@@ -1508,6 +1817,7 @@ export default function WatermarkEraser({
   }, [drawView]);
 
   const startOver = useCallback(() => {
+    discardFine();
     ensureScratch();
     const orig = origRef.current!;
     const base = baseRef.current!;
@@ -1861,6 +2171,45 @@ export default function WatermarkEraser({
                   <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
                 </div>
               </div>
+              {/* the budget fallback's opt-in fine wait: the quick copy above
+                  stays previewable and downloadable the whole time; the wait
+                  binds its line to the fine engine's real step counter and
+                  can be cancelled, keeping the quick copy */}
+              {(refineOffer || refining) && (
+                <div className="refine-strip" data-refine-state={refining ? "waiting" : "offer"} role="status" aria-live="polite">
+                  {refining ? (
+                    <>
+                      <p className="refine-note">
+                        {refineProgress
+                          ? `${refineProgress.label} · step ${refineProgress.step}/${refineProgress.steps}` +
+                            (refineProgress.percent != null ? ` · ${Math.round(refineProgress.percent)}%` : "") +
+                            ` · ${refineProgress.elapsed}s`
+                          : REFINE_STEP_INFER}
+                      </p>
+                      <div className="refine-bar" aria-hidden="true">
+                        <i
+                          className={refineProgress?.percent != null ? "" : "ind"}
+                          style={
+                            refineProgress?.percent != null
+                              ? { width: `${Math.min(100, Math.max(4, refineProgress.percent))}%` }
+                              : undefined
+                          }
+                        />
+                      </div>
+                      <div className="refine-actions">
+                        <button type="button" className="btn-quiet" onClick={cancelRefine}>{REFINE_CANCEL_LABEL}</button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className="refine-note">{REFINE_OFFER_NOTE}</p>
+                      <div className="refine-actions">
+                        <button type="button" className="btn-outline" onClick={() => void startRefine()}>{REFINE_BUTTON_LABEL}</button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
               {metadataHref && (
                 <p className="cleared-note">
                   {t.clearedNote}{" "}
@@ -1986,6 +2335,34 @@ function skippedWork(output: Float32Array, input: Uint8Array, mask: Uint8Array):
     }
   }
   return masked > 0 && changed / masked < 0.01;
+}
+
+// The fine answer must really move the masked pixels before it may replace
+// the delivered quick copy: mean absolute channel delta over the masked
+// pixels — the same honesty gate the in-run composite applies to its canvas
+// (maskedRegionChanged), evaluated directly on the tensors so the real
+// canvases are only touched once the answer has proven itself.
+function fineOutputMoved(output: Float32Array, input: Uint8Array, mask: Uint8Array): boolean {
+  let masked = 0;
+  let sum = 0;
+  let moved = 0;
+  const pixels = mask.length;
+  for (let p = 0; p < pixels; p++) {
+    if (!mask[p]) continue;
+    masked++;
+    const q = p * 3;
+    const d =
+      Math.abs(output[p] - input[q]) +
+      Math.abs(output[pixels + p] - input[q + 1]) +
+      Math.abs(output[2 * pixels + p] - input[q + 2]);
+    sum += d;
+    if (d > 30) moved++;
+  }
+  if (!masked) return false;
+  const mean = sum / masked / 3;
+  const share = moved / masked;
+  console.info(`[erase][timing] fine masked delta mean=${mean.toFixed(2)} moved=${(share * 100).toFixed(1)}%`);
+  return mean > 2 || share > 0.05;
 }
 
 type FillLevel = { size: number; rgb: Float32Array; mask: Uint8Array };

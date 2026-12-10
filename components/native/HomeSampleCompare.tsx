@@ -9,39 +9,63 @@ import "./tool-loop.css";
 // the clean copy this site's own on-device model produced for it (the mask
 // is the sample's suggested rect in lib/examples.ts; the clean copy is
 // regenerated with scripts/generate-sample-clean.mjs, which runs the built
-// tool end to end and saves its download). "Try this sample" hands the
+// tool end to end and saves its download). "Try this sample" hands the desk
 // photo to the toolcard above through the shipsite:erase-sample window
-// event — the same loadExample path the sample chips use.
-const SAMPLE_SRC = "/samples/desk-stamped.png";
+// event — the same loadExample path the eraser's sample chips use; the
+// second action offers the prints sample from the same CC0 set. The slider
+// is height-bounded in globals.css and the licence line sits BELOW it in
+// normal flow, so the sample can never cover the credit text.
+const SAMPLE_DESK_SRC = "/samples/desk-stamped.png";
+const SAMPLE_PRINTS_SRC = "/samples/prints-stamped.png";
 const SAMPLE_CLEAN_SRC = "/images/sample-desk-clean.png";
 const SAMPLE_EVENT = "shipsite:erase-sample";
 
 export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }) {
-  const trySample = () => {
-    window.dispatchEvent(new CustomEvent(SAMPLE_EVENT, { detail: { src: SAMPLE_SRC } }));
+  const trySample = (src: string) => {
+    window.dispatchEvent(new CustomEvent(SAMPLE_EVENT, { detail: { src } }));
     document
       .querySelector('[data-capability="erase-watermark"]')
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   return (
     <div className="home-compare" data-shipsite-sample-compare="">
-      <figure className="home-compare-media">
-        <CompareSlider
-          beforeSrc={SAMPLE_SRC}
-          afterSrc={SAMPLE_CLEAN_SRC}
-          beforeLabel={t.beforeLabel}
-          afterLabel={t.compareCleanLabel}
-          beforeAlt={t.exampleDeskAlt}
-          afterAlt={t.afterLabel}
-          sliderLabel={t.compareSliderHint}
-        />
-        <figcaption className="home-compare-credit">{t.homeSampleCredit}</figcaption>
-      </figure>
+      <div className="home-compare-media">
+        <figure className="home-compare-figure">
+          <CompareSlider
+            beforeSrc={SAMPLE_DESK_SRC}
+            afterSrc={SAMPLE_CLEAN_SRC}
+            beforeLabel={t.beforeLabel}
+            afterLabel={t.compareCleanLabel}
+            beforeAlt={t.exampleDeskAlt}
+            afterAlt={t.afterLabel}
+            sliderLabel={t.compareSliderHint}
+          />
+        </figure>
+        {/* The licence line lives in normal flow BELOW the height-bounded
+            slider: the sample image can never grow over or under it at any
+            viewport width. */}
+        <p className="home-compare-credit">{t.homeSampleCredit}</p>
+      </div>
       <div className="home-compare-side">
         <p className="home-compare-note">{t.homeCompareNote}</p>
-        <button type="button" className="btn-primary primary" data-shipsite-try-sample onClick={trySample}>
-          {t.homeTrySample}
-        </button>
+        <div className="home-compare-actions">
+          <button
+            type="button"
+            className="btn-primary primary"
+            data-shipsite-try-sample
+            onClick={() => trySample(SAMPLE_DESK_SRC)}
+          >
+            {t.homeTrySample}
+          </button>
+          <button
+            type="button"
+            className="btn-outline"
+            data-shipsite-try-sample-prints
+            onClick={() => trySample(SAMPLE_PRINTS_SRC)}
+          >
+            Try the prints sample
+          </button>
+        </div>
       </div>
     </div>
   );

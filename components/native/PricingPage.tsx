@@ -97,11 +97,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         name="Pro"
         big="$6"
         popular
-        sub={
-          <>
-            <s>$12</s> {fmt(t.priceThen, "$12")} · {t.firstMonthNote}
-          </>
-        }
         body={itemBody("Pro")}
         soon
       />

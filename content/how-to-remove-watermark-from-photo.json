@@ -1,0 +1,123 @@
+{
+  "title": "How to Remove a Watermark from a Photo — Free, On-Device",
+  "description": "How to remove a watermark from a photo: mask the mark, rebuild the pixels in your browser, strip the metadata beside them, and export at original resolution. Free.",
+  "h1": "How to remove a watermark from a photo",
+  "heroText": "A watermark on a photo you own — a date stamp, a tool's corner badge, a logo you no longer want in the frame — is a pixel problem, and this page shows the whole way to clean it: choose the file, let the eraser detect the mark or brush it yourself, rebuild the pixels in your browser, strip the metadata that travels beside them, and export at the original resolution. Free, no sign-up, and nothing uploads.",
+  "updatedAt": "2026-12-10",
+  "ctas": [
+    {
+      "label": "Remove the watermark now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the full AI watermark guide",
+      "href": "/ai-watermark-removal/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "pick-the-right-job",
+      "title": "1. Know which mark you are removing",
+      "body": "Start by looking at what is actually on the file. A visible mark — a date stamp, a corner badge, a semi-transparent logo — sits on the pixels and can be rebuilt by the eraser here. Hidden traces are a different job: EXIF camera fields, GPS coordinates and C2PA provenance live beside the pixels and are stripped by the metadata clean export, not by masking. The [full AI watermark removal guide](/ai-watermark-removal/) walks through all three kinds of trace, including the woven-in ones no browser tool can honestly erase. Only edit images you own or are licensed to change."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "2. Mask the mark and rebuild the pixels",
+      "body": "1. Open the eraser on the home page and drop your photo in — PNG, JPEG, WebP, BMP or HEIC.\n2. Let auto-detect outline the watermark, or brush over it if the mark is faint or sits on detailed texture.\n3. Erase: a model running in your browser rebuilds the masked area from the surrounding image.\n4. Export the clean copy at the full original resolution.\n\nEverything runs on your own device, so the photo never leaves the browser — the same privacy promise the metadata tool makes."
+    },
+    {
+      "id": "clean-the-hidden-half",
+      "title": "3. Strip the metadata beside the pixels",
+      "body": "Erasing the visible mark does not touch what the file carries beside its pixels: camera and lens fields, timestamps, GPS coordinates, editor tags and AI provenance blocks. Run the photo through the [metadata remover](/remove-metadata-from-photo/) to read every EXIF, XMP and C2PA field and export a clean copy with the metadata gone — pixels untouched. The dedicated [EXIF remover](/exif-remover/) lists the tags field by field, and [what is EXIF data](/what-is-exif-data/) explains which of those fields are a privacy leak and why GPS is the one to check first."
+    },
+    {
+      "id": "limits",
+      "title": "4. What this can and cannot do",
+      "body": "The eraser rebuilds masked pixels well when the mark sits on sky, water, skin or other even areas, and needs a tighter brush on fine texture. It cannot remove a woven-in invisible mark such as SynthID, which survives crops and re-encoding by design. Removing the watermark from a photo you do not own — a stock preview, someone else's protected work — is not a technical question but a rights one, and no tool on this site is for that."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removing a watermark reduce image quality?",
+      "answer": "No. The export keeps the photo's original resolution; only the pixels inside the masked area are rebuilt, and the rest of the image is copied untouched."
+    },
+    {
+      "question": "Is my photo uploaded anywhere?",
+      "answer": "No. Detection, erasing and the metadata report all run in your browser — the file never leaves your device. Only the optional paid cloud refine sends anything to a server, and you never have to use it."
+    },
+    {
+      "question": "Does erasing the watermark also remove the hidden metadata?",
+      "answer": "No. They are separate passes: the eraser rebuilds pixels, while the metadata clean export strips EXIF, GPS and C2PA tags. Run both for a fully clean file."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Remove a Watermark from a Photo",
+        "description": "A step-by-step guide: identify the mark, mask and rebuild the pixels in your browser, strip the metadata beside them, and know the limits.",
+        "datePublished": "2026-12-10",
+        "dateModified": "2026-12-10",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does removing a watermark reduce image quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The export keeps the photo's original resolution; only the pixels inside the masked area are rebuilt."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my photo uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Detection, erasing and the metadata report all run in your browser — the file never leaves your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does erasing the watermark also remove the hidden metadata?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The eraser rebuilds pixels, while the metadata clean export strips EXIF, GPS and C2PA tags. Run both for a fully clean file."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Ready to clean your own photo? Drop it into the eraser on the home page — nothing uploads, and you see the result in seconds.",
+    "cta": {
+      "label": "Remove the watermark now",
+      "href": "/"
+    }
+  }
+}

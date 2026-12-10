@@ -181,6 +181,15 @@ export default {
     else headers.delete("X-Frame-Options");
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
+    // Cross-origin isolation so the on-device inpainting engine can use
+    // multi-threaded WASM (window.crossOriginIsolated === true): COOP
+    // same-origin plus COEP credentialless. credentialless (no require-corp
+    // fallback) still loads cross-origin resources that send no CORP header,
+    // so analytics tags (gtag, Cloudflare beacon, plausible) keep working.
+    // Set on every asset-layer response — HTML pages, static files and the
+    // 404 page alike; /api responses are untouched.
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    headers.set("Cross-Origin-Embedder-Policy", "credentialless");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
     if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {

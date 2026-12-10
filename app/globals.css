@@ -114,9 +114,22 @@ h3 { font-size: 19px; }
 }
 .stage > .home-tool { width: 100%; }
 .hero h1 { font-size: clamp(34px, 3.4vw, 48px); }
-.hero .lede { margin-top: 14px; color: var(--text-quiet); font-size: 17px; max-width: 58ch; }
+.hero .lede { margin-top: 14px; color: var(--text-quiet); font-size: 17px; max-width: 58ch; line-height: 1.6; }
 .hero .free-line { margin-top: 10px; color: var(--text-quiet); font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
 .hero .free-line .stroke { width: 26px; height: 3px; background: var(--accent); border-radius: 2px; flex: none; }
+.hero .cta-row { margin-top: 18px; }
+.hero .cta-row .btn-outline { min-height: 46px; }
+
+/* ---- restored desktop hero polish (12-07): the four refinements tune the
+   display type, measure, spacing rhythm and the restored CTA row; the hero
+   keeps its stacked top/bottom order (h1 → lede → free line → CTAs → tool
+   card → sample), nothing moves side-by-side. ---- */
+@media (min-width: 900px) {
+  .hero h1 { letter-spacing: -0.015em; max-width: 20ch; }
+  .hero .lede { font-size: 18px; max-width: 62ch; }
+  .stage { gap: 30px; }
+  .hero .cta-row { margin-top: 22px; }
+}
 
 .toolcard { background: var(--surface); border: 1px solid #8a6d1f; border-radius: var(--radius-lg); padding: 20px; }
 /* the card's edge has to show against the page (WCAG 1.4.11, >= 3:1 vs the
@@ -293,10 +306,29 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .home-compare-media {
   margin: 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
+.home-compare-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The hero sample is height-bounded (max-height wins over any height the
+   slider's own CSS sets, regardless of cascade order) and the licence
+   caption sits BELOW the frame in normal flow — the sample never covers
+   the credit line at any viewport width. */
 .home-compare .compare-frame {
   max-width: 100%;
+  max-height: 480px;
+  overflow: hidden;
+}
+
+.home-compare .compare-frame img {
+  max-width: 100%;
+  max-height: 480px;
+  object-fit: contain;
 }
 
 .home-compare-credit {
@@ -321,6 +353,13 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   flex: none;
 }
 
+.home-compare-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 @media (min-width: 900px) {
   .home-compare {
     /* same column line as .workprint below (minmax measure + 40px gap), so
@@ -333,6 +372,12 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
     max-width: none;
     margin-inline: 0;
   }
+}
+
+/* How it works on the home page: one step per row on phones (the section
+   keeps its two columns on tablet and desktop). */
+@media (max-width: 640px) {
+  #how-it-works .steps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 .result .after { cursor: pointer; }
 
@@ -634,6 +679,14 @@ p, li, dd { max-width: var(--measure-text); }
 .guide-close .cta-row { margin-top: 0; }
 .guide-steps { margin-block: 2px; }
 .guide-steps li::marker { color: var(--accent); font-weight: 700; }
+
+/* Guide sections that carry an own-made diagram (asset pool): the figure
+   keeps the page's reading measure; the caption's credit line states the
+   licence in words on the page, not only in the site's config data. */
+.doc-figure { margin: 24px 0 0; max-width: var(--measure-text); }
+.doc-figure img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+.doc-figure figcaption { font-size: 12.5px; color: var(--text-quiet); margin-top: 8px; line-height: 1.45; }
+.doc-figure .doc-figure-credit { display: block; margin-top: 2px; }
 
 /* ---- home: More tools strip (#tool) + the eraser's hand-off notes ---- */
 .more-tools { max-width: 860px; margin: 0 auto; padding-inline: 16px; }
