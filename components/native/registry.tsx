@@ -71,6 +71,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/remove-chatgpt-metadata/": MetadataToolPage,
   "/remove-location-from-photo/": MetadataToolPage,
   "/remove-metadata-from-photo/": MetadataToolPage,
+  "/remove-watermark-bulk/": GuidePage,
   "/remove-synthid-watermark/": SynthidRemoverPage,
   "/synthid-detection-checker/": GuidePage,
   "/synthid-remover/": SynthidRemoverPage,
