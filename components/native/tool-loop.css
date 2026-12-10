@@ -322,3 +322,69 @@
   width: 96px;
   height: 68px;
 }
+
+/* ---- refine wait (budget fallback → continue for the fine result) --------
+   The quick result stays on screen and downloadable while the strip offers
+   the wait and while the wait runs: one quiet line bound to the fine
+   engine's real step count, a bar that is determinate only while the model
+   download's real byte counter drives it (indeterminate otherwise), and a
+   cancel. Scoped to both tool surfaces — variant pages render .toolcard,
+   the home card .tool-surface. */
+
+.toolcard .refine-strip,
+.tool-surface .refine-strip {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line, #3a4150);
+  border-radius: var(--radius, 10px);
+  background: var(--surface, #1e222a);
+}
+
+.toolcard .refine-strip .refine-note,
+.tool-surface .refine-strip .refine-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-quiet, #9aa6b2);
+  overflow-wrap: break-word;
+}
+
+.toolcard .refine-strip .refine-bar,
+.tool-surface .refine-strip .refine-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(244, 246, 248, 0.14);
+  overflow: hidden;
+}
+
+.toolcard .refine-strip .refine-bar i,
+.tool-surface .refine-strip .refine-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  border-radius: 999px;
+  background: var(--accent, #f0b429);
+}
+
+.toolcard .refine-strip .refine-bar i.ind,
+.tool-surface .refine-strip .refine-bar i.ind {
+  width: 34%;
+  animation: refine-ind 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes refine-ind {
+  from { left: 0; }
+  to { left: 66%; }
+}
+
+.toolcard .refine-strip .refine-actions,
+.tool-surface .refine-strip .refine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
