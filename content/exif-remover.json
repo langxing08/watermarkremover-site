@@ -19,7 +19,7 @@
     {
       "id": "what-it-removes",
       "title": "What gets removed — and what does not",
-      "body": "The clean export drops the EXIF block and the other metadata travelling beside the pixels: camera and lens fields, capture and edit timestamps, GPS coordinates, XMP tags an editor added, and any C2PA content credentials the file carries. The image itself is the same picture: same resolution, same pixels, no recompression. A visible watermark is a different job — that needs the [erase tool](/)."
+      "body": "The clean export drops the EXIF block and the other metadata travelling beside the pixels: camera and lens fields, capture and edit timestamps, GPS coordinates, XMP tags an editor added, and any C2PA content credentials the file carries. The image itself is the same picture: same resolution, same pixels, no recompression. A visible watermark is a different job — that needs the [eraser](/), and [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) walks through it end to end."
     },
     {
       "id": "how-to-strip-exif",
@@ -29,7 +29,7 @@
     {
       "id": "why-it-matters",
       "title": "Why people strip EXIF before sharing",
-      "body": "Phone photos carry GPS coordinates by default, so a full-resolution share can give strangers the place the picture was taken at. Timestamps tell a story you may not intend to publish, and software tags reveal which tools edited the file. Stripping EXIF is ordinary hygiene before posting, selling or sending a photo — and it costs nothing here."
+      "body": "Phone photos carry GPS coordinates by default, so a full-resolution share can give strangers the place the picture was taken at. Timestamps tell a story you may not intend to publish, and software tags reveal which tools edited the file. Stripping EXIF is ordinary hygiene before posting, selling or sending a photo — and it costs nothing here. If the destination is Instagram specifically, [remove watermark for Instagram](/remove-watermark-for-instagram/) covers the posting-side details."
     }
   ],
   "faq": [
