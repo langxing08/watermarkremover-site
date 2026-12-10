@@ -1,0 +1,145 @@
+{
+  "title": "Remove Watermark in Bulk — A Batch Workflow for Photos You Own",
+  "description": "How to remove watermarks in bulk: a step-by-step batch workflow for cleaning many photos you own in the browser, free, no sign-up, at original resolution.",
+  "h1": "Remove Watermark in Bulk",
+  "heroText": "A folder of forty photos with the same date stamp or the same corner logo should not mean forty separate investigations. This guide walks through removing watermarks in bulk with the free browser tool here: how to sort the batch first, reuse one mask across images that carry the same mark, process each photo without uploading anything, and export every clean copy at original resolution. The free eraser works on one image at a time — the batch is a workflow, not a queue — and this page shows how to run it so a stack of photos takes minutes, not an afternoon.",
+  "updatedAt": "2026-12-08",
+  "ctas": [
+    {
+      "label": "Start on your first photo",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See cloud refining plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-bulk-means",
+      "title": "What bulk removal means here",
+      "body": "The honest definition first: the free eraser on this site runs in your browser and processes one photo at a time — there is no multi-file upload queue. Removing watermarks in bulk is therefore a workflow you run, not a feature you wait for. The good news is that most batches share a shape: the same date stamp burned in by one camera, the same corner logo stamped by one export tool, the same badge on screenshots from one generator. When the mark repeats, the setup you build for the first photo is the setup for every photo after it. If you are still deciding how this tool compares with the batch modes other services advertise, the [alternatives comparison](/alternatives/) lays out free limits and where each tool sends your files."
+    },
+    {
+      "id": "wizard",
+      "title": "The batch wizard: five steps, in order",
+      "body": "Run the batch in this order once and the second folder of photos goes faster than the first.",
+      "steps": [
+        {
+          "title": "Sort the batch by watermark type",
+          "body": "Open the folder and group the photos: all the date stamps together, all the corner logos together, all the screenshots with a badge together. One group means one masking recipe. Sorting takes a few minutes and saves you re-choosing settings on every file."
+        },
+        {
+          "title": "Set up the mask on the first photo",
+          "body": "Open the [free eraser](/) with a representative photo from the first group. Run auto-detect — it finds many common marks such as a corner logo or a date stamp in one pass — and brush over anything it misses. Note where the mark sits: same corner, same size, same position. That is the recipe you will repeat."
+        },
+        {
+          "title": "Repeat the recipe across the group",
+          "body": "Work through the group photo by photo: drop in the file, apply the same mask — auto-detect usually lands on the same mark in the same place, and a short brush stroke covers the rest — and let the on-device model rebuild the area from the surrounding pixels. Nothing uploads at any step, so there is no per-file quota and no waiting on a server."
+        },
+        {
+          "title": "Check and export at original resolution",
+          "body": "Before downloading, look at the rebuilt area once per photo: small marks on even backgrounds come out clean; a mark crossing a face or fine texture is the one worth a second pass. Export each clean copy at original resolution, or use the metadata clean export when you also want EXIF and C2PA tags gone — the guide to [removing an AI watermark from a photo](/ai-watermark-removal/) explains what each pass clears."
+        },
+        {
+          "title": "Name and archive the clean set",
+          "body": "Download into a sibling folder with the same file names, so clean copies line up one-to-one with the originals. Keep the originals until the job is confirmed: a client deliverable or compliance archive may need the untouched source, and re-running one photo takes seconds."
+        }
+      ]
+    },
+    {
+      "id": "when-cloud",
+      "title": "When a batch is too big for one sitting",
+      "body": "The free workflow above scales well to tens of photos on your own machine. For hundreds of files, or marks spread across fine detail where the on-device rebuild leaves work behind, the paid cloud refine goes further per photo — and a batch of cloud jobs is metered, because each one runs on a server. The split is the same one the whole site is built on: the free path never uploads your images, and the only step that sends a photo anywhere is the cloud refine you opt into. Prices are on the [plans page](/pricing/)."
+    },
+    {
+      "id": "rights",
+      "title": "Bulk does not change the rules",
+      "body": "Run the same rights check on a batch that you would run on one photo: edit only images you own or are licensed to change. Removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202), and clearing forty files does not make the fortieth one yours. Your own camera rolls, your own product shots, and client files you are licensed to edit are the intended use."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I upload several photos at once?",
+      "answer": "No. The free eraser takes one photo per pass and runs entirely in your browser, so there is no multi-file queue. The bulk workflow on this page — sort, set the mask once, repeat — is how batches get done without one."
+    },
+    {
+      "question": "How many photos can I process in a day?",
+      "answer": "There is no count and no sign-up on the free path: the erase runs on your device, so use is not metered. The limit is your own patience, which the sort-then-repeat workflow is designed to stretch."
+    },
+    {
+      "question": "Does batch removal lower the image quality?",
+      "answer": "No. Each export keeps the input's original resolution, and only the masked pixels change. Quality depends on the mark and the background behind it, not on how many photos you have processed before it."
+    },
+    {
+      "question": "Will the same mask work on every photo in a group?",
+      "answer": "Usually, when the mark comes from one source — the same camera's date stamp or the same tool's corner logo lands in the same spot. Auto-detect finds it again on most files, and a short brush stroke covers the ones where it does not. Check the rebuilt area once per photo before you download."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove Watermark in Bulk",
+        "description": "A step-by-step batch workflow for removing watermarks from many photos you own in the browser, free, at original resolution.",
+        "datePublished": "2026-12-08",
+        "dateModified": "2026-12-08",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I upload several photos at once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The free eraser takes one photo per pass and runs entirely in your browser, so there is no multi-file queue. The bulk workflow on this page is how batches get done without one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many photos can I process in a day?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There is no count and no sign-up on the free path: the erase runs on your device, so use is not metered."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does batch removal lower the image quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Each export keeps the input's original resolution, and only the masked pixels change."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will the same mask work on every photo in a group?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Usually, when the mark comes from one source. Auto-detect finds it again on most files, and a short brush stroke covers the ones where it does not."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Sort your folder, set the mask on the first photo, and let the recipe carry the rest — drop the first one into the eraser on the home page.",
+    "cta": {
+      "label": "Choose a photo first",
+      "href": "/"
+    }
+  }
+}
