@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T13:42:02.592Z",
+  "updatedAt": "2026-12-10T00:00:00.000Z",
   "assets": {
     "/images/about-workspace.png": {
       "path": "/images/about-workspace.png",
@@ -85,33 +85,34 @@
       "annotatedAt": "2026-11-28T13:42:02.592Z",
       "sourceEtag": "1272b4cee8549056e968921f47662316"
     },
-    "/images/gallery-prints.png": {
-      "path": "/images/gallery-prints.png",
-      "width": 975,
-      "height": 1300,
-      "orientation": "portrait",
+    "/images/gallery-print-shop.png": {
+      "path": "/images/gallery-print-shop.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
       "dominantColors": [],
-      "contentDescription": "Flat lay on a light wood table with a vintage film camera, exposed film strips, 35mm canisters, printed photographs, an open book, and a film box.",
+      "contentDescription": "A large-format printer running a wide print in a print production hall.",
       "subjectTags": [
-        "flat-lay",
-        "film-camera",
-        "film-strip",
-        "prints",
-        "table",
-        "analog"
+        "printer",
+        "large-format-printer",
+        "print-shop",
+        "production-hall",
+        "printing"
       ],
       "composition": "full-scene",
-      "textDensity": "some",
+      "textDensity": "none",
       "qualityScore": 84,
       "suitableRoles": [
         "gallery-media",
-        "section-media",
-        "hero-subject"
+        "section-media"
       ],
       "usage": "page",
-      "annotator": "vlm",
-      "annotatedAt": "2026-11-28T13:42:02.592Z",
-      "sourceEtag": "edac9428771a5d22f434c95b0aabeba7"
+      "annotator": "manual",
+      "annotatedAt": "2026-12-10T00:00:00.000Z",
+      "sourceEtag": null,
+      "license": "cc-by-sa-4.0",
+      "attribution": "Smokeonthewater via Wikimedia Commons, CC BY-SA 4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg"
     },
     "/images/how-inpainting.png": {
       "path": "/images/how-inpainting.png",

@@ -6,7 +6,7 @@ a machine or a human made it. Kept in step with the machine-readable records in
 
 ## Use-case card images (home page, `#use-cases`)
 
-### `/images/gallery-print-shop.png` — retired from the card, licence record kept
+### `/images/gallery-print-shop.png` — card 4 photo, CC BY-SA 4.0, credited under the photo
 
 - **Source:** [File:HP Latex 3800 Jumbo Printer.jpg](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg) ([direct](https://commons.wikimedia.org/w/index.php?curid=76365268)), Wikimedia Commons.
 - **Author:** Smokeonthewater (own work).
@@ -15,14 +15,28 @@ a machine or a human made it. Kept in step with the machine-readable records in
   share-alike for the image file itself.
 - **AI-generated?** No — a real photograph of an HP Latex printer in a print
   production hall.
-- **Used as:** cropped to 3:2 (1880×1253), card 4 ("print / client handoff")
-  until the 2026-12 repair. Card 4 now carries an original inline SVG
-  illustration drawn for the site (`PrintShopArt` in
-  `components/native/HomePage.tsx`, styled by `.case-media-art` in
-  `app/globals.css`) — same media box, corner radius and amber palette as the
-  photo cards, so no external credit is required and the page no longer shows
-  this photograph. The file and its derived variants stay in
-  `public/images/` under this licence record.
+- **Used as:** cropped to 3:2 (1880×1253) as card 4 ("print / client
+  handoff") in `components/native/HomePage.tsx` (the `caseMedia` entry
+  carrying the `credit` parts). The licence line is shown verbatim under the
+  photo — "Photo: Smokeonthewater / Wikimedia Commons, CC BY-SA 4.0" — with
+  two links: the author's Commons user page and the Commons file page above.
+  Restored by the 2026-12-10 repair, after card 4 briefly carried a picture
+  with no verifiable licence (`gallery-prints.png`, below). The file and its
+  derived variants ship under this licence record.
+
+### `/images/gallery-prints.png` — withdrawn from the site, licence unknown, must not be used
+
+- **Status:** taken off card 4 by the owner's 2026-12-10 directive ("licence
+  unclear → replace it"). It must not ship anywhere on the site again, and
+  none of its derived images may be referenced.
+- **Why:** no source or licence record for it could be verified — this
+  document had no entry for it and no provenance backed the file; its EXIF
+  carries "Copyright 2020. All rights reserved.", an all-rights-reserved
+  notice that is not a licence to publish from. The credit it carried also
+  pointed at a different photograph (the Commons printer picture above), so
+  the card misattributed the image it displayed.
+- **Where card 4 went:** back to `/images/gallery-print-shop.png` (above)
+  with its credit line restored under the photo.
 
 ### `/images/gallery-ai-tag.png` — replaced in the 2026-12-05 repair
 
