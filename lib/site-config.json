@@ -1079,6 +1079,33 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/remove-watermark-bulk/",
+      "contentKey": "remove-watermark-bulk",
+      "title": "Remove Watermark in Bulk — Batch Workflow for Many Photos, Free",
+      "description": "How to remove watermarks in bulk: a step-by-step batch workflow for cleaning many photos you own in your browser — mask once, reuse the mask, export at original resolution, no sign-up.",
+      "index": true,
+      "canonical": "/remove-watermark-bulk/",
+      "navLabel": "Bulk removal",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
     }
   ],
   "nav": [
