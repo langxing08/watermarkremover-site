@@ -35,7 +35,7 @@
     {
       "id": "limits",
       "title": "What this can and cannot do",
-      "body": "Metadata removal changes no pixels, so it cannot remove a visible watermark — use the erase tool for that. Some platforms (messaging apps, social networks) re-compress uploads and attach their own tags to the copy they serve, so a cleaned file can gain new metadata after you share it. That new metadata is theirs; your original stays clean."
+      "body": "Metadata removal changes no pixels, so it cannot remove a visible watermark — use the eraser for that; [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) walks through the whole job step by step. Some platforms (messaging apps, social networks) re-compress uploads and attach their own tags to the copy they serve, so a cleaned file can gain new metadata after you share it. That new metadata is theirs; your original stays clean. If the cleaned file is headed to Instagram, the [remove watermark for Instagram](/remove-watermark-for-instagram/) page covers what a cleaned upload changes there."
     }
   ],
   "faq": [

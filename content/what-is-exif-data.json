@@ -19,12 +19,12 @@
     {
       "id": "what-the-mark-is",
       "title": "What is on the file",
-      "body": "The [EXIF](https://en.wikipedia.org/wiki/Exif) standard defines the tags most cameras write: make and model, lens, focal length, aperture, shutter speed, ISO, flash, orientation, date and time, and GPS coordinates when location is on. Editing software adds software-name and history tags; AI generators attach their own provenance blocks under the [C2PA](https://c2pa.org/) standard. An EXIF viewer reads the file and lists these tags — that is what the metadata report here does."
+      "body": "The [EXIF](https://en.wikipedia.org/wiki/Exif) standard defines the tags most cameras write: make and model, lens, focal length, aperture, shutter speed, ISO, flash, orientation, date and time, and GPS coordinates when location is on. Editing software adds software-name and history tags; AI generators attach their own provenance blocks under the [C2PA](https://c2pa.org/) standard. An [EXIF viewer](/exif-viewer/) reads the file and lists these tags — that is what the metadata report here does."
     },
     {
       "id": "how-to-remove-it",
       "title": "How to clean it here",
-      "body": "Use the tool on this page as your EXIF viewer: drop a photo in and the report lists every tag with its value — no upload, the file is read in your browser. Want it gone? Export the clean copy: same pixels, original resolution, no EXIF, no GPS, no provenance tags."
+      "body": "Use the tool on this page as your EXIF viewer: drop a photo in and the report lists every tag with its value — no upload, the file is read in your browser. Want it gone? Export the clean copy: same pixels, original resolution, no EXIF, no GPS, no provenance tags. If the file also carries a visible mark on the pixels, [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) covers that separate job."
     },
     {
       "id": "limits",

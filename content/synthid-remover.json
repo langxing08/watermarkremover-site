@@ -24,7 +24,7 @@
     {
       "id": "what-works",
       "title": "What this SynthID remover can remove",
-      "body": "Not every trace an AI tool leaves is SynthID. Most of what people want gone is visible and shallow: a corner emblem, a small model badge, metadata written into the file.",
+      "body": "Not every trace an AI tool leaves is SynthID. Most of what people want gone is visible and shallow: a corner emblem, a small model badge, metadata written into the file. The step-by-step version of that job lives in [how to remove SynthID from a photo](/remove-synthid-watermark/).",
       "steps": [
         {
           "title": "Visible marks",
@@ -58,7 +58,7 @@
     {
       "id": "how-to-check",
       "title": "How to check an image for SynthID",
-      "body": "You do not need a removal tool to look: upload the image to Gemini and ask whether it was created or altered by Google AI, or use the SynthID Detector portal. That tells you the mark is present before you decide whether to remove SynthID traces or keep the file exactly as it is.",
+      "body": "You do not need a removal tool to look: upload the image to Gemini and ask whether it was created or altered by Google AI, or use the SynthID Detector portal. For the full walk-through of the check, see [how SynthID detection works](/synthid-detection-checker/). That tells you the mark is present before you decide whether to remove SynthID traces or keep the file exactly as it is.",
       "image": {
         "src": "/images/how-inpainting.png",
         "alt": "A person working through the steps of removing a visible AI mark on a laptop",
