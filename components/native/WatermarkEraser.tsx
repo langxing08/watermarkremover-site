@@ -17,7 +17,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { stashMetadataHandoff } from "../../lib/handoff";
-import { trackTask, trackTaskError } from "../../lib/analytics";
+import { trackTask } from "../../lib/analytics";
 import CompareSlider from "./CompareSlider";
 
 type Phase = "empty" | "editing" | "working" | "done";
@@ -965,6 +965,19 @@ export default function WatermarkEraser({
 
   // ---- the run ----------------------------------------------------------
 
+  // One bounded snapshot of a region, downscaled for a cheap pixel compare.
+  // Declared before `run`: the memoized run callback's dependency array names
+  // this, and a later declaration there was a block-scoped
+  // use-before-declaration that failed the production type check.
+  const snapshotRegion = useCallback((src: HTMLCanvasElement, r: Region, maxSide = 256) => {
+    const scale = Math.min(1, maxSide / Math.max(r.w, r.h, 1));
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(r.w * scale));
+    c.height = Math.max(2, Math.round(r.h * scale));
+    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+    return c;
+  }, []);
+
   const expandRegion = useCallback((r: Region): Region => {
     const { w, h } = imgRef.current;
     const mx = Math.max(32, Math.round(r.w * 0.3));
@@ -1547,16 +1560,6 @@ export default function WatermarkEraser({
     pctx.drawImage(layer, 0, 0);
     baseRef.current!.getContext("2d")!.drawImage(patch, crop.x, crop.y, crop.w, crop.h);
     origFullRef.current!.getContext("2d")!.drawImage(patch, fullX, fullY);
-  }, []);
-
-  // One bounded snapshot of a region, downscaled for a cheap pixel compare.
-  const snapshotRegion = useCallback((src: HTMLCanvasElement, r: Region, maxSide = 256) => {
-    const scale = Math.min(1, maxSide / Math.max(r.w, r.h, 1));
-    const c = document.createElement("canvas");
-    c.width = Math.max(2, Math.round(r.w * scale));
-    c.height = Math.max(2, Math.round(r.h * scale));
-    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
-    return c;
   }, []);
 
   // The honest-success gate: the repair must actually move the pixels the
