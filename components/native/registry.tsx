@@ -58,6 +58,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/gemini-watermark-remover/": EraseVariantPage,
   "/gpt-image-watermark-remover/": EraseVariantPage,
   "/grok-watermark-remover/": EraseVariantPage,
+  "/how-to-remove-watermark-from-photo/": GuidePage,
   "/linkedin-content-credentials/": GuidePage,
   "/made-with-ai-label/": GuidePage,
   "/made-with-ai-tag-instagram/": GuidePage,
