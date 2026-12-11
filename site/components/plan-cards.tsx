@@ -1,8 +1,10 @@
 import { PLANS } from "../lib/plans";
+import { getProCtaLabel } from "../lib/paywall-copy";
 
 // Plan cards for the pricing surfaces. The Pro card is highlighted and its
-// CTA leads with the $6 first month intro offer (restored Alternatives CTA
-// work). Purely presentational: no client hooks, safe to render anywhere.
+// CTA is the shared intro-price lead from lib/paywall-copy ("Get Pro — $6
+// first month, then $12/month"), so every paid button quotes the same real
+// numbers. Purely presentational: no client hooks, safe to render anywhere.
 export function PlanCards() {
   return (
     <div className="grid gap-6 sm:grid-cols-3">
@@ -47,7 +49,7 @@ export function PlanCards() {
                 : "border border-neutral-300 text-neutral-800 hover:bg-neutral-100"
             }`}
           >
-            {plan.ctaLabel}
+            {plan.id === "pro" ? getProCtaLabel : plan.ctaLabel}
           </a>
         </div>
       ))}
