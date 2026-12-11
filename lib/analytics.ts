@@ -108,6 +108,35 @@ export function trackTaskError(task: string, reason: string): void {
   });
 }
 
+// Tool run outcome (2026-12-11 change: every run ends with a result): one
+// "tool_result" or "tool_failure" event per finished tool run, so the funnel
+// pairs them with the tool's start event and reads a result rate plus the
+// cause of every run that came back empty. Both events always carry the
+// retry flag and is_auto_retry; a failure always names its reason/reasonKey
+// (short catalogue codes, never raw errors), a result carries them only
+// when the delivered copy came through a fallback (the engine pass failed
+// and the on-device repair finished the job).
+export function trackToolOutcome(
+  task: string,
+  outcome: "result" | "failure",
+  props: { reason?: string; reasonKey?: string; retry?: boolean; is_auto_retry?: boolean } = {},
+): void {
+  const base: Record<string, unknown> = {
+    task,
+    retry: props.retry === true,
+    is_auto_retry: props.is_auto_retry === true,
+  };
+  if (props.reason) base.reason = props.reason;
+  if (props.reasonKey) base.reasonKey = props.reasonKey;
+  const tags = tagProps();
+  report({
+    name: `tool_${outcome}`,
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
 // tool_job (owner-accounts.md, Analytics): once per job of the tool, reported
 // at the visitor's first action after the result or the failure. The tool
 // stores the finished job with reportToolJob, then names the first action with

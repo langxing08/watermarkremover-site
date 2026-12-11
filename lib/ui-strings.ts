@@ -107,6 +107,25 @@ export type UiStrings = {
   engineFallback: string;
   errExport: string;
 
+  // -- tool run failure card (in-place reason + one-click retry) ----------
+  // The failed run's visible exit: one line per reasonKey the tool loop can
+  // end a run with (the failure catalogue's reasonKey → this copy), the
+  // note shown while the automatic retry runs, its after-the-fact line, and
+  // the retry button itself.
+  failTitle: string;
+  failUnsupportedFormat: string;
+  failTooLarge: string;
+  failTimeout: string;
+  failNetwork: string;
+  failProvider: string;
+  failModelLoad: string;
+  failStorage: string;
+  failInvalidInput: string;
+  failUnknown: string;
+  failAutoRetryNote: string;
+  failAutoRetried: string;
+  retryRun: string;
+
   // -- metadata report ----------------------------------------------------
   reportTitle: string;
   reportRead: string;
@@ -308,6 +327,20 @@ export const enUS: UiStrings = {
   errNoChange: "The repair ran, but the marked area came back unchanged. Paint the mask wider over the mark, then run it again.",
   engineFallback: "The sharper engine pass didn't finish here — the marked area was rebuilt by the on-device repair pass instead.",
   errExport: "The clean copy could not be written as a download. Try the other format, then run it again.",
+
+  failTitle: "This run didn't finish",
+  failUnsupportedFormat: "This file can't be read as an image here — use PNG, JPEG, WebP or BMP (HEIC works too).",
+  failTooLarge: "This photo is larger than this device can handle — try a copy under 80 megapixels.",
+  failTimeout: "The run took too long and was stopped before it finished. Retrying often gets it through.",
+  failNetwork: "The connection dropped mid-run. Check the network, then retry.",
+  failProvider: "A processing step failed partway through. Retrying usually clears it.",
+  failModelLoad: "The repair model didn't load in time. Retrying usually clears it — the model loads once and stays on the device.",
+  failStorage: "This device's storage wasn't ready, so the run couldn't keep its work. Retrying usually works.",
+  failInvalidInput: "The repair ran, but the marked area came back unchanged. Paint the mask wider over the mark, then retry.",
+  failUnknown: "Something went wrong during the run. Retrying may help.",
+  failAutoRetryNote: "That failure looks temporary — the run is retrying itself once, on the same photo…",
+  failAutoRetried: "Already retried once automatically and it failed again. ",
+  retryRun: "Retry this run",
 
   reportTitle: "Metadata report",
   reportPrimary: "Read metadata & remove it",
