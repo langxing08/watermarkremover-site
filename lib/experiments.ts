@@ -101,6 +101,42 @@ export function experimentVariantTag(assignments: Assignments): string {
   return Object.keys(assignments).sort().map((id) => `${id}:${assignments[id]}`).join(",");
 }
 
+/**
+ * Registered conversion experiments the site is currently measuring. The live
+ * variant assignment itself still comes from lib/site-config.json
+ * "conversion".experiments; this registry records the measurement contract so
+ * readouts (owner-accounts.md) and event names stay consistent across agents.
+ */
+export type ExperimentRegistration = {
+  id: string;
+  step: string;
+  goal: string;
+  readoutDate: string;
+  metrics: string[];
+  eventNames: string[];
+};
+
+export const EXPERIMENT_REGISTRATIONS: ExperimentRegistration[] = [
+  {
+    id: "exp___2026-12-11",
+    step: "tool-result",
+    // Result rate (task_complete / task_start) ≥ 90%; failure rate < 10%
+    // (baseline week of 2026-12-11: 9 results of 13 starts, 30.8% empty).
+    goal: "result-rate >= 0.9, failure-rate < 0.1",
+    readoutDate: "2026-12-18",
+    metrics: [
+      "result-rate (task_complete / task_start)",
+      "failure-reason distribution (task_error props.reason, short site codes)",
+      "retry click rate (tool_job next:\"retry\" / task_error)",
+      "paid-moment exposure impact",
+    ],
+    // Matches lib/analytics.ts: trackTask("start"|"complete"),
+    // trackTaskError(task, reason) — reason is a short site code, never a raw
+    // error — and reportToolJob / reportToolJobNext("retry") for tool_job.
+    eventNames: ["task_start", "task_complete", "task_error", "tool_job"],
+  },
+];
+
 /** Shows each assigned data-variant element of a test and hides the others; tests the visitor is not in keep the control. */
 export function applyExperimentAttributes(root: ParentNode, assignments: Assignments): void {
   root.querySelectorAll<HTMLElement>("[data-experiment][data-variant]").forEach((element) => {
