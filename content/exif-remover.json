@@ -29,7 +29,7 @@
     {
       "id": "why-it-matters",
       "title": "Why people strip EXIF before sharing",
-      "body": "Phone photos carry GPS coordinates by default, so a full-resolution share can give strangers the place the picture was taken at. Timestamps tell a story you may not intend to publish, and software tags reveal which tools edited the file. Stripping EXIF is ordinary hygiene before posting, selling or sending a photo — and it costs nothing here. If the destination is Instagram specifically, [remove watermark for Instagram](/remove-watermark-for-instagram/) covers the posting-side details."
+      "body": "Phone photos carry GPS coordinates by default, so a full-resolution share can give strangers the place the picture was taken at — [what EXIF data is](/what-is-exif-data/) explains each field. Timestamps tell a story you may not intend to publish, and software tags reveal which tools edited the file. Stripping EXIF is ordinary hygiene before posting, selling or sending a photo — and it costs nothing here. If the destination is Instagram specifically, [remove watermark for Instagram](/remove-watermark-for-instagram/) covers the posting-side details."
     }
   ],
   "faq": [
