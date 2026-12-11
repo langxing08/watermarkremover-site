@@ -1,12 +1,22 @@
 // Paid-entry copy for Pro, led by the $6 first month intro offer. Every
 // number is interpolated from site/lib/plans.ts so the wording cannot drift
-// from the prices (restored with the Alternatives CTA work).
+// from the prices. This module is the single source of paid-button copy:
+// every paid CTA surface (plan cards, paywall offers) imports its label from
+// here instead of hand-writing the string.
 
 import { INTRO_OFFER_LABEL, getPlan } from "./plans";
 
 const pro = getPlan("pro");
 
-export const getProCtaLabel = pro.ctaLabel;
+/** What follows the intro month: "then $12/month" — the terms line under a paid button. */
+export const proIntroTerms = `then $${pro.pricePerMonthUsd}/month`;
+
+/** The exact intro-price lead every paid button opens with:
+ *  "Get Pro — $6 first month, then $12/month". */
+export const proIntroCtaLabel = `Get Pro — ${INTRO_OFFER_LABEL}, ${proIntroTerms}`;
+
+/** The Pro paid button's label — the shared intro-price lead. */
+export const getProCtaLabel = proIntroCtaLabel;
 export const getProCtaHref = pro.ctaHref;
 export const proIntroHeadline = `Get Pro — ${INTRO_OFFER_LABEL}`;
 export const proIntroSubline = `First month $${
