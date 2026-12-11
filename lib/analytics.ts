@@ -82,6 +82,33 @@ export function trackPageView(path: string): void {
   report({ name: "page_view", path, at: new Date().toISOString(), props: tags ? { ...props, ...tags } : props });
 }
 
+// The paywall card was seen (conversion funnel, step 1 "measure the truth"):
+// one paywall_shown per surface per page view, reported through the same
+// pipeline as page_view (window.__shipsiteEvents + POST /api/_site/events,
+// which stores it in the shared shipsite_events table). The site is a static
+// export — every navigation is a full page load — so this module-level record
+// lives exactly one page view; it keeps a re-render, a hydration replay or a
+// sheet folding back to its inline card from repeating the event. The surface
+// names where the card stood (the Paywall.tsx moment: "result", "wait",
+// "limit", …); the page's own path rides along as the event's path, so the
+// homepage step reads under path "/".
+const paywallShownSurfaces = new Set<string>();
+
+export function trackPaywallShown(surface: string, props?: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+  const key = surface.trim().toLowerCase().slice(0, 40);
+  if (!key || paywallShownSurfaces.has(key)) return;
+  paywallShownSurfaces.add(key);
+  const base: Record<string, unknown> = { ...props, surface: key };
+  const tags = tagProps();
+  report({
+    name: "paywall_shown",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
 export function trackTask(
   task: string,
   step: "start" | "complete" | "export",
