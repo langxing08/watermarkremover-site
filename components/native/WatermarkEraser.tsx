@@ -17,7 +17,14 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { stashMetadataHandoff } from "../../lib/handoff";
-import { trackTask } from "../../lib/analytics";
+import { trackTask, trackToolOutcome } from "../../lib/analytics";
+import {
+  FAILURE_COPY,
+  TRANSIENT_FAILURE_REASONS,
+  asFailureReason,
+  classifyFailure,
+  type CapabilityFailureReason,
+} from "../../lib/capability-runtime";
 import CompareSlider from "./CompareSlider";
 
 type Phase = "empty" | "editing" | "working" | "done";
@@ -26,6 +33,42 @@ type MaskOp =
   | { kind: "stroke"; erase: boolean; w: number; pts: number[] }
   | { kind: "rect"; x0: number; y0: number; x1: number; y1: number };
 type Region = { x: number; y: number; w: number; h: number };
+
+// A failed run's visible exit (2026-12-11 change: every run ends with a
+// result): the catalogue reason and its reasonKey, whether the automatic
+// retry already ran inside the run, and whether the loaded input is still
+// on screen for the one-click retry.
+type RunFailure = {
+  reason: CapabilityFailureReason;
+  reasonKey: string;
+  retried: boolean;
+  canRetry: boolean;
+};
+
+// The failure card's copy: the catalogue's reasonKey mapped to this site's
+// own words (lib/ui-strings), so every failed run names its cause in place.
+function failureCopy(reason: CapabilityFailureReason, t: UiStrings): string {
+  switch (reason) {
+    case "unsupported-format":
+      return t.failUnsupportedFormat;
+    case "too-large":
+      return t.failTooLarge;
+    case "timeout":
+      return t.failTimeout;
+    case "network":
+      return t.failNetwork;
+    case "provider-error":
+      return t.failProvider;
+    case "model-load":
+      return t.failModelLoad;
+    case "storage-unavailable":
+      return t.failStorage;
+    case "invalid-input":
+      return t.failInvalidInput;
+    default:
+      return t.failUnknown;
+  }
+}
 
 export type ToolExample = {
   src: string;
@@ -226,6 +269,10 @@ export default function WatermarkEraser({
   const [progress, setProgress] = useState<Progress | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [statusBad, setStatusBad] = useState(false);
+  // The failed run's in-place exit: the named reason and the one-click retry
+  // over the input that is still loaded — never a silent stop, never a
+  // cleared canvas (2026-12-11 change).
+  const [failure, setFailure] = useState<RunFailure | null>(null);
   const [provider, setProvider] = useState<string | null>(null);
   const [fileInfo, setFileInfo] = useState<{ name: string; bytes: number } | null>(null);
   const [result, setResult] = useState<{
@@ -725,6 +772,39 @@ export default function WatermarkEraser({
     }
   };
 
+  // Every failed run leaves through here: the catalogue reason lands in the
+  // in-place failure card beside a one-click retry (the loaded photo and its
+  // mask stay untouched), and the failure event carries the reason codes
+  // through the analytics pipeline. Load-time refusals (format, size) pass
+  // canRetry: false — there is no loaded input to re-run.
+  const endRunFailure = useCallback(
+    (
+      reasonInput: CapabilityFailureReason | string,
+      opts: { auto?: boolean; canRetry?: boolean; forceRetryable?: boolean } = {},
+    ) => {
+      const known = asFailureReason(reasonInput);
+      const copy = FAILURE_COPY[known];
+      const inputReady = opts.canRetry !== false;
+      const retryable = opts.forceRetryable === true || copy.retryable;
+      setFailure({
+        reason: known,
+        reasonKey: copy.reasonKey,
+        retried: opts.auto === true,
+        canRetry: inputReady && retryable,
+      });
+      setStatus(null);
+      setStatusBad(true);
+      setProgress(null);
+      trackToolOutcome("erase-watermark", "failure", {
+        reason: known,
+        reasonKey: copy.reasonKey,
+        retry: inputReady && retryable,
+        is_auto_retry: opts.auto === true,
+      });
+    },
+    [],
+  );
+
   const applyImage = useCallback((bitmap: ImageBitmap | HTMLImageElement, name: string, bytes: number) => {
     // a new photo invalidates any fine-result wait from the previous one
     discardFine();
@@ -770,6 +850,7 @@ export default function WatermarkEraser({
     setStatus(null);
     setStatusBad(false);
     setEngineNote(false);
+    setFailure(null);
     console.info(`[erase][timing] apply working=${w}x${h} full=${naturalW}x${naturalH}`);
     requestAnimationFrame(drawView);
   }, [ensureScratch, drawView]);
@@ -782,8 +863,7 @@ export default function WatermarkEraser({
     // accept only what the export side writes
     const okType = /^image\/(png|jpeg|webp|bmp)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name);
     if (!okType) {
-      setStatus(t.errUnsupported);
-      setStatusBad(true);
+      endRunFailure("unsupported-format", { canRetry: false });
       pendingFileRef.current = null;
       return false;
     }
@@ -800,8 +880,7 @@ export default function WatermarkEraser({
       let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
       if (image.width * image.height > MAX_PIXELS) {
         image.close();
-        setStatus(t.errMemory);
-        setStatusBad(true);
+        endRunFailure("too-large", { canRetry: false });
         setPhase("empty");
         pendingFileRef.current = null;
         return false;
@@ -827,13 +906,12 @@ export default function WatermarkEraser({
       pendingFileRef.current = null;
       return true;
     } catch {
-      setStatus(t.errDecode);
-      setStatusBad(true);
+      endRunFailure("unsupported-format", { canRetry: false });
       setPhase("empty");
       pendingFileRef.current = null;
       return false;
     }
-  }, [t, applyImage, commitOp]);
+  }, [applyImage, commitOp, endRunFailure]);
 
   // Bounds of the painted mask — one bounded pass over the mask canvas.
   // Declared before the example loader so the preset-rect guard below can
@@ -864,6 +942,7 @@ export default function WatermarkEraser({
     setStatus(null);
     setStatusBad(false);
     setResult(null);
+    setFailure(null);
     cleanFileRef.current = null;
     setToggleOriginal(false);
     setProgress(null);
@@ -1037,6 +1116,7 @@ export default function WatermarkEraser({
     setStatusBad(false);
     setPhase("done");
     trackTask("erase-watermark", "complete", { mode: "unchanged" });
+    trackToolOutcome("erase-watermark", "result", {});
   }, [fileInfo, t]);
 
   // Tear the engine down so the next attempt starts from a fresh worker: a
@@ -1128,9 +1208,17 @@ export default function WatermarkEraser({
     return planar;
   }, []);
 
-  const run = useCallback(async () => {
+  const run = useCallback(async (opts: { manualRetry?: boolean; autoRetry?: boolean } = {}): Promise<void> => {
     if (!baseRef.current || !imgRef.current.w) return;
-    trackTask("erase-watermark", "start");
+    // An automatic retry continues the same logical run: no second start
+    // event, so the funnel reads one outcome per tool start.
+    if (!opts.autoRetry) trackTask("erase-watermark", "start");
+    const manualRetry = opts.manualRetry === true;
+    const autoRetry = opts.autoRetry === true;
+    // Set when the delivered copy came from the on-device repair pass rather
+    // than the engine: the result event then names what degraded the run.
+    let degradedReason: CapabilityFailureReason | null = null;
+    setFailure(null);
     let bounds = maskBounds();
     if (!bounds) {
       // the press asked for the removal, so try to find the mark first
@@ -1152,6 +1240,9 @@ export default function WatermarkEraser({
     // follows (a cold model load or one inference pass) reports no percent of
     // its own, and without this the first ~10 s had nothing on screen (P10).
     setProgress({ label: t.stagePrepare, percent: 3, stage: "prepare" });
+    // the automatic retry's wait says so: the panel runs on, the quiet line
+    // under the card names the retry while it works
+    if (autoRetry) setStatus(t.failAutoRetryNote);
     const started = performance.now();
     if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
     elapsedTimerRef.current = window.setInterval(() => {
@@ -1285,6 +1376,16 @@ export default function WatermarkEraser({
       setToggleOriginal(false);
       setPhase("done");
       trackTask("erase-watermark", "complete");
+      // The run's outcome event: every run that ends with a copy reports a
+      // result, naming the fallback's reason when the engine pass failed and
+      // the on-device repair delivered the pixels instead.
+      trackToolOutcome("erase-watermark", "result", {
+        ...(degradedReason
+          ? { reason: degradedReason, reasonKey: FAILURE_COPY[degradedReason].reasonKey }
+          : {}),
+        retry: manualRetry,
+        is_auto_retry: autoRetry,
+      });
       drawView();
       console.info(`[erase][timing] previews+export ${Math.round(performance.now() - finishStart)}ms preview=${preview.width}x${preview.height}`);
     };
@@ -1382,6 +1483,7 @@ export default function WatermarkEraser({
         if (output && skippedWork(output, attempt.input, attempt.mask)) {
           console.warn("[erase] engine answered without rebuilding the masked area; repairing in-page");
           setEngineNote(true);
+          degradedReason = "provider-error";
           output = null;
         } else if (output) {
           setEngineNote(false);
@@ -1389,6 +1491,7 @@ export default function WatermarkEraser({
       } catch (attemptError) {
         console.error("[erase] engine attempt failed; rebuilding the engine and repairing in-page:", attemptError);
         setEngineNote(true);
+        degradedReason = "provider-error";
         resetEngine();
       }
       if (!output) {
@@ -1406,13 +1509,11 @@ export default function WatermarkEraser({
       console.info(`[erase][timing] composite ${Math.round(performance.now() - compositeStart)}ms`);
       if (!maskedRegionChanged(preSnap, bounds)) {
         // The marked area did not actually change: never a success caption
-        // over an untouched photo. The mask stays painted and the primary
-        // button is the retry — one press, with the same edit in place.
+        // over an untouched photo. The reason and the retry read in place —
+        // the mask stays painted, so the retry reuses the same edit.
         clearBounds();
         if (elapsedTimerRef.current) window.clearInterval(elapsedTimerRef.current);
-        setProgress(null);
-        setStatus(t.errNoChange);
-        setStatusBad(true);
+        endRunFailure("invalid-input", { auto: autoRetry, forceRetryable: true });
         setPhase("editing");
         drawView();
         return;
@@ -1451,6 +1552,9 @@ export default function WatermarkEraser({
             { x: 0, y: 0, w: imgRef.current.w, h: imgRef.current.h },
             Math.max(imgRef.current.w, imgRef.current.h),
           );
+          // the delivered quick copy came from the repair pass after the
+          // budget ran out: the result event names the budget as the cause
+          degradedReason = timedOutMsg === "engine_load_budget" ? "model-load" : "timeout";
           const output = await repairInPage(crop, (percent) =>
             setProgress((current) => (current ? { ...current, percent: Math.min(94, percent) } : current)),
           );
@@ -1459,10 +1563,8 @@ export default function WatermarkEraser({
           compositeOutput(output, crop);
           if (!maskedRegionChanged(preSnap, savedBounds)) {
             clearBounds();
-            setStatus(t.errNoChange);
-            setStatusBad(true);
+            endRunFailure("invalid-input", { auto: autoRetry, forceRetryable: true });
             setPhase("editing");
-            setProgress(null);
             drawView();
             return;
           }
@@ -1479,12 +1581,29 @@ export default function WatermarkEraser({
         }
       }
       clearBounds();
-      setStatus(t.errInpaint);
-      setStatusBad(true);
+      // The run ends here without a result — never silently: the in-place
+      // card names the catalogue reason and keeps the retry one press away
+      // over the input still on screen. A transient failure (timeout,
+      // network, provider) first retries itself once on the same input.
+      const reason: CapabilityFailureReason = timedOutMsg ? "timeout" : classifyFailure(error);
+      if (!autoRetry && TRANSIENT_FAILURE_REASONS.includes(reason)) {
+        setPhase("editing");
+        setProgress(null);
+        return run({ autoRetry: true });
+      }
       setPhase("editing");
-      setProgress(null);
+      endRunFailure(reason, { auto: autoRetry });
     }
-  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, resetEngine, repairInPage, buildFineInput, snapshotRegion, t, fileInfo, drawView]);
+  }, [maskBounds, commitOp, finishUnchanged, expandRegion, loadModel, ensureWorker, resetEngine, repairInPage, buildFineInput, snapshotRegion, endRunFailure, t, fileInfo, drawView]);
+
+  // The failure card's one-click retry: the same photo and mask, one press,
+  // no re-upload. The press is visitor-initiated, so it counts a start.
+  const retryRun = useCallback(() => {
+    setFailure(null);
+    setStatus(null);
+    setStatusBad(false);
+    void run({ manualRetry: true });
+  }, [run]);
 
   // the one primary, in every phase: no photo yet -> open the picker; a photo
   // still decoding -> finish loading it; editing -> run the eraser
@@ -1837,6 +1956,7 @@ export default function WatermarkEraser({
     setStatus(null);
     setStatusBad(false);
     setEngineNote(false);
+    setFailure(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     pendingFileRef.current = null;
     // hosted: the host owns the shared file, so Start over empties the other
@@ -1899,6 +2019,26 @@ export default function WatermarkEraser({
   const showOriginal = toggleOriginal && phase === "done";
   const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
   const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
+  // The failed run's in-place card: the reason copy mapped from the
+  // catalogue's reasonKey, and the one-click retry when the input is still
+  // loaded. It renders inside the loop — under the primary in the editor,
+  // under the dropzone before any input exists — never as a silent stop.
+  const failureCard = failure ? (
+    <div className="failure-card" role="alert" data-tool-error="true" data-failure-reason={failure.reason}>
+      <p className="failure-title">{t.failTitle}</p>
+      <p className="failure-reason">
+        {failure.retried ? t.failAutoRetried : null}
+        {failureCopy(failure.reason, t)}
+      </p>
+      {failure.canRetry && (
+        <div className="failure-actions">
+          <button type="button" className="btn-outline" data-tool-retry="true" onClick={retryRun}>
+            {t.retryRun}
+          </button>
+        </div>
+      )}
+    </div>
+  ) : null;
 
   // The primary button and the privacy note sit inside the dropzone, where
   // the visitor decides to hand over a photo — one bounded card, one picker.
@@ -1972,6 +2112,7 @@ export default function WatermarkEraser({
               <path d="M4 21 C14 8 24 6 30 10 C36 14 44 12 52 6" fill="none" stroke="#f0b429" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </label>
+          {failureCard}
         </div>
       )}
 
@@ -1999,6 +2140,7 @@ export default function WatermarkEraser({
               {primaryLabel}
             </button>
           </div>
+          {failureCard}
           {/* editing keeps the mask canvas; working hides it — the progress
               panel takes its place directly under the start button, inside
               the first screen's fold (route-1 progress-feedback: the wait

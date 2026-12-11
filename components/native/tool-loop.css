@@ -388,3 +388,45 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---- in-place run failure (2026-12-11) -----------------------------------
+   Every failed run keeps the loaded photo and mask and reads its named
+   reason here — where the result would be — with the one-click retry beside
+   it, instead of dying in the quiet status line at the card's foot. Same
+   bounded block shape as the refine strip: the grid stacks on phones, the
+   reason line wraps, and the actions flex-wrap, so the retry stays one
+   thumb-reachable press on mobile and one click on desktop. */
+
+.toolcard .failure-card,
+.tool-surface .failure-card {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line, #3a4150);
+  border-left: 3px solid #e5484d;
+  border-radius: var(--radius, 10px);
+  background: var(--surface, #1e222a);
+}
+
+.toolcard .failure-card .failure-title,
+.tool-surface .failure-card .failure-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.toolcard .failure-card .failure-reason,
+.tool-surface .failure-card .failure-reason {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-quiet, #9aa6b2);
+  overflow-wrap: break-word;
+}
+
+.toolcard .failure-card .failure-actions,
+.tool-surface .failure-card .failure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
