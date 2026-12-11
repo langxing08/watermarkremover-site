@@ -15,8 +15,48 @@ import { ensureEventsTable, json, randomHex, rateLimit, visitorKey } from "./uti
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// The failure vocabulary every /api answer exits through, mirroring
+// CapabilityFailureReason in lib/capability-runtime.ts: an enumerable
+// reason, a short user-readable message and whether a retry makes sense,
+// carried alongside the legacy error code and detail existing callers
+// already read (those stay byte-identical).
+const FAILURE_REASONS = {
+  "unsupported-format": { message: "That format isn't supported. Choose a PNG, JPEG, WebP or BMP photo (HEIC works too).", retryable: false },
+  "too-large": { message: "This photo is larger than the browser can hold. Try a version under 80 MP.", retryable: false },
+  timeout: { message: "The run took too long and was stopped. Retrying may get it through.", retryable: true },
+  network: { message: "The connection dropped. Check the network, then retry.", retryable: true },
+  "provider-error": { message: "A processing step failed on the provider side. Retrying usually clears it.", retryable: true },
+  "model-load": { message: "The on-device model could not load. Retrying usually clears it.", retryable: true },
+  "storage-unavailable": { message: "Storage wasn't ready, so the outcome could not be kept. Trying again usually works.", retryable: true },
+  "invalid-input": { message: "Something in the input is missing or malformed.", retryable: false },
+  "no-input": { message: "Add the input this tool needs, then run it again.", retryable: false },
+  "rate-limited": { message: "Too many tries just now. Wait a little, then retry.", retryable: false },
+  "not-found": { message: "Nothing answers at this address.", retryable: false },
+  "method-not-allowed": { message: "This endpoint needs a different request method.", retryable: false },
+  "db-missing": { message: "The database isn't connected yet.", retryable: false },
+  "internal-error": { message: "Something failed on the server. Retrying usually works.", retryable: true },
+  unknown: { message: "Something went wrong. Retrying may help.", retryable: true },
+};
+
+// Builds a failure answer: the structured reason/reasonKey/retryable fields
+// are added, the legacy error code and detail are preserved verbatim.
+function failureJson(reason, { status = 500, error, detail } = {}) {
+  const known = Object.hasOwn(FAILURE_REASONS, reason) ? reason : "unknown";
+  const meta = FAILURE_REASONS[known];
+  return json(
+    {
+      error: error ?? known,
+      reason: known,
+      reasonKey: `failure.${known}`,
+      retryable: meta.retryable,
+      detail: detail ?? meta.message,
+    },
+    status,
+  );
+}
+
 function dbMissing() {
-  return json({ error: "db_not_configured", detail: "the site's D1 database is not bound yet" }, 503);
+  return failureJson("db-missing", { status: 503, error: "db_not_configured", detail: "the site's D1 database is not bound yet" });
 }
 
 export async function handleApiRequest(request, env, url) {
@@ -25,11 +65,11 @@ export async function handleApiRequest(request, env, url) {
     switch (path) {
       case "/api/_site/contact": return await contactRoute(request, env);
       case "/api/_site/events": return await eventsRoute(request, env);
-      default: return json({ error: "not_found", detail: `no route for ${path}` }, 404);
+      default: return failureJson("not-found", { status: 404, error: "not_found", detail: `no route for ${path}` });
     }
   } catch (error) {
     console.error(`api_error:${path}: ${error?.stack ?? error}`);
-    return json({ error: "internal_error", detail: "the request failed; try again" }, 500);
+    return failureJson("internal-error", { status: 500, error: "internal_error", detail: "the request failed; try again" });
   }
 }
 
@@ -37,7 +77,7 @@ export async function handleApiRequest(request, env, url) {
 
 async function contactRoute(request, env) {
   if (!env.DB) return dbMissing();
-  if (request.method !== "POST") return json({ error: "method_not_allowed", detail: "POST required" }, 405);
+  if (request.method !== "POST") return failureJson("method-not-allowed", { status: 405, error: "method_not_allowed", detail: "POST required" });
   // The rate-limit guard runs before the handler answers, so a store hiccup
   // here surfaced as a 500 handler_error (QA, deployed preview). The guard
   // is best-effort: if its store fails, the route still answers its
@@ -49,7 +89,7 @@ async function contactRoute(request, env) {
     console.error(`rate_limit_store_failed:contact: ${error?.message ?? error}`);
   }
   if (!allowed) {
-    return json({ error: "rate_limited", detail: "too many messages from one visitor this hour; try again later" }, 429);
+    return failureJson("rate-limited", { status: 429, error: "rate_limited", detail: "too many messages from one visitor this hour; try again later" });
   }
   let body = null;
   try { body = await request.json(); } catch { /* handled below */ }
@@ -57,7 +97,7 @@ async function contactRoute(request, env) {
   const email = String(body?.email ?? "").trim();
   const message = String(body?.message ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 1 || message.length > 4000) {
-    return json({ error: "invalid_input", detail: "an email address and a message of up to 4000 characters are required" }, 400);
+    return failureJson("invalid-input", { status: 400, error: "invalid_input", detail: "an email address and a message of up to 4000 characters are required" });
   }
   // The page the form was submitted from (literal same-site path), so the
   // owner's inbox record says where the message came from.
@@ -89,7 +129,7 @@ async function contactRoute(request, env) {
         .run();
     } catch (fallbackError) {
       console.error(`contact_store_failed: ${fallbackError?.message ?? fallbackError} (after ${error?.message ?? error})`);
-      return json({ error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" }, 503);
+      return failureJson("storage-unavailable", { status: 503, error: "storage_unavailable", detail: "the message could not be stored; the site's database is not ready — nothing was lost, please try again" });
     }
   }
   return json({ ok: true });
@@ -99,15 +139,15 @@ async function contactRoute(request, env) {
 
 async function eventsRoute(request, env) {
   if (!env.DB) return dbMissing();
-  if (request.method !== "POST") return json({ error: "method_not_allowed", detail: "POST required" }, 405);
+  if (request.method !== "POST") return failureJson("method-not-allowed", { status: 405, error: "method_not_allowed", detail: "POST required" });
   if (!(await rateLimit(env, "events", await visitorKey(request), 300, 60 * 60 * 1000))) {
-    return json({ error: "rate_limited", detail: "too many events from one visitor this hour" }, 429);
+    return failureJson("rate-limited", { status: 429, error: "rate_limited", detail: "too many events from one visitor this hour" });
   }
   let body = null;
   try { body = await request.json(); } catch { /* handled below */ }
   const name = String(body?.name ?? "");
   if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) {
-    return json({ error: "invalid_event", detail: "event name must be snake_case, 2-40 characters" }, 400);
+    return failureJson("invalid-input", { status: 400, error: "invalid_event", detail: "event name must be snake_case, 2-40 characters" });
   }
   let path = String(body?.path ?? "/");
   if (!path.startsWith("/") || path.length > 200) path = "/";
@@ -135,11 +175,11 @@ async function eventsRoute(request, env) {
         return json({ ok: true });
       } catch (retryError) {
         console.error(`event_store_failed_after_schema: ${retryError?.message ?? retryError}`);
-        return json({ error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" }, 503);
+        return failureJson("storage-unavailable", { status: 503, error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" });
       }
     }
     console.error(`event_store_failed: ${error?.message ?? error}`);
-    return json({ error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" }, 503);
+    return failureJson("storage-unavailable", { status: 503, error: "storage_unavailable", detail: "the event could not be stored; the site's database is not ready" });
   }
   // Occasional housekeeping: events older than 90 days are deleted, expired
   // sessions go with them. The sessions table only fills again if sign-in
