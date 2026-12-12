@@ -102,46 +102,23 @@ export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
 
-// - Once the site serves its own domain, its workers.dev address must not
-//   become a second, permanent copy of the site: every request that arrives
-//   on the workers.dev host moves once, permanently, to the same path and
-//   query on NEXT_PUBLIC_SITE_URL. Production only — the preview and the dev
-//   Worker keep answering their own workers.dev address directly, and the
-//   domain host itself is never redirected. GET and HEAD move with 301 like
-//   the http redirect does; any other method keeps its method and body with
-//   308. Local and IP hosts never match (only *.workers.dev does).
-//
-//   The environment label alone cannot carry "production only": a preview
-//   deployment runs with SHIPSITE_ENVIRONMENT "production" as well (its
-//   vars come from the top-level config), while its canonical
-//   NEXT_PUBLIC_SITE_URL is a *.shipsite-preview.dev address. Keying the
-//   redirect on that URL answered every page on the preview alias with a
-//   301 to another host, so no page ever loaded (change_redirect_loop,
-//   deploy gate, 2026-12-11). The target has to prove the premise instead:
-//   only the site's own custom domain may be a redirect destination, and
-//   any other target keeps this deployment's alias serving pages directly.
-export function domainRedirectFor(requestUrl, env) {
-  if (env?.SHIPSITE_ENVIRONMENT !== "production") return null;
-  const target = String(env.NEXT_PUBLIC_SITE_URL ?? "");
-  if (!target) return null;
-  let url, targetUrl;
-  try { url = new URL(requestUrl); targetUrl = new URL(target); } catch { return null; }
-  if (targetUrl.protocol !== "https:") return null;
-  const host = url.hostname.toLowerCase();
-  const targetHost = targetUrl.hostname.toLowerCase();
-  if (host === targetHost) return null;
-  if (!(host === "workers.dev" || host.endsWith(".workers.dev"))) return null;
-  // Only the site's own domain may be the redirect's destination: a
-  // workers.dev or *.shipsite-preview.dev NEXT_PUBLIC_SITE_URL marks a
-  // preview (or alias-only) deployment, and its alias must answer with
-  // pages, never a 301 to that host.
-  if (targetHost === "workers.dev" || targetHost.endsWith(".workers.dev")) return null;
-  if (targetHost === "shipsite-preview.dev" || targetHost.endsWith(".shipsite-preview.dev")) return null;
-  // new URL("//host/path") reads the path as protocol-relative and would
-  // redirect off-site: collapse any leading double slashes first.
-  const safePath = url.pathname.replace(/^\/{2,}/, "/");
-  return targetUrl.origin + safePath + url.search;
-}
+// - A *.workers.dev host must always answer with pages, never a 301 to the
+//   site's domain. Every deployment of this site runs on a *.workers.dev
+//   host — the go-live worker, a version preview, the dev Worker — and a
+//   version preview runs the [env.production] vars (SHIPSITE_ENVIRONMENT
+//   "production", NEXT_PUBLIC_SITE_URL https://watermarkrm.com), exactly
+//   what the live deploy runs. Nothing in the request or the environment
+//   can tell a preview alias apart from the live worker's own workers.dev
+//   alias, so no check on the environment label or on the redirect target
+//   makes a workers.dev→domain redirect safe to write here: every variant
+//   answered the preview alias's pages with a 301 off the host, and no
+//   page ever loaded (change_redirect_loop, deploy gate, 2026-12-11).
+//   Workers' static assets and Pages alike give no setting that turns such
+//   an alias redirect off, so the fix lives in this code: the redirect is
+//   not taken at all, and the workers.dev host serves pages directly. The
+//   domain stays the one canonical copy regardless — every page's
+//   canonical and og:url plus robots.txt and the sitemap already name
+//   NEXT_PUBLIC_SITE_URL, so crawlers consolidate the alias into it.
 
 // - Next's hashed build output (/_next/static/), and the platform files
 //   emit-static-assets.mjs names by their hash (/__shipsite/static/), never
@@ -160,10 +137,6 @@ export default {
       const redirectHeaders = { Location: secureUrl, "Cache-Control": "public, max-age=3600" };
       if (env.SHIPSITE_ENVIRONMENT === "preview") redirectHeaders["X-Robots-Tag"] = "noindex, nofollow";
       return new Response(null, { status: httpsRedirectStatus(request.method), headers: redirectHeaders });
-    }
-    const domainUrl = domainRedirectFor(request.url, env);
-    if (domainUrl) {
-      return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: domainUrl, "Cache-Control": "public, max-age=3600" } });
     }
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
