@@ -3,7 +3,7 @@
     "/images/about-workspace.png",
     "/images/compare-reading.png",
     "/images/gallery-desk.png",
-    "/images/gallery-prints.png",
+    "/images/gallery-print-shop.png",
     "/images/how-inpainting.png",
     "/images/use-case-photo.png",
     "/images/vision-manifest.json",
@@ -21,5 +21,38 @@
     "/images/exif-fields-diagram.png",
     "/images/clean-copy-pipeline-diagram.png"
   ],
-  "missing": []
+  "missing": [],
+  "licence": {
+    "/images/gallery-prints.png": {
+      "status": "blocked",
+      "usage": "not-allowed",
+      "allowed": false,
+      "licence": "unknown",
+      "reason": "Origin unverifiable; EXIF metadata carries All rights reserved. Licence-unknown files must not be used on the site.",
+      "blockedDerivedVariants": [
+        "/images/derived/gallery-prints.w480.avif",
+        "/images/derived/gallery-prints.w960.avif",
+        "/images/derived/gallery-prints.w480.webp",
+        "/images/derived/gallery-prints.w960.webp"
+      ],
+      "note": "File stays on disk for archival only; see docs/image-provenance.md. Never reference it from a page, manifest or og:image."
+    },
+    "/images/gallery-print-shop.png": {
+      "status": "allowed",
+      "allowed": true,
+      "licence": "CC BY-SA 4.0",
+      "author": "Smokeonthewater (own work)",
+      "source": "Wikimedia Commons",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg",
+      "attribution": "Photo: Smokeonthewater, Wikimedia Commons, CC BY-SA 4.0",
+      "licensedDerivedVariants": [
+        "/images/derived/gallery-print-shop.w480.avif",
+        "/images/derived/gallery-print-shop.w960.avif",
+        "/images/derived/gallery-print-shop.w1440.avif",
+        "/images/derived/gallery-print-shop.w480.webp",
+        "/images/derived/gallery-print-shop.w960.webp",
+        "/images/derived/gallery-print-shop.w1440.webp"
+      ]
+    }
+  }
 }

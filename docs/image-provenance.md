@@ -2,27 +2,47 @@
 
 Where every photo this site ships comes from, under which licence, and whether
 a machine or a human made it. Kept in step with the machine-readable records in
-`lib/site-config.json` (asset plan) and `public/images/vision-manifest.json`.
+`lib/site-config.json` (asset plan), `asset-manifest.json` (per-file licence
+and blocked-status records) and `public/images/vision-manifest.json`.
 
 ## Use-case card images (home page, `#use-cases`)
 
-### `/images/gallery-print-shop.png` — retired from the card, licence record kept
+### `/images/gallery-print-shop.png` — card 4 photo (CC BY-SA 4.0, Smokeonthewater)
 
 - **Source:** [File:HP Latex 3800 Jumbo Printer.jpg](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg) ([direct](https://commons.wikimedia.org/w/index.php?curid=76365268)), Wikimedia Commons.
 - **Author:** Smokeonthewater (own work).
 - **Licence:** CC BY-SA 4.0 — commercial use allowed with attribution (recorded
-  in `lib/site-config.json`, asset `/images/gallery-print-shop.png`) and
-  share-alike for the image file itself.
+  in `lib/site-config.json`, asset `/images/gallery-print-shop.png`, and in the
+  `asset-manifest.json` licence records) and share-alike for the image file
+  itself.
 - **AI-generated?** No — a real photograph of an HP Latex printer in a print
   production hall.
-- **Used as:** cropped to 3:2 (1880×1253), card 4 ("print / client handoff")
-  until the 2026-12 repair. Card 4 now carries an original inline SVG
-  illustration drawn for the site (`PrintShopArt` in
-  `components/native/HomePage.tsx`, styled by `.case-media-art` in
-  `app/globals.css`) — same media box, corner radius and amber palette as the
-  photo cards, so no external credit is required and the page no longer shows
-  this photograph. The file and its derived variants stay in
-  `public/images/` under this licence record.
+- **Used as:** cropped to 3:2 (1880×1253), card 4 ("print / client handoff") on
+  the home page. The 2026-12 regression briefly swapped the card to the
+  licence-unknown `/images/gallery-prints.png` (below) and dropped the
+  attribution line; the compliance repair puts this photograph back on the card
+  with the attribution line restored underneath it (links to Smokeonthewater
+  and Wikimedia Commons), and the `credit` record in
+  `components/native/HomePage.tsx` points at this source. The file and its
+  derived variants stay in `public/images/` under this licence record.
+
+### `/images/gallery-prints.png` — blocked: licence unknown, must not be used
+
+- **Status: not allowed on the site.** No verifiable origin could be
+  established for this picture — it matches no free-licence catalogue entry and
+  its EXIF metadata carries "All rights reserved". A licence-unknown image must
+  not ship, with or without attribution. `asset-manifest.json` records the file
+  as `status: "blocked"`, `usage: "not-allowed"`, `licence: "unknown"`, and the
+  block covers its derived variants too
+  (`/images/derived/gallery-prints.w480.avif`, `.w960.avif`, `.w480.webp`,
+  `.w960.webp`).
+- **History:** during the 2026-12 regression it replaced the properly licensed
+  printer photo on Deliverables card 4 of the home page — and shipped without
+  any attribution line. The compliance repair takes it off the card again;
+  card 4 is back on `/images/gallery-print-shop.png` (above).
+- **The file itself** stays in `public/images/` untouched, archival only: do
+  not reference it from any page, image manifest, share card or og:image, and
+  do not ship or rebuild its derivatives.
 
 ### `/images/gallery-ai-tag.png` — replaced in the 2026-12-05 repair
 
