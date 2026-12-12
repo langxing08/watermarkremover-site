@@ -110,6 +110,16 @@ export function permanentRedirectStatus(status) {
 //   domain host itself is never redirected. GET and HEAD move with 301 like
 //   the http redirect does; any other method keeps its method and body with
 //   308. Local and IP hosts never match (only *.workers.dev does).
+//
+//   The environment label alone cannot carry "production only": a preview
+//   deployment runs with SHIPSITE_ENVIRONMENT "production" as well (its
+//   vars come from the top-level config), while its canonical
+//   NEXT_PUBLIC_SITE_URL is a *.shipsite-preview.dev address. Keying the
+//   redirect on that URL answered every page on the preview alias with a
+//   301 to another host, so no page ever loaded (change_redirect_loop,
+//   deploy gate, 2026-12-11). The target has to prove the premise instead:
+//   only the site's own custom domain may be a redirect destination, and
+//   any other target keeps this deployment's alias serving pages directly.
 export function domainRedirectFor(requestUrl, env) {
   if (env?.SHIPSITE_ENVIRONMENT !== "production") return null;
   const target = String(env.NEXT_PUBLIC_SITE_URL ?? "");
@@ -121,7 +131,12 @@ export function domainRedirectFor(requestUrl, env) {
   const targetHost = targetUrl.hostname.toLowerCase();
   if (host === targetHost) return null;
   if (!(host === "workers.dev" || host.endsWith(".workers.dev"))) return null;
+  // Only the site's own domain may be the redirect's destination: a
+  // workers.dev or *.shipsite-preview.dev NEXT_PUBLIC_SITE_URL marks a
+  // preview (or alias-only) deployment, and its alias must answer with
+  // pages, never a 301 to that host.
   if (targetHost === "workers.dev" || targetHost.endsWith(".workers.dev")) return null;
+  if (targetHost === "shipsite-preview.dev" || targetHost.endsWith(".shipsite-preview.dev")) return null;
   // new URL("//host/path") reads the path as protocol-relative and would
   // redirect off-site: collapse any leading double slashes first.
   const safePath = url.pathname.replace(/^\/{2,}/, "/");
