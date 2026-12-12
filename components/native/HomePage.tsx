@@ -9,17 +9,39 @@ import HomeToolCard from "./HomeToolCard";
 import HomeSampleCompare from "./HomeSampleCompare";
 import { Md } from "./md";
 import { eraseExamples } from "../../lib/examples";
+import { imageDerivatives } from "../../lib/images";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
 
 // Card images align positionally with the use-cases items in content/home.json:
 // each card's photo, lead (figcaption), title and body must tell the same story.
-const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
+// Only photos with a licence record in docs/image-provenance.md may sit here;
+// a card whose photo is a CC-licensed Commons image carries that record in its
+// credit object, and the renderer prints it as real attribution links.
+const caseMedia: ({
+  src: string;
+  alt: string;
+  caption: string;
+  credit?: {
+    author: { label: string; href: string };
+    source: { label: string; href: string };
+    licence: string;
+  };
+} | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
   { src: "/images/gallery-ai-tag.png", alt: "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
-  { src: "/images/gallery-prints.png", alt: "Photographic prints laid out on a studio table", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
+  {
+    src: "/images/gallery-print-shop.png",
+    alt: "A wide-format HP Latex printer standing in a print production hall",
+    caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk.",
+    credit: {
+      author: { label: "Smokeonthewater", href: "https://commons.wikimedia.org/wiki/User:Smokeonthewater" },
+      source: { label: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg" },
+      licence: "CC BY-SA 4.0",
+    },
+  },
 ];
 
 export default function HomePage({ route, content, config }: NativeRouteProps) {
@@ -102,28 +124,59 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                   {s.body && <Md text={s.body} className="body-md" />}
                 </div>
                 <div className="cases">
-                  {s.items?.map((it, i) => (
-                    <div className="case" key={it.title ?? i}>
-                      {caseMedia[i] ? (
-                        <figure className="case-media">
-                          <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
-                          <figcaption>{caseMedia[i]!.caption}</figcaption>
-                        </figure>
-                      ) : (
-                        /* no photo for this card: one inline single-stroke icon
-                           in the site's amber — no raster assets */
-                        <figure className="case-media case-media-fallback" aria-hidden="true">
-                          <svg viewBox="0 0 64 48" focusable="false">
-                            <rect x="4" y="4" width="40" height="30" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
-                            <rect x="20" y="13" width="40" height="31" rx="3" fill="var(--surface-2)" stroke="currentColor" strokeWidth="2.5" />
-                            <path d="M27 37l7-7 5 4 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        </figure>
-                      )}
-                      <h3>{it.title}</h3>
-                      <Md text={it.body} />
-                    </div>
-                  ))}
+                  {s.items?.map((it, i) => {
+                    const media = caseMedia[i] ?? null;
+                    const derived = media ? imageDerivatives(media.src) : null;
+                    return (
+                      <div className="case" key={it.title ?? i}>
+                        {media ? (
+                          <figure className="case-media">
+                            {derived ? (
+                              /* the prebuild's avif/webp variants from
+                                 lib/image-manifest.json, original as fallback */
+                              <picture>
+                                {derived.sources.map((source) => (
+                                  <source key={source.type} type={source.type} srcSet={source.srcSet} />
+                                ))}
+                                <img src={media.src} alt={media.alt} loading="lazy" />
+                              </picture>
+                            ) : (
+                              <img src={media.src} alt={media.alt} loading="lazy" />
+                            )}
+                            <figcaption>{media.caption}</figcaption>
+                          </figure>
+                        ) : (
+                          /* no photo for this card: one inline single-stroke icon
+                             in the site's amber — no raster assets */
+                          <figure className="case-media case-media-fallback" aria-hidden="true">
+                            <svg viewBox="0 0 64 48" focusable="false">
+                              <rect x="4" y="4" width="40" height="30" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                              <rect x="20" y="13" width="40" height="31" rx="3" fill="var(--surface-2)" stroke="currentColor" strokeWidth="2.5" />
+                              <path d="M27 37l7-7 5 4 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </figure>
+                        )}
+                        {media?.credit ? (
+                          <p className="case-media-credit">
+                            <small>
+                              Photo: {" "}
+                              <a href={media.credit.author.href} target="_blank" rel="noopener noreferrer">
+                                {media.credit.author.label}
+                              </a>
+                              {" · "}
+                              <a href={media.credit.source.href} target="_blank" rel="noopener noreferrer">
+                                {media.credit.source.label}
+                              </a>
+                              {" · "}
+                              {media.credit.licence}
+                            </small>
+                          </p>
+                        ) : null}
+                        <h3>{it.title}</h3>
+                        <Md text={it.body} />
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             );
