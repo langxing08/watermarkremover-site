@@ -19,7 +19,7 @@
     {
       "id": "who-can-detect",
       "title": "Who can actually detect SynthID",
-      "body": "The detectors are Google's. Gemini, Search and Chrome can check an upload for a SynthID mark, and Google runs the SynthID Detector portal for verification across images, audio, text and video ([DeepMind's SynthID page](https://deepmind.google/technologies/synthid/)). Detection and removal are separate problems: a checker only reads the mark — what a tool can honestly do about it is the [SynthID remover guide](/synthid-remover/)."
+      "body": "The detectors are Google's. Gemini, Search and Chrome can check an upload for a SynthID mark, and Google runs the SynthID Detector portal for verification across images, audio, text and video ([DeepMind's SynthID page](https://deepmind.google/technologies/synthid/)). If you are new to the topic, [what is SynthID](/what-is-synthid/) covers the watermark itself. Detection and removal are separate problems: a checker only reads the mark — what a tool can honestly do about it is the [SynthID remover guide](/synthid-remover/)."
     },
     {
       "id": "how-to-check",
