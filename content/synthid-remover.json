@@ -19,7 +19,7 @@
     {
       "id": "what-synthid-is",
       "title": "What SynthID is",
-      "body": "Google describes SynthID as a watermarking tool for AI-generated images, audio, text and video. On images it is applied the moment content is generated, it does not change the picture's quality, and it is designed to stand up to edits like cropping, adding filters, or lossy compression. Detection is separate: Gemini, Search and Chrome can check an upload for a SynthID mark, and Google runs a SynthID Detector portal for verification. ([Google DeepMind, SynthID](https://deepmind.google/technologies/synthid/))"
+      "body": "Google describes SynthID as a watermarking tool for AI-generated images, audio, text and video. On images it is applied the moment content is generated, it does not change the picture's quality, and it is designed to stand up to edits like cropping, adding filters, or lossy compression. Detection is separate: Gemini, Search and Chrome can check an upload for a SynthID mark, and Google runs a SynthID Detector portal for verification. ([Google DeepMind, SynthID](https://deepmind.google/technologies/synthid/)) For the fuller background — how the mark is applied and why it survives edits — see [what is SynthID](/what-is-synthid/)."
     },
     {
       "id": "what-works",
