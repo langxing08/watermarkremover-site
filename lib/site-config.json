@@ -1162,6 +1162,33 @@
       "lastModified": "2026-12-12"
     },
     {
+      "path": "/remove-watermark-for-shopify/",
+      "contentKey": "remove-watermark-for-shopify",
+      "title": "Remove Watermark for Shopify — Free, Runs in Your Browser",
+      "description": "Remove a supplier watermark from a product photo before it goes live on Shopify: erase visible marks and strip EXIF metadata in your browser, no sign-up, and export the clean copy at the photo's original resolution.",
+      "index": true,
+      "canonical": "/remove-watermark-for-shopify/",
+      "navLabel": "Shopify watermark",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
       "path": "/how-to-remove-watermark-from-photo/",
       "contentKey": "how-to-remove-watermark-from-photo",
       "title": "How to Remove Watermark from Photo — Free, In Your Browser",
