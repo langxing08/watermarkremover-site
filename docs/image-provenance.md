@@ -6,7 +6,7 @@ a machine or a human made it. Kept in step with the machine-readable records in
 
 ## Use-case card images (home page, `#use-cases`)
 
-### `/images/gallery-print-shop.png` — retired from the card, licence record kept
+### `/images/gallery-print-shop.png` — HP Latex printer photo, CC BY-SA 4.0
 
 - **Source:** [File:HP Latex 3800 Jumbo Printer.jpg](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg) ([direct](https://commons.wikimedia.org/w/index.php?curid=76365268)), Wikimedia Commons.
 - **Author:** Smokeonthewater (own work).
@@ -15,14 +15,26 @@ a machine or a human made it. Kept in step with the machine-readable records in
   share-alike for the image file itself.
 - **AI-generated?** No — a real photograph of an HP Latex printer in a print
   production hall.
-- **Used as:** cropped to 3:2 (1880×1253), card 4 ("print / client handoff")
-  until the 2026-12 repair. Card 4 now carries an original inline SVG
-  illustration drawn for the site (`PrintShopArt` in
-  `components/native/HomePage.tsx`, styled by `.case-media-art` in
-  `app/globals.css`) — same media box, corner radius and amber palette as the
-  photo cards, so no external credit is required and the page no longer shows
-  this photograph. The file and its derived variants stay in
-  `public/images/` under this licence record.
+- **Used as:** cropped to 3:2 (1880×1253), card 4 ("Deliverables that need
+  full quality" / "print / client handoff") on the home page. The card shows
+  the photograph with an attribution line beneath it crediting
+  [Smokeonthewater](https://commons.wikimedia.org/wiki/User:Smokeonthewater)
+  on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg),
+  CC BY-SA 4.0 — the credit points to this photograph's own source. The file
+  and its derived variants stay in `public/images/` under this licence record.
+
+### `/images/gallery-prints.png` — licence unknown, do not use
+
+- **Source:** unknown. The owner hash-checked the file against the usual
+  free-licence records and found no matching source; its EXIF carries an
+  "All rights reserved" marker, and no attribution line can be reproduced
+  for it.
+- **Licence:** unverified — treat as all rights reserved.
+- **Do not use:** this file must not appear on any page (including the home
+  Deliverables card 4) and neither may its derived variants under
+  `public/images/derived/`, until a licence record exists. Removed from the
+  home page's Deliverables card in the 2026-12 repair and replaced by
+  `/images/gallery-print-shop.png` (above).
 
 ### `/images/gallery-ai-tag.png` — replaced in the 2026-12-05 repair
 
