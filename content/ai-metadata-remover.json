@@ -1,6 +1,6 @@
 {
-  "title": "AI Metadata Remover — Clear AI Tags From Images, Free",
-  "description": "See and remove the AI metadata an image carries — C2PA content credentials, IPTC digital-source tags, XMP — right in your browser, free, with the pixels untouched.",
+  "title": "AI Metadata Remover — Strip AI Tags & EXIF from Photos",
+  "description": "Remove AI metadata and EXIF data from photos online. Check what AI tags your file carries, clean them, and download the clean image — free.",
   "h1": "AI metadata remover",
   "heroText": "AI tools leave traces in the file even when the picture looks ordinary: C2PA content credentials written by Firefly or ChatGPT, IPTC digital-source tags, XMP notes from an AI edit. This remover lists every AI-related tag it finds and exports a clean copy without them — on your device, free, pixels untouched.",
   "ctas": [
