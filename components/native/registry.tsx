@@ -75,6 +75,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/remove-watermark-bulk/": GuidePage,
   "/remove-watermark-for-etsy/": EraseVariantPage,
   "/remove-watermark-for-instagram/": EraseVariantPage,
+  "/remove-watermark-for-shopify/": EraseVariantPage,
   "/remove-synthid-watermark/": SynthidRemoverPage,
   "/synthid-detection-checker/": GuidePage,
   "/synthid-remover/": SynthidRemoverPage,
