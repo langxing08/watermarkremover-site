@@ -4,6 +4,7 @@
 // own page /remove-metadata-from-photo/, reached from the quiet entry line
 // under the card and from the eraser's cleared-copy hand-off).
 
+import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import HomeToolCard from "./HomeToolCard";
 import HomeSampleCompare from "./HomeSampleCompare";
@@ -15,11 +16,24 @@ import type { NativeRouteProps } from "./registry";
 
 // Card images align positionally with the use-cases items in content/home.json:
 // each card's photo, lead (figcaption), title and body must tell the same story.
-const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
+const caseMedia: ({ src: string; alt: string; caption: ReactNode } | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
   { src: "/images/gallery-ai-tag.png", alt: "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
-  { src: "/images/gallery-prints.png", alt: "Photographic prints laid out on a studio table", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
+  {
+    src: "/images/gallery-print-shop.png",
+    alt: "An HP Latex large-format printer running in a print production hall",
+    caption: (
+      <>
+        A large print or a client handoff needs every pixel, so clear the mark
+        before the file leaves your desk. Photo:{" "}
+        <a href="https://commons.wikimedia.org/wiki/User:Smokeonthewater">Smokeonthewater</a>{" "}
+        on{" "}
+        <a href="https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg">Wikimedia Commons</a>,
+        CC BY-SA 4.0.
+      </>
+    ),
+  },
 ];
 
 export default function HomePage({ route, content, config }: NativeRouteProps) {
