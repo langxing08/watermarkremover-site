@@ -5,12 +5,17 @@
   "description": "Remove a supplier watermark from a product photo before it goes live on Shopify: erase visible marks and strip EXIF metadata in your browser, no sign-up, and export the clean copy at the photo's original resolution.",
   "h1": "Remove Watermark for Shopify",
   "heroText": "A supplier photo with a trial stamp or draft logo still on it can stall a product launch — and a file carrying GPS and camera metadata hands every platform extra signals it does not need. The free tool at the top of this page removes the watermark traces you can act on before the image goes into your Shopify media library: auto-detect finds most corner badges and stamps, a brush masks an awkward one precisely, and an inpainting model running on your device rebuilds the area — no sign-up, nothing uploads, and the clean copy exports at the photo's full original resolution in seconds.",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "ctas": [
     {
       "label": "Clean a product photo now",
       "href": "#tool",
       "primary": true
+    },
+    {
+      "label": "Open the main watermark remover",
+      "href": "/",
+      "primary": false
     },
     {
       "label": "See how to strip metadata too",
@@ -25,9 +30,14 @@
       "body": "Three marks show up again and again on supplier photos. A manufacturer's or dropshipping catalog stamp on product renders, protecting previews until an order is placed. A designer's draft logo on photography you have already paid for and now own outright. And a leftover editing-app emblem or date badge from the supplier's own shoot. The first kind deserves caution — a catalog stamp can mark an image you are only licensed to use through that supplier, so check your agreement — but once the underlying image is yours, all of these are marks on pixels you are entitled to clean. The tool on this page erases them in your browser and exports the photo at its full original resolution, so the image stays sharp after Shopify's own re-compression."
     },
     {
+      "id": "what-a-watermark-costs",
+      "title": "What a leftover watermark costs a Shopify store",
+      "body": "A stamp left on a live listing quietly works against the store in three ways. First, trust: shoppers read a corner mark or a sample badge as a placeholder, not a real product photo, and hesitate to buy from a listing that looks borrowed. Second, clicks and ad spend: a photo that looks unfinished drags down click-through on product ads and on the collection grid, where your thumbnail competes against clean imagery from other stores. Third, momentum: a launch waits on a reshoot or a back-and-forth with the supplier when the clean file is minutes away. There is a hidden cost too — EXIF and GPS records riding inside the file leak shoot locations and camera details you never chose to publish. None of this needs a designer or a new shoot: the tool at the top of this page, the same free eraser behind [the main watermark remover](/), cleans the mark and strips the metadata in one pass, entirely on your own device."
+    },
+    {
       "id": "how-to",
       "title": "Remove the watermark in three steps",
-      "body": "1. Upload — drop the supplier photo into the tool at the top of this page. It loads in your browser; the file never leaves your device and there is no account to create. Auto-detect suggests most marks the moment the photo lands.\n2. Erase — accept the auto-detected mask or brush over the mark yourself for anything awkward, like a stamp crossing a product edge. An inpainting model running on your own device rebuilds the masked area in seconds.\n3. Download the high-quality result — the export rewrites pixels only inside the mask and keeps the photo's original resolution, with EXIF, GPS and provenance records stripped beside them. Upload that clean copy to your Shopify product."
+      "body": "1. Upload — drop the supplier photo into the tool at the top of this page, the same free eraser that powers [the main watermark remover](/). It loads in your browser; the file never leaves your device and there is no account to create. Auto-detect suggests most marks the moment the photo lands.\n2. Erase — accept the auto-detected mask or brush over the mark yourself for anything awkward, like a stamp crossing a product edge. An inpainting model running on your own device rebuilds the masked area in seconds.\n3. Download the high-quality result — the export rewrites pixels only inside the mask and keeps the photo's original resolution, with EXIF, GPS and provenance records stripped beside them. Upload that clean copy to your Shopify product."
     },
     {
       "id": "product-image-presets",
@@ -60,6 +70,14 @@
     {
       "question": "Should I strip metadata from product photos before uploading to Shopify?",
       "answer": "If the file carries GPS coordinates from an on-location shoot or camera details you would rather not publish, yes — the clean export removes EXIF, GPS and provenance tags in the same run as the watermark erase."
+    },
+    {
+      "question": "Where is the main tool this page talks about?",
+      "answer": "It lives at the top of this page and on [the main watermark remover](/) — the same free, browser-based eraser. The Shopify guide is the walkthrough; the tool itself needs no account: drop a photo in, accept or brush the mask, and download the clean full-resolution copy."
+    },
+    {
+      "question": "Can I clean a whole supplier catalog of photos?",
+      "answer": "Yes. The same tool handles one-off runs and long queues: the [bulk watermark removal workflow](/remove-watermark-bulk/) shows how to batch a folder of supplier photos that share the same mark so the whole catalog is cleaned in one sitting."
     }
   ],
   "schema": {
@@ -70,7 +88,7 @@
         "headline": "Remove Watermark for Shopify",
         "description": "A free in-browser tool to remove visible supplier watermarks and strip metadata from a product photo before it goes live on Shopify — no sign-up, nothing uploads — with image-size presets and an honest account of what a store owner may and may not clean.",
         "datePublished": "2026-12-14",
-        "dateModified": "2026-12-14",
+        "dateModified": "2026-12-15",
         "author": {
           "@type": "Organization",
           "name": "WatermarkRemover"
@@ -121,6 +139,22 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "If the file carries GPS coordinates or camera details you would rather not publish, yes — the clean export removes EXIF, GPS and provenance tags in the same run as the watermark erase."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is the main tool this page talks about?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It lives at the top of this page and on the main watermark remover — the same free, browser-based eraser. Drop a photo in, accept or brush the mask, and download the clean full-resolution copy with no account."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I clean a whole supplier catalog of photos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — the bulk watermark removal workflow shows how to batch a folder of supplier photos that share the same mark so the whole catalog is cleaned in one sitting."
             }
           }
         ]
