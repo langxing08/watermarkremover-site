@@ -29,7 +29,7 @@
   {
    "id": "limits",
    "title": "What this can and cannot do",
-   "body": "Metadata removal changes no pixels; mark removal rebuilds pixels and can soften fine texture in the marked area. Neither step can affect copies of the image that already left your hands."
+   "body": "Metadata removal changes no pixels; mark removal rebuilds pixels and can soften fine texture in the marked area. Neither step can affect copies of the image that already left your hands. Working on a file from Microsoft Copilot rather than GPT Image? The [Copilot watermark remover](/copilot-watermark-remover/) is the per-tool page for that surface."
   }
  ],
  "faq": [
