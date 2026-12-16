@@ -57,7 +57,14 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
       <main id="main">
         <section className="stage">
           <div className="hero">
-            <h1>{content.h1}</h1>
+            <h1>
+              {/* 12-15: the headline names the tool and drew dead clicks
+                  (Clarity: a US Edge PC visitor clicked it at second 6 and
+                  left). It is the tool's own entry point now — a native
+                  anchor to the tool card below: focusable, Enter-activatable,
+                  and it scrolls to #tool. */}
+              <a className="hero-title-link" href="#tool">{content.h1}</a>
+            </h1>
             {heroLead && <Md text={heroLead} className="lede" />}
             {freeLine && (
               <p className="free-line">
