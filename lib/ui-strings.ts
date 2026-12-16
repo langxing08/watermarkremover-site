@@ -303,7 +303,7 @@ export const enUS: UiStrings = {
   homeSampleCredit:
     "The clean copy is a real run of this site's on-device model on the CC0 sample shown — nothing staged.",
   homeCompareNote:
-    "The CC0 sample with its date stamp on one side, the clean copy the on-device eraser rebuilt from it on the other — drag the handle to sweep between them.",
+    "The CC0 sample with its date stamp in the middle of the image, the clean copy the on-device eraser rebuilt from it on the other — drag the handle to sweep between them.",
   homeModeErase: "Remove a watermark",
   homeModeMetadata: "Check metadata",
   homeModeGroup: "Tool mode",
