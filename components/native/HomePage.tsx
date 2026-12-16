@@ -1,3 +1,5 @@
+"use client";
+
 // Home — hero + the one tool card, then the approved copy's sections in its
 // array order. The card is the page's #tool anchor and the eraser is its one
 // job, one upload box (owner call 2026-12: the metadata check lives on its
