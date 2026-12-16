@@ -14,7 +14,10 @@ export function eraseExamples(t: { exampleDeskAlt: string; examplePrintsAlt: str
     {
       src: "/samples/desk-stamped.png",
       alt: t.exampleDeskAlt,
-      mask: { x: 0.68, y: 0.84, w: 0.32, h: 0.16 },
+      // The desk sample's date-stamp watermark sits dead centre (drawn by
+      // scripts/generate-sample-clean.mjs — see docs/image-provenance.md),
+      // so its suggested mask is the centre box, not a corner.
+      mask: { x: 0.34, y: 0.4, w: 0.32, h: 0.2 },
     },
     {
       src: "/samples/prints-stamped.png",
