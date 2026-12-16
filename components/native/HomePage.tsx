@@ -77,6 +77,18 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
     },
     [scrollToTool],
   );
+  // Keyboard twin of the card click: Enter or Space on the focused card
+  // scrolls to the tool, exactly like the title. A key press aimed at a real
+  // control inside the card (a credit link) keeps its own behavior.
+  const onCardKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if ((event.target as HTMLElement).closest("a, button, summary, input, label")) return;
+      event.preventDefault();
+      scrollToTool();
+    },
+    [scrollToTool],
+  );
   // Restored hero polish (12-07): the free trust line and the approved CTA
   // pair sit under the lede; the hero keeps its stacked top/bottom order.
   const freeLine = (content as { freeLine?: string }).freeLine ?? "";
@@ -159,7 +171,13 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 </div>
                 <div className="cases">
                   {s.items?.map((it, i) => (
-                    <div className="case case-action" key={it.title ?? i} onClick={onCardClick}>
+                    <div
+                      className="case case-action"
+                      key={it.title ?? i}
+                      tabIndex={0}
+                      onClick={onCardClick}
+                      onKeyDown={onCardKeyDown}
+                    >
                       {caseMedia[i] ? (
                         <figure className="case-media">
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
