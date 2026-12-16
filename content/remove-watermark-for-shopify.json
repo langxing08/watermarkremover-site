@@ -4,8 +4,8 @@
   "title": "Remove Watermark for Shopify — Free, Runs in Your Browser",
   "description": "Remove a supplier watermark from a product photo before it goes live on Shopify: erase visible marks and strip EXIF metadata in your browser, no sign-up, and export the clean copy at the photo's original resolution.",
   "h1": "Remove Watermark for Shopify",
-  "heroText": "A supplier photo with a trial stamp or draft logo still on it can stall a product launch — and a file carrying GPS and camera metadata hands every platform extra signals it does not need. The free tool at the top of this page removes the watermark traces you can act on before the image goes into your Shopify media library: auto-detect finds most corner badges and stamps, a brush masks an awkward one precisely, and an inpainting model running on your device rebuilds the area — no sign-up, nothing uploads, and the clean copy exports at the photo's full original resolution in seconds.",
-  "updatedAt": "2026-12-15",
+  "heroText": "A supplier photo with a trial stamp or draft logo still on it can stall a product launch — and a file carrying GPS and camera metadata hands every platform extra signals it does not need. The free tool at the top of this page removes the watermark traces you can act on before the image goes into your Shopify media library: auto-detect finds most corner badges and stamps, a brush masks an awkward one precisely, and an inpainting model running on your device rebuilds the area — no sign-up, nothing uploads, and the clean copy exports at the photo's full original resolution in seconds. If you arrived searching for remove watermark from Shopify product photo, this page is that workflow: the tool at the top, the presets below, nothing to install and no account anywhere.",
+  "updatedAt": "2026-12-16",
   "ctas": [
     {
       "label": "Clean a product photo now",
@@ -25,6 +25,11 @@
   ],
   "sections": [
     {
+      "id": "why-watermarked-preview",
+      "title": "店主为什么手里是带水印的预览图",
+      "body": "Store owners rarely end up with a stamped preview on purpose. You commission a shoot and receive the retoucher's draft-logo version by mistake, you order from a supplier whose catalog stamps every render until the order is confirmed, or the only file attached to the purchase is the marketplace preview. The result is the same: the listing is ready and the image is not. Most requests phrased as remove watermark from Shopify product photo start exactly here, and the practical answer is to clean the pixels you already have the rights to use — in your browser, before the photo goes into the media library — instead of stalling the launch while you wait on a cleaner file."
+    },
+    {
       "id": "why-supplier-watermarks",
       "title": "Why supplier images often carry watermarks",
       "body": "Three marks show up again and again on supplier photos. A manufacturer's or dropshipping catalog stamp on product renders, protecting previews until an order is placed. A designer's draft logo on photography you have already paid for and now own outright. And a leftover editing-app emblem or date badge from the supplier's own shoot. The first kind deserves caution — a catalog stamp can mark an image you are only licensed to use through that supplier, so check your agreement — but once the underlying image is yours, all of these are marks on pixels you are entitled to clean. The tool on this page erases them in your browser and exports the photo at its full original resolution, so the image stays sharp after Shopify's own re-compression."
@@ -33,6 +38,11 @@
       "id": "what-a-watermark-costs",
       "title": "What a leftover watermark costs a Shopify store",
       "body": "A stamp left on a live listing quietly works against the store in three ways. First, trust: shoppers read a corner mark or a sample badge as a placeholder, not a real product photo, and hesitate to buy from a listing that looks borrowed. Second, clicks and ad spend: a photo that looks unfinished drags down click-through on product ads and on the collection grid, where your thumbnail competes against clean imagery from other stores. Third, momentum: a launch waits on a reshoot or a back-and-forth with the supplier when the clean file is minutes away. There is a hidden cost too — EXIF and GPS records riding inside the file leak shoot locations and camera details you never chose to publish. None of this needs a designer or a new shoot: the tool at the top of this page, the same free eraser behind [the main watermark remover](/), cleans the mark and strips the metadata in one pass, entirely on your own device."
+    },
+    {
+      "id": "suitable-uses",
+      "title": "哪些用途合适：店内预览、提案、广告测试",
+      "body": "Cleaning a watermark makes sense for the images a store controls outright. In-store previews: the product is real, the final photography is not, and the listing needs something presentable while you wait. Proposals: a stamped mockup only has to read clearly to the person deciding, and a clean variant helps them judge it as a live listing. Ad tests: you want a clean variant of a photo you already licensed to compare against the current creative before committing spend. In every one of these the underlying photo is yours or licensed for commercial use, so the mark is housekeeping — that is what a watermark remover for Shopify workflows is for at all: fixing marks on files you own, not laundering images you do not. A supplier catalog stamp that stands for an unlicensed image, or a stock site's preview stamp, is a different situation; those need the license, not an erase, as the compliance notes below spell out."
     },
     {
       "id": "how-to",
@@ -45,9 +55,29 @@
       "body": "Because the export never resizes the photo, what you keep before uploading decides the quality. Shopify recommends square images of at least 2048 by 2048 pixels for product media; that square crops cleanly in collection grids and zooms without breaking up. Aim for 2000 pixels on the long edge for detail shots, keep the file as a high-quality JPEG (quality around 80–90) or PNG where transparency matters, and stay under Shopify's 20 MB per-image limit — a 2000-pixel square JPEG usually lands between 300 KB and 1 MB. If the watermarked original is smaller than 1000 pixels on its long edge, no tool can conjure missing detail back; clean it, but consider reshooting or asking the supplier for a full-resolution file."
     },
     {
+      "id": "three-steps-with-presets",
+      "title": "三步清理一张产品图（含工作预设）",
+      "body": "1. Drop the photo into the tool at the top of this page — auto-detect proposes a mask for the usual corner stamp the moment the file lands.\n2. Accept the mask or brush the awkward edge yourself, like a stamp crossing a product contour; the on-device inpainting model rebuilds only the masked area from the surrounding texture.\n3. Export — the Shopify product photo watermark remover rewrites pixels inside the mask, strips EXIF, GPS and provenance records in the same run, and saves the clean copy at the photo's original resolution.\n\nWorking presets before you upload: a square crop at 2048 by 2048 pixels or larger for product media, around 2000 pixels on the long edge for detail shots, a high-quality JPEG (quality 80–90) or PNG where transparency matters, and under Shopify's 20 MB per-image limit. If the watermarked source is under 1000 pixels on its long edge, clean it but plan a reshoot — no preset conjures missing detail back."
+    },
+    {
       "id": "platform-compliance",
       "title": "Platform image quality and compliance notes",
       "body": "Shopify re-compresses uploads and serves responsive sizes, so a clean full-resolution source is what protects listing sharpness — the tool rewrites pixels only where the watermark was, leaving everything else untouched. On compliance: only clean images you own or are licensed for commercial resale. Removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202), and a stock site's stamp on a preview image is exactly that — a license has not been bought yet. A catalog watermark from a dropshipping supplier may likewise mean the image is licensed only through that supplier; use their official unwatermarked assets where they provide them. Cleaning your own paid shoot's draft logo or a leftover badge from your supplier-delivered files is straightforward housekeeping."
+    },
+    {
+      "id": "before-after-comparison",
+      "title": "清理前后对比：同一张产品图",
+      "body": "Put the same product photo side by side. Before: a corner stamp sits over the fabric texture, the thumbnail reads as a placeholder next to competitors' clean imagery, and GPS coordinates from the supplier's shoot still ride inside the file's metadata. After: the stamp area is rebuilt from the surrounding texture, pixels outside the mask are untouched, and the export reaches the media library at the original resolution with the metadata stripped. Zoom in on both versions and the difference is the mark — not the product. That is the bar a watermark remover for Shopify has to clear: nothing about the product changes, only the mark disappears."
+    },
+    {
+      "id": "batch-limits",
+      "title": "批量上架前批量处理的边界",
+      "body": "A folder of supplier photos that share one identical stamp cleans well in a batch: detect the mark once, queue the folder, and review each export before it goes live — the [bulk watermark removal workflow](/remove-watermark-bulk/) walks through it. Batch has limits, though. Marks that sit over a different product detail in every photo need an individual mask, since an inpainting model can only rebuild from surrounding texture. A mixed catalog with several different stamps is really several small batches, not one. And a batch is still bound by the same license question as a single photo: if a stamp marks an image you are only licensed to use through the supplier, no amount of bulk processing changes that — request their official unwatermarked assets instead."
+    },
+    {
+      "id": "faq-overview",
+      "title": "常见问题",
+      "body": "Short answers to what store owners ask most — whether the tool is free, what a catalog stamp legally means, whether the clean photo survives Shopify's re-compression — follow below. The one-line version: the eraser at the top of this page is free and runs entirely on your device, it exports the clean copy at the photo's original resolution, and it is for marks on images you own or are licensed to use; everything else is a conversation with the supplier or a license purchase."
     }
   ],
   "faq": [
@@ -88,7 +118,7 @@
         "headline": "Remove Watermark for Shopify",
         "description": "A free in-browser tool to remove visible supplier watermarks and strip metadata from a product photo before it goes live on Shopify — no sign-up, nothing uploads — with image-size presets and an honest account of what a store owner may and may not clean.",
         "datePublished": "2026-12-14",
-        "dateModified": "2026-12-15",
+        "dateModified": "2026-12-16",
         "author": {
           "@type": "Organization",
           "name": "WatermarkRemover"
