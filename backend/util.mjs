@@ -2,7 +2,7 @@
 // ./api.mjs, which imports this module; nothing here touches the pages.
 
 export const SESSION_COOKIE = "wr_session";
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {

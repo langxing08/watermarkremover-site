@@ -4,6 +4,7 @@
 // own page /remove-metadata-from-photo/, reached from the quiet entry line
 // under the card and from the eraser's cleared-copy hand-off).
 
+import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import HomeToolCard from "./HomeToolCard";
 import HomeSampleCompare from "./HomeSampleCompare";
@@ -15,11 +16,24 @@ import type { NativeRouteProps } from "./registry";
 
 // Card images align positionally with the use-cases items in content/home.json:
 // each card's photo, lead (figcaption), title and body must tell the same story.
-const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
+const caseMedia: ({ src: string; alt: string; caption: ReactNode } | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
   { src: "/images/gallery-ai-tag.png", alt: "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
-  { src: "/images/gallery-print-shop.png", alt: "A large-format printer running a wide print in a print production hall", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
+  {
+    src: "/images/gallery-print-shop.png",
+    alt: "An HP Latex large-format printer running in a print production hall",
+    caption: (
+      <>
+        A large print or a client handoff needs every pixel, so clear the mark
+        before the file leaves your desk. Photo:{" "}
+        <a href="https://commons.wikimedia.org/wiki/User:Smokeonthewater">Smokeonthewater</a>{" "}
+        on{" "}
+        <a href="https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg">Wikimedia Commons</a>,
+        CC BY-SA 4.0.
+      </>
+    ),
+  },
 ];
 
 export default function HomePage({ route, content, config }: NativeRouteProps) {
@@ -31,6 +45,11 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
   const heroLead = cut > 0 ? heroText.slice(0, cut + 1) : heroText;
   const heroRest = cut > 0 ? heroText.slice(cut + 2) : "";
   const examples = eraseExamples(t);
+  // Restored hero polish (12-07): the free trust line and the approved CTA
+  // pair sit under the lede; the hero keeps its stacked top/bottom order.
+  const freeLine = (content as { freeLine?: string }).freeLine ?? "";
+  const ctas =
+    (content as { ctas?: { label: string; href: string; primary?: boolean }[] }).ctas ?? [];
 
   return (
     <div className="page">
@@ -40,6 +59,25 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           <div className="hero">
             <h1>{content.h1}</h1>
             {heroLead && <Md text={heroLead} className="lede" />}
+            {freeLine && (
+              <p className="free-line">
+                <span className="stroke" aria-hidden="true" />
+                {freeLine}
+              </p>
+            )}
+            {ctas.length > 0 && (
+              <div className="cta-row">
+                {ctas.map((c) => (
+                  <a
+                    key={c.href}
+                    className={c.primary ? "btn-primary primary" : "btn-outline"}
+                    href={c.href}
+                  >
+                    {c.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
           <HomeToolCard strings={t} examples={examples} />
           <p className="meta-entry">
@@ -83,20 +121,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                       {caseMedia[i] ? (
                         <figure className="case-media">
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
-                          <figcaption>
-                            {caseMedia[i]!.caption}
-                            {i === 3 && (
-                              <span className="photo-credit">
-                                Photo:{" "}
-                                <a href="https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg">
-                                  Smokeonthewater / Wikimedia Commons
-                                </a>
-                                ,{" "}
-                                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-                                , cropped and downscaled for this page.
-                              </span>
-                            )}
-                          </figcaption>
+                          <figcaption>{caseMedia[i]!.caption}</figcaption>
                         </figure>
                       ) : (
                         /* no photo for this card: one inline single-stroke icon

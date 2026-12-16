@@ -46,22 +46,34 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
     name: string;
     big: string;
     unit?: string;
+    /** The regular price the entry offer undercuts, struck through beside the big figure. */
+    was?: string;
     sub?: ReactNode;
     body?: string;
     popular?: boolean;
     cta?: Cta;
     ctaClass?: string;
     soon?: boolean;
+    /** Conversion funnel, step "saw the paywall": this paid card carries data-shipsite-paywall
+        (moment "page" — the pricing page is a free-first site's only paywall surface) with this
+        offer id, and lib/shipsite-funnel.js reports paywall_shown once the card is on screen. */
+    offer?: string;
   }) {
     const cta = props.cta;
     return (
-      <article className={props.popular ? "plan popular" : "plan"}>
+      <article
+        className={props.popular ? "plan popular" : "plan"}
+        {...(props.offer
+          ? { "data-shipsite-paywall": "", "data-shipsite-moment": "page", "data-shipsite-offer": props.offer }
+          : {})}
+      >
         {props.popular ? <span className="plan-flag">{t.planPopular}</span> : null}
         <h3 className="plan-title">
           <span className="plan-name">{props.name}</span>
           <span className="plan-price">
             <span className="big">{props.big}</span>
             {props.unit ? <span className="unit">{props.unit}</span> : null}
+            {props.was ? <s className="was">{props.was}</s> : null}
           </span>
         </h3>
         {props.sub ? <p className="plan-sub">{props.sub}</p> : null}
@@ -96,9 +108,17 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       <PlanCard
         name="Pro"
         big="$6"
+        unit={t.perMonth}
+        was="$12"
         popular
+        sub={
+          <>
+            {t.firstMonthNote} — {fmt(t.priceThen, "$12")}
+          </>
+        }
         body={itemBody("Pro")}
         soon
+        offer="pro-intro"
       />
       <PlanCard
         name="Studio"
@@ -106,6 +126,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         unit={t.perMonth}
         body={itemBody("Studio")}
         soon
+        offer="studio"
       />
     </div>
   );
@@ -124,6 +145,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         }
         body={itemBody("Pro yearly")}
         soon
+        offer="pro-yearly"
       />
       <PlanCard
         name="Studio"
@@ -136,6 +158,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         }
         body={itemBody("Studio yearly")}
         soon
+        offer="studio-yearly"
       />
     </div>
   );

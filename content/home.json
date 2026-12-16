@@ -2,11 +2,12 @@
  "title": "AI Watermark Remover — Free, No Sign-Up, In Your Browser",
  "description": "Remove an AI watermark from a photo you own, free and without sign-up. Auto-detect or brush masking and export at original resolution.",
  "h1": "AI Watermark Remover",
- "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark removal runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or read [what a SynthID remover can and cannot remove](/synthid-remover/).",
+ "heroText": "Erase a watermark from a photo you own and download the clean copy in minutes. The free AI watermark removal runs on your own device, so your photo never leaves your browser, and the result exports at original resolution; only an optional paid cloud refine sends a file anywhere. Want background reading first? See [how other watermark removers compare](/alternatives/) or read [what a SynthID remover can and cannot remove](/synthid-remover/). Cleaning a whole folder of images with the same mark? The [bulk watermark removal workflow](/remove-watermark-bulk/) shows how to queue it. First time doing this? [How to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) walks through the whole job step by step. In a hurry, the short version: remove watermark free by dropping the photo in, letting auto-detect mark it, and rebuilding the pixels on your own device with no sign-in; remove watermark online by simply opening this page, because the whole eraser lives in the browser tab you already have.",
+ "freeLine": "Free, no sign-up — the erase runs on your own device.",
  "ctas": [
   {
    "label": "Remove a watermark now",
-   "href": "/",
+   "href": "#tool",
    "primary": true
   },
   {
@@ -54,11 +55,11 @@
     },
     {
      "title": "Marks on your own product photos",
-     "body": "Marketplace and shop images with your own draft logo or an export tag. Clear them before you list, without sending product shots to any server."
+     "body": "Marketplace and shop images with your own draft logo or an export tag. Clear them before you list, without sending product shots to any server — the [remove watermark for Etsy](/remove-watermark-for-etsy/) guide walks an Etsy seller through the same job on a shop listing, and the [remove watermark for Shopify](/remove-watermark-for-shopify/) guide does the same for supplier images heading to a Shopify listing."
     },
     {
      "title": "Traces left by AI images",
-     "body": "Some AI image tools stamp a visible mark in a corner. If you made the image, erase the stamp like any other mark, then check the file with the metadata report."
+     "body": "Some AI image tools stamp a visible mark in a corner. If you made the image, erase the stamp like any other mark, then check the file with the metadata report. Cleaning up screenshots and reposts? [Remove watermark for Instagram](/remove-watermark-for-instagram/) covers the marks that end up on social shares. Working on a file from a specific generator? The [ChatGPT image watermark remover](/chatgpt-image-watermark-remover/), the [Gemini watermark remover](/gemini-watermark-remover/) and the [Whisk watermark remover](/whisk-watermark-remover/) each explain what that tool's downloads actually carry. Files straight out of Microsoft Copilot get the same treatment: the [copilot watermark remover](/copilot-watermark-remover/) covers that badge and its metadata tags."
     },
     {
      "title": "Deliverables that need full quality",
@@ -70,6 +71,36 @@
    "id": "faq",
    "title": "Questions",
    "body": "The short answers people look for before they start."
+  },
+  {
+   "id": "free-steps",
+   "title": "免费去水印：哪些步骤不要钱",
+   "body": "Removing a watermark free means knowing which steps never cost anything. Opening a photo, auto-detecting the mark, brush masking and the on-device repair are all free here — you can remove watermark free with no sign-in and no daily count, and the clean copy exports at original resolution. Only an optional cloud refine is ever billed, and a first result never needs it. [Start a free run in the eraser](#tool) at the top of this page."
+  },
+  {
+   "id": "online-browser",
+   "title": "在线去水印：浏览器里完成",
+   "body": "To remove watermark online you do not install anything: this page is the app. The editor, the auto-detect and the repair model all run inside your browser, so a remove watermark online job finishes in one tab — drop the photo in, mark it, download the clean copy. [Open the in-browser eraser](#tool) and the work happens on your own device."
+  },
+  {
+   "id": "ai-detect",
+   "title": "AI自动检测水印位置",
+   "body": "The tool's AI finds the mark for you. It scans for small, sharp, low-colour text blocks near the photo's edge — corner logos, date stamps, AI tags — and paints a suggested mask in one pass; you brush over anything it misses. That is remove watermark ai in practice: the model rebuilds the marked area from the pixels around it while the rest of the frame stays untouched. [Load a photo and let auto-detect mark it](#tool)."
+  },
+  {
+   "id": "what-works",
+   "title": "什么水印去得掉、什么去不掉",
+   "body": "Removable: a stamp over an even background — sky, wall, water — rebuilds cleanly, and small corner marks almost always disappear. Hard: a mark across a face, fine texture or a detailed pattern leaves traces the model cannot invent back. Either way, brush the area and the preview shows exactly which pixels will change before anything runs. [Try it on your photo](#tool)."
+  },
+  {
+   "id": "legal-bounds",
+   "title": "去水印的合法边界",
+   "body": "Erase watermarks only from images you own or have the rights to change: your own photos, your drafts, your product shots. Clearing someone else's copyright mark to reuse their work is not what this tool is for. If the picture is yours, [the eraser at the top of this page](#tool) is the quick, private way to clean it."
+  },
+  {
+   "id": "quick-questions",
+   "title": "常见问题",
+   "body": "**Is it really free to remove a watermark here?** Yes — detect, mask and repair run on your own device, so those steps cost nothing and are never counted. **Do I need an account to remove watermark online?** No; there is no sign-in anywhere in the flow. **Does the AI upload my photo?** No — the repair runs entirely in your browser. More answers sit in the [questions above](#faq). [Start now](#tool)."
   }
  ],
  "faq": [
@@ -103,7 +134,7 @@
    "priceCurrency": "USD"
   }
  },
- "updatedAt": "2026-12-06",
+ "updatedAt": "2026-12-12",
  "closing": {
   "text": "Ready when your photo is: drop it in and the eraser does its work on your own device.",
   "cta": {

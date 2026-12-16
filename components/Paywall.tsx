@@ -33,6 +33,7 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
+import { trackPaywallShown } from "../lib/analytics";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
@@ -42,9 +43,9 @@ export type PaywallOffer = {
   id: string;
   /** The plan's tier id (data-product). */
   tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
+  /** The button's words with today's price, led by the entry offer: "Get Pro — $6 first month, then $12/month". */
   button: string;
-  /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
+  /** The terms line under it: "then $12/month" (the shared proIntroTerms); null when nothing follows today's price. */
   terms: string | null;
   /** Straight to the plan's checkout: "/api/pay/checkout?plan=studio". */
   href: string;
@@ -144,6 +145,21 @@ function useMomentSlot(moment: PaywallMoment, experiment: PaywallExperiment | un
   return mine;
 }
 
+// paywall_shown (conversion funnel, step 1 "measure the truth"): once a card
+// has actually mounted — its render passed the one-offer registry and the
+// showability gates — the shared analytics pipeline records one paywall_shown
+// per surface per page view (deduplicated in lib/analytics.ts, so re-renders
+// and a sheet folding back to its inline card never repeat it). The card's
+// moment is the surface ("result", "wait", "limit", …) and the page's own
+// path rides along, so a homepage card reads under path "/" with no extra
+// wiring. Measurement only — no count, review or deadline belongs here.
+function usePaywallShown(renders: boolean, moment: PaywallMoment, offer: PaywallOffer | null | undefined): void {
+  const offerId = offer?.id ?? "";
+  useEffect(() => {
+    if (renders && offerId) trackPaywallShown(moment, { offer: offerId });
+  }, [renders, moment, offerId]);
+}
+
 // ---- Marks ----
 
 function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
@@ -221,7 +237,9 @@ export type OfferCardProps = Marks & {
 export function OfferCard({ moment = "result", offer, title, bullets, workaround, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
-  if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
+  const renders = mine && offerIsShowable(offer) && Boolean(title.trim());
+  usePaywallShown(renders, moment, offer);
+  if (!renders) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
     <section aria-labelledby={titleId} {...cardMarks(moment, offer, marks)} style={look.card}>
@@ -271,7 +289,9 @@ export type WaitCompareProps = Marks & {
 export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel, paidLabel, lang, formatSeconds, headingLevel = 3, ...marks }: WaitCompareProps) {
   const mine = useMomentSlot("wait", marks.experiment);
   const titleId = useTitleId();
-  if (!mine || !offerIsShowable(offer) || !title.trim() || !waitIsComparable(freeSeconds, paidSeconds)) return null;
+  const renders = mine && offerIsShowable(offer) && Boolean(title.trim()) && waitIsComparable(freeSeconds, paidSeconds);
+  usePaywallShown(renders, "wait", offer);
+  if (!renders) return null;
   const free = freeSeconds as number;
   const paid = paidSeconds as number;
   const say = formatSeconds ?? ((seconds: number) => formatWait(seconds, lang));
@@ -336,8 +356,14 @@ export type LimitCardProps = Marks & {
 export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, ...marks }: LimitCardProps) {
   const mine = useMomentSlot("limit", marks.experiment);
   const titleId = useTitleId();
-  if (!mine || !offerIsShowable(offer) || !title.trim() || !allowanceIsComparable(limit)) return null;
-  if (limit.paid === null && !unlimitedLabel?.trim()) return null;
+  const renders =
+    mine &&
+    offerIsShowable(offer) &&
+    Boolean(title.trim()) &&
+    allowanceIsComparable(limit) &&
+    (limit.paid !== null || Boolean(unlimitedLabel?.trim()));
+  usePaywallShown(renders, "limit", offer);
+  if (!renders) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));
   return (
     <div id={id} role="group" aria-labelledby={titleId} {...cardMarks("limit", offer, marks)} style={look.card}>

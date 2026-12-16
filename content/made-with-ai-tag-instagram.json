@@ -24,7 +24,7 @@
     {
       "id": "what-you-can-change",
       "title": "What you can change on your side",
-      "body": "The metadata half is yours. If a real photo picked up the label because one editing step used AI — a background remover, a generative fill — the tool that edited it may have written provenance tags into the file. Read the report, export the clean copy with the tags stripped, and re-upload; that removes the documented metadata signal. The classifier half is not yours: if Meta's detection still decides the pixels are AI, no file edit changes that."
+      "body": "The metadata half is yours. If a real photo picked up the label because one editing step used AI — a background remover, a generative fill — the tool that edited it may have written provenance tags into the file. Read the report, export the clean copy with the tags stripped, and re-upload; that removes the documented metadata signal — the [remove watermark for Instagram](/remove-watermark-for-instagram/) page walks through the clean-and-repost loop. The classifier half is not yours: if Meta's detection still decides the pixels are AI, no file edit changes that."
     },
     {
       "id": "what-no-tool-can-do",

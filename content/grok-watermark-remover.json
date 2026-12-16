@@ -1,11 +1,11 @@
 {
- "title": "Grok Watermark Remover — Clean Marks & Metadata, Free",
- "description": "Grok-generated images arrive with or without a visible mark depending on the surface. Remove any mark and strip metadata from a Grok image free — in your browser.",
+ "title": "Grok Watermark Remover — Remove Grok Imagine Marks, Free",
+ "description": "Grok and Grok Imagine downloads carry no visible xAI watermark; marks come from app surfaces and screenshots. Remove a Grok logo from an image and clean its metadata free — in your browser.",
  "h1": "Grok watermark remover",
- "heroText": "Images generated with Grok on [xAI](https://x.ai/)'s surfaces arrive with or without a visible mark depending on where you view and save them — screenshots, shared cards and app previews are where stamps come from. This page removes such a mark from a Grok image and strips its metadata, free, in your browser. Only an optional paid cloud refine sends a file to our server.",
+ "heroText": "Grok watermark removal on this page runs in your browser: Grok and its image generator Grok Imagine — both built by xAI — send downloads without a visible stamp on the file itself. The grok imagine watermark you actually see arrives on the way, from an app preview, a share card or a screenshot. Erasing it here means removing the Grok logo from an image with auto-detect or a brush, rebuilding the pixels on your own device, and exporting a clean copy with the metadata stripped. No sign-up, no upload of your file to a server.",
  "ctas": [
   {
-   "label": "Choose a photo first",
+   "label": "Drop a Grok image in",
    "href": "#tool",
    "primary": true
   },
@@ -17,33 +17,52 @@
  ],
  "sections": [
   {
-   "id": "what-the-mark-is",
-   "title": "What is on the file",
-   "body": "A visible stamp is pixels — an overlay drawn on the image — so removing it means rebuilding the pixels underneath, which is what the on-device inpainting model does. The metadata side is simpler: whatever identifying tags the file carries are listed in the report and stripped by the clean export."
+   "id": "grok-watermark-remover",
+   "title": "Grok Watermark Remover",
+   "body": "This is the working page for the job, not just a write-up of it: the same eraser the home page runs is mounted above, so you can remove a Grok logo from an image right here. Grok and Grok Imagine are made by [xAI](https://x.ai/), and neither stamps the files it hands you the way some other generators do — which is exactly why a remover for Grok images is mostly about the marks other surfaces left behind, plus the metadata saved beside the pixels."
   },
   {
-   "id": "how-to-remove-it",
-   "title": "How to clean it here",
-   "body": "1. Drop the image in.\n2. Auto-detect the mark or brush it precisely.\n3. Run the repair and compare before/after with a press-and-hold.\n4. Download the clean copy at original resolution, metadata stripped."
+   "id": "drop-a-grok-image-here",
+   "title": "Drop a Grok image here",
+   "body": "Drop your Grok image into the tool above. Auto-detect finds overlay-like marks — a Grok Imagine app badge, a share-card stamp, a screenshot artifact — or brush over exactly what you see. Run the repair, press and hold to compare before/after, then download the clean copy at original resolution. Every step runs in your browser on your own device: the file is not uploaded, and no sign-up is required."
   },
   {
-   "id": "limits",
-   "title": "What this can and cannot do",
-   "body": "If a mark overlaps faces, text or intricate texture, rebuild quality drops at that spot — mark the smallest area possible. Copies of the image already circulating keep their marks; this cleans your file."
+   "id": "what-grok-puts-on-its-files",
+   "title": "What Grok actually puts on its files",
+   "body": "A downloaded Grok image carries no visible xai watermark in its pixels — nothing equivalent to a stamped logo comes with the standard download. And unlike OpenAI's C2PA content credentials or Google's SynthID, xAI publishes no embedded-mark scheme written into Grok image files, so there is no generator manifest inside to hunt for. What identifying material your copy carries depends on the surface that saved it: a screenshot can add device or app EXIF, a gallery or editor can add its own tags. Those saved tags, and any overlay pixels a surface drew on top, are the whole of what there is to remove here."
+  },
+  {
+   "id": "erase-the-visible-mark-in-your-browser",
+   "title": "Erase the visible mark in your browser",
+   "body": "A visible mark is pixels drawn over your image, so removal means rebuilding what they cover — that is what the on-device inpainting model does after you mark the area, by auto-detect or brush. On skies, walls and flat backgrounds the rebuild is seamless; where a mark sits on a face or fine text, mark the smallest area possible and prefer the brush for precision. The repair never leaves your device, and the export comes out at original resolution."
+  },
+  {
+   "id": "clean-the-metadata-beside-the-pixels",
+   "title": "Clean the metadata beside the pixels",
+   "body": "Before the pixels are exported, the report lists what the original file carried — generator tags from the surface that produced it, saving-app EXIF from a screenshot or gallery. The clean export writes none of that back: you download your pixels at original resolution with the metadata stripped. You can run this on its own — mark nothing and export, if the metadata is the only thing you want gone."
+  },
+  {
+   "id": "what-no-browser-tool-can-erase",
+   "title": "What no browser tool can erase",
+   "body": "Copies of the image already circulating — re-shared, re-saved, re-screenshot elsewhere — keep their marks; this cleans your file. If xAI ever embeds an invisible provenance pattern into Grok image pixels the way Google does with SynthID, no honest browser tool could promise to strip that while keeping the picture intact — this page would say so. And a rebuild is a reconstruction: on intricate textures, inspect the marked area at full zoom after the run."
   }
  ],
  "faq": [
   {
-   "question": "Which mark does this remove?",
-   "answer": "Any visible overlay: app badges, preview stamps, screenshot artifacts, timestamp strips. Auto-detect targets overlay-like regions; the brush lets you mark exactly what you see."
+   "question": "Does Grok put a watermark on its images?",
+   "answer": "Grok and Grok Imagine downloads carry no visible stamp from xAI. The mark on your copy almost always arrived from a surface: an app preview, a share card, or a screenshot of the chat. Those are exactly the overlays this tool removes."
   },
   {
-   "question": "Does it also strip the metadata?",
-   "answer": "Yes — every export is a clean copy: the report lists what the original carried, and the export writes no tags back."
+   "question": "Can this remove a Grok Imagine watermark from a screenshot?",
+   "answer": "Yes — auto-detect targets overlay-like regions, and the brush lets you mark precisely what you see. The repair rebuilds the covered pixels on your device and the export keeps original resolution."
   },
   {
-   "question": "Is it free?",
-   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+   "question": "Does the clean export remove the metadata too?",
+   "answer": "Yes — every export is a clean copy. The report lists what the original file carried, and the export writes no tags back, so any generator or saving-app metadata is stripped."
+  },
+  {
+   "question": "Is my image uploaded anywhere?",
+   "answer": "No. The auto-detect, the brush, the repair and the metadata report all run in your browser on your own device, with no sign-up and no export cap."
   }
  ]
 }
