@@ -57,3 +57,20 @@
   color: inherit;
   text-decoration: underline;
 }
+
+/* ---- honest affordances (home dead-click fix, 2026-12) ---- */
+/* Clarity's recording shows the hero title — which reads as clickable —
+   taking a click that did nothing, and the visitor leaving. The title and the
+   use-case cards now really act (HomePage.tsx: a click, or Enter/Space on the
+   focused title, smooth-scrolls to the #tool card), so their look is honest;
+   copy that only displays keeps no pointer or hover styling. */
+.hero-title-action {
+  cursor: pointer;
+}
+.hero-title-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.case-action {
+  cursor: pointer;
+}
