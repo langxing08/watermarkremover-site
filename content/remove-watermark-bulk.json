@@ -1,0 +1,151 @@
+{
+  "slug": "/remove-watermark-bulk/",
+  "canonical": "https://watermarkrm.com/remove-watermark-bulk/",
+  "title": "Remove Watermark in Bulk — Batch Workflow for Many Photos, Free",
+  "description": "How to remove watermarks in bulk: a step-by-step batch workflow for cleaning many photos you own in your browser — mask once, reuse the mask, export at original resolution, no sign-up.",
+  "h1": "Remove Watermark in Bulk",
+  "heroText": "Need to remove a watermark in bulk — a whole folder of product shots, camera dumps or exported images that all carry the same mark? The free eraser here cleans one photo at a time on your own device, but the batch workflow below turns that into a fast queue: mark the watermark once, reuse the same mask across matching images, and work through the stack without uploading anything. For the single-photo basics first, see [how to remove an AI watermark from a photo](/ai-watermark-removal/).",
+  "updatedAt": "2026-12-08",
+  "ctas": [
+    {
+      "label": "Start the batch queue",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Compare batch tools",
+      "href": "/alternatives/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "when-bulk",
+      "title": "When a bulk run makes sense",
+      "body": "Batch removal pays off when the same mark repeats across many images: a date stamp on a whole memory-card dump, your own draft logo on a product shoot, or a corner badge on exports from one AI tool. If every photo has a different mark in a different place, the per-image masking work dominates and one-at-a-time is just as fast — the [alternatives comparison](/alternatives/) covers tools that charge per credit for the same job."
+    },
+    {
+      "id": "how-batch-works",
+      "title": "How the batch workflow works here",
+      "body": "The on-device eraser processes one image per pass — nothing uploads, so there is no server queue to meter. The bulk speed comes from the workflow, not a server: you reuse the mask, keep the browser tab open, and run the folder as a queue. Each result exports at original resolution the moment its pass finishes, so the finished stack grows while you feed the next file."
+    },
+    {
+      "id": "batch-steps",
+      "title": "The bulk workflow, step by step",
+      "body": "Six steps, all of them on your device.",
+      "steps": [
+        {
+          "title": "Sort the folder into mark groups",
+          "body": "Put images that share the same watermark — same position, same size — into one group. Sorting first is what makes the rest of the queue fast, because a mask only needs drawing once per group."
+        },
+        {
+          "title": "Open the first image and mark the watermark",
+          "body": "Drop the group's first photo into the [eraser on the home page](/). Auto-detect catches many common marks such as corner logos and date stamps in one pass; brush over anything it misses. You see exactly which pixels will be rebuilt before anything runs."
+        },
+        {
+          "title": "Check the first result carefully",
+          "body": "Run the erase on the first image and inspect the rebuilt area. This one result sets the quality for the whole batch, so re-mask and repeat until it is clean before moving on."
+        },
+        {
+          "title": "Reuse the same mask across the group",
+          "body": "For images where the mark sits in the same place, redraw the identical mask quickly — or paste the same region if the frames are aligned, as with exports that share a template. Small nudges take seconds; the model does the rebuilding each pass."
+        },
+        {
+          "title": "Work through the queue one image at a time",
+          "body": "Feed the next file in as each pass finishes. Because nothing uploads, the queue runs at your device's speed with no credits and no daily count — the honest trade-off versus server tools that charge per image."
+        },
+        {
+          "title": "Export and check the finished stack",
+          "body": "Every result exports at original resolution with the pixels outside the mask untouched. Spot-check a few finished files, then ship the folder. If a stubborn mark needs more detail than the on-device model can rebuild, that is what [paid cloud refining](/pricing/) is for."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What bulk removal cannot do",
+      "body": "Two honest limits. First, a woven-in mark like SynthID is not a visible stamp — no brush pass removes it, and [the SynthID remover guide](/synthid-remover/) explains what can honestly be done about it. Second, only edit images you own or have the right to change: removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202), and that duty does not shrink because the batch is large."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I upload a whole folder at once?",
+      "answer": "No — the free eraser takes one image per pass, by design: the job runs on your device, so there is no upload step to batch. The workflow above is the fast path: sort by mark, reuse the mask, and run the folder as a queue."
+    },
+    {
+      "question": "Is there a limit on how many images I can clean?",
+      "answer": "No. The erase runs in your browser, so use is not counted or gated — no sign-up and no credits. Your device's speed is the only limit, which is why sorting the folder into mark groups first matters."
+    },
+    {
+      "question": "Will batch results all look the same quality?",
+      "answer": "Results are cleanest where the mark sits on even backgrounds — sky, walls, plain product backdrops. Check each group's first result before running the rest; a mark crossing a face or fine texture leaves the most work for a paid cloud refine."
+    },
+    {
+      "question": "Does my photos ever leave my device during a bulk run?",
+      "answer": "Not in the free path. Every pass and every export runs entirely in your browser. The only step that sends an image anywhere is a paid cloud refine, and the page says so before it runs."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove Watermark in Bulk",
+        "description": "A step-by-step batch workflow for removing the same watermark from many photos you own, in the browser, at original resolution.",
+        "datePublished": "2026-12-08",
+        "dateModified": "2026-12-08",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I upload a whole folder at once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No — the free eraser takes one image per pass, by design: the job runs on your device, so there is no upload step to batch. Sort by mark, reuse the mask, and run the folder as a queue."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a limit on how many images I can clean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The erase runs in your browser, so use is not counted or gated — no sign-up and no credits. Your device's speed is the only limit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will batch results all look the same quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Results are cleanest where the mark sits on even backgrounds. Check each group's first result before running the rest; a mark crossing fine texture is what paid cloud refining is for."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do my photos ever leave my device during a bulk run?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not in the free path. Every pass and every export runs entirely in your browser; only a paid cloud refine sends an image anywhere, and the page says so before it runs."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Sort the folder, mark the watermark once, and work the queue: drop your first image into the eraser and the batch starts on your own device.",
+    "cta": {
+      "label": "Start the batch queue",
+      "href": "/"
+    }
+  }
+}

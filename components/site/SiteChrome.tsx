@@ -6,6 +6,7 @@
 // page comes from config (lib/site-config.json) as props — this component
 // never imports site-config itself.
 
+import { AccountArea } from "../AccountArea";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -97,6 +98,7 @@ export function SiteHeader({
           </a>
         ))}
       </nav>
+      <AccountArea />
       {/* Native <details> drawer: the Menu toggle works before hydration
           (static export), so a first-paint click still opens the menu. */}
       <details
@@ -119,6 +121,7 @@ export function SiteHeader({
               {link.label}
             </a>
           ))}
+          <AccountArea layout="list" />
         </nav>
       </details>
     </header>

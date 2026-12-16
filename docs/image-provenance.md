@@ -6,7 +6,7 @@ a machine or a human made it. Kept in step with the machine-readable records in
 
 ## Use-case card images (home page, `#use-cases`)
 
-### `/images/gallery-print-shop.png` — retired from the card, licence record kept
+### `/images/gallery-print-shop.png` — HP Latex printer photo, CC BY-SA 4.0
 
 - **Source:** [File:HP Latex 3800 Jumbo Printer.jpg](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg) ([direct](https://commons.wikimedia.org/w/index.php?curid=76365268)), Wikimedia Commons.
 - **Author:** Smokeonthewater (own work).
@@ -15,14 +15,26 @@ a machine or a human made it. Kept in step with the machine-readable records in
   share-alike for the image file itself.
 - **AI-generated?** No — a real photograph of an HP Latex printer in a print
   production hall.
-- **Used as:** cropped to 3:2 (1880×1253), card 4 ("print / client handoff")
-  until the 2026-12 repair. Card 4 now carries an original inline SVG
-  illustration drawn for the site (`PrintShopArt` in
-  `components/native/HomePage.tsx`, styled by `.case-media-art` in
-  `app/globals.css`) — same media box, corner radius and amber palette as the
-  photo cards, so no external credit is required and the page no longer shows
-  this photograph. The file and its derived variants stay in
-  `public/images/` under this licence record.
+- **Used as:** cropped to 3:2 (1880×1253), card 4 ("Deliverables that need
+  full quality" / "print / client handoff") on the home page. The card shows
+  the photograph with an attribution line beneath it crediting
+  [Smokeonthewater](https://commons.wikimedia.org/wiki/User:Smokeonthewater)
+  on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg),
+  CC BY-SA 4.0 — the credit points to this photograph's own source. The file
+  and its derived variants stay in `public/images/` under this licence record.
+
+### `/images/gallery-prints.png` — licence unknown, do not use
+
+- **Source:** unknown. The owner hash-checked the file against the usual
+  free-licence records and found no matching source; its EXIF carries an
+  "All rights reserved" marker, and no attribution line can be reproduced
+  for it.
+- **Licence:** unverified — treat as all rights reserved.
+- **Do not use:** this file must not appear on any page (including the home
+  Deliverables card 4) and neither may its derived variants under
+  `public/images/derived/`, until a licence record exists. Removed from the
+  home page's Deliverables card in the 2026-12 repair and replaced by
+  `/images/gallery-print-shop.png` (above).
 
 ### `/images/gallery-ai-tag.png` — replaced in the 2026-12-05 repair
 
@@ -53,18 +65,38 @@ a machine or a human made it. Kept in step with the machine-readable records in
 
 ### `/samples/desk-stamped.png` (before)
 
-- A real CC0/public-domain desk photograph with a genuine camera date stamp
-  ("06 12 '24"), credited on the sample chip in the tool (see
-  `lib/examples.ts` and the asset record in `lib/site-config.json`).
+- A real CC0/public-domain desk photograph, credited on the sample chip in the
+  tool (see `lib/examples.ts` and the asset record in `lib/site-config.json`).
+- The watermark sits **dead centre** in the frame: a date-stamp-style
+  "06 12 '24" in amber seven-segment digits with a soft dark shadow, hugging
+  no edge or corner. Its suggested mask (the centre box `x 0.34 / y 0.4 /
+  w 0.32 / h 0.2` in `lib/examples.ts`) covers it, so "Try this sample" paints
+  the mask in the right place.
+- The stamp is drawn by `scripts/generate-sample-clean.mjs` as a pure SVG-rect
+  overlay (no font dependency). History: the original photograph carried a
+  genuine camera date stamp burned into the bottom-right corner; the 2026
+  centre-watermark rework removed that corner stamp with this site's own
+  eraser (the verified pass that produced the previous clean copy) and drew
+  the centre stamp onto the result.
+- Regenerate: `npm run build && node scripts/generate-sample-clean.mjs`;
+  committed at JPEG quality 95 (4:4:4, progressive) under the `.png` name.
 
 ### `/images/sample-desk-clean.png` (after)
 
 - **Not a hand-made or model-generated picture:** the real export of this
   site's own on-device eraser, captured end-to-end like a visitor's run by
-  `scripts/generate-sample-clean.mjs` (loads the sample, marks the date stamp,
-  runs the LaMa repair pass in the page's worker, downloads the PNG export).
+  `scripts/generate-sample-clean.mjs` (loads the sample, marks the centre
+  watermark with its suggested mask, runs the LaMa repair pass in the page's
+  worker, downloads the PNG export).
+- Export quality: the capture is re-encoded at **JPEG quality 95 (4:4:4,
+  progressive)** under the `.png` name — raised from quality 84 so edges and
+  texture stay sharp with no visible softening in the erased centre region.
+  The responsive AVIF/WebP variants under `public/images/derived/` and
+  `lib/image-manifest.json` are rebuilt from these bytes by the prebuild
+  (`scripts/optimize-images.mjs`).
 - Regenerate + validate: `npm run build && node scripts/generate-sample-clean.mjs`
-  (serves `dist/`, runs the flow, re-encodes the capture at JPEG q84 under the
-  `.png` name, then checks: changes confined to the marked bottom-right
-  region, the digits gone, no striped/ghosted banding in the patch, and the
-  file re-decoded by a second, independent JPEG decoder).
+  (serves `dist/`, runs the flow, then checks: changes confined to the marked
+  centre region, the watermark glyphs gone — against the pre-stamp base on
+  the migration run, otherwise by glyph-contrast retention — patch sharpness
+  consistent with the surrounding photo, no striped/ghosted banding in the
+  patch, and the file re-decoded by a second, independent JPEG decoder).

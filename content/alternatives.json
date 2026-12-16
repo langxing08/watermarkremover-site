@@ -2,11 +2,16 @@
   "title": "Watermark Remover Alternatives Compared | WatermarkRemover",
   "description": "WatermarkRemover compared with WatermarkRemover.io, DeWatermark, Cleanup.pictures and EzRemove: free limits, price per job, where your photo goes.",
   "h1": "Watermark Remover Alternatives",
-  "heroText": "You came here to pick a tool for one job: to remove a watermark from a photo you have the right to change. The honest differences are free limits, price per job, and where your file goes. WatermarkRemover works in your browser on the first screen with no sign-up, and stronger cloud refining is a paid option coming soon — the table below lays that next to what the other four tools give you.",
+  "heroText": "You came here to pick a tool for one job: to remove a watermark from a photo you have the right to change. The honest differences are free limits, price per job, and where your file goes. WatermarkRemover works in your browser on the first screen with no sign-up, and stronger cloud refining is a paid Pro option — $6 for your first month, $12 a month for 300 cloud refinings after — the table below lays that next to what the other four tools give you.",
   "ctas": [
     {
       "label": "Try the free browser tool",
       "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Get Pro — $6 first month",
+      "href": "/pricing/",
       "primary": true
     },
     {
@@ -146,7 +151,7 @@
     },
     {
       "question": "Why this tool differs from the others in the table",
-      "answer": "It names the honest split: the free version is the product, runs on your device, and no cloud job is given away free. The competitors above meter their free versions in credits or resolution because every job costs them server time."
+      "answer": "It names the honest split: the free version is the product, runs on your device, and no cloud job is given away free. The competitors above meter their free versions in credits or resolution because every job costs them server time. If your job is many images with the same mark, the [bulk removal workflow](/remove-watermark-bulk/) keeps the whole folder on the free on-device path."
     },
     {
       "question": "Is it legal to remove a watermark from a photo?",

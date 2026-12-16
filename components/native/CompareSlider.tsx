@@ -13,20 +13,19 @@ import "./tool-loop.css";
 // labels name both sides at all times. forceBefore shows the original alone
 // while the tool's hold-to-compare button is pressed.
 
-// P25: the resting split must show the sample's date stamp beside the cleaned
-// side without any interaction. Measured on the sample pair (desk-stamped.png
-// vs its clean copy, 1880×1253): the stamp "06 12 '24" spans 73.2%–96.3% of
-// the image width — "06" 73.2–79.4, "12" 81.0–86.3, "'24" 89.7–96.2 — so the
-// brief's 75% still hides it (only the left arc of the "0" would peek past
-// the divider). The rest sits at 88%, inside the gap between the digit
-// groups: "06 12" stays readable on the original side and the strip right of
-// the divider is the erased area where "'24" used to be. The first time a
+// The resting split must show the sample's watermark split by the divider
+// without any interaction. The desk sample's date-stamp watermark now sits
+// dead centre (drawn by scripts/generate-sample-clean.mjs; the suggested
+// mask in lib/examples.ts covers { x: 0.34, y: 0.4, w: 0.32, h: 0.2 }), so
+// the mark spans about 34%–66% of the image width. The rest sits at 50%,
+// mid-mark: the stamp's left half stays readable on the original side, and
+// the strip right of the divider is the erased area. The first time a
 // slider enters the viewport it plays a one-time reveal — the handle glides
-// 50% → 88% in about 1.2 s, so the eye follows the divider uncovering the
-// stamp — and visitors with prefers-reduced-motion simply find it resting at
-// 88. A drag or an arrow key takes over from the animation at once.
-const INTRO_FROM = 50;
-const INTRO_TO = 88;
+// 34% → 50% in about 1.2 s, so the eye follows the divider into the mark —
+// and visitors with prefers-reduced-motion simply find it resting at 50.
+// A drag or an arrow key takes over from the animation at once.
+const INTRO_FROM = 34;
+const INTRO_TO = 50;
 const INTRO_MS = 1200;
 
 export default function CompareSlider({

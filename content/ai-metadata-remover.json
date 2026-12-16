@@ -1,6 +1,6 @@
 {
-  "title": "AI Metadata Remover — Clear AI Tags From Images, Free",
-  "description": "See and remove the AI metadata an image carries — C2PA content credentials, IPTC digital-source tags, XMP — right in your browser, free, with the pixels untouched.",
+  "title": "AI Metadata Remover — Strip EXIF & AI Tags, Free",
+  "description": "Remove EXIF, GPS and AI tags from photos in your browser — free, no sign-up, files never leave your device.",
   "h1": "AI metadata remover",
   "heroText": "AI tools leave traces in the file even when the picture looks ordinary: C2PA content credentials written by Firefly or ChatGPT, IPTC digital-source tags, XMP notes from an AI edit. This remover lists every AI-related tag it finds and exports a clean copy without them — on your device, free, pixels untouched.",
   "ctas": [
@@ -24,7 +24,7 @@
     {
       "id": "how-removal-works",
       "title": "How the removal works",
-      "body": "1. Drop the image in — the metadata report lists EXIF, XMP and AI-trace rows.\n2. Export the clean copy: provenance tags and metadata are stripped, pixels untouched.\n3. Share the clean file.\n\nThe loop runs entirely in your browser; the image is never uploaded."
+      "body": "1. Drop the image in — the metadata report lists EXIF, XMP and AI-trace rows.\n2. Export the clean copy: provenance tags and metadata are stripped, pixels untouched.\n3. Share the clean file.\n\nThe loop runs entirely in your browser; the image is never uploaded. If your file also carries a visible Copilot badge, the same workflow clears it on the [copilot watermark remover](/copilot-watermark-remover/) page."
     },
     {
       "id": "limits",
