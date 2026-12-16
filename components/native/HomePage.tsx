@@ -3,8 +3,15 @@
 // job, one upload box (owner call 2026-12: the metadata check lives on its
 // own page /remove-metadata-from-photo/, reached from the quiet entry line
 // under the card and from the eraser's cleared-copy hand-off).
+//
+// Client component so the hero title and the use-case cards can carry real
+// click behavior: Clarity's recording (2026-12) shows a visitor clicking the
+// title — which reads as clickable — and leaving when nothing happened.
+// Clickable-looking home elements now smooth-scroll to the #tool card; pure
+// display elements carry no clickable styling.
 
-import type { ReactNode } from "react";
+import { useCallback } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import HomeToolCard from "./HomeToolCard";
 import HomeSampleCompare from "./HomeSampleCompare";
@@ -45,6 +52,29 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
   const heroLead = cut > 0 ? heroText.slice(0, cut + 1) : heroText;
   const heroRest = cut > 0 ? heroText.slice(cut + 2) : "";
   const examples = eraseExamples(t);
+  // One behavior for every clickable-looking home element (Clarity dead-click,
+  // 2026-12: the title read as clickable but did nothing, and the visitor
+  // left): a click smooth-scrolls to the tool card (#tool), desktop and mobile
+  // alike. A click on a real link or control inside a card (photo credits,
+  // guide links) keeps its own navigation and never triggers the scroll.
+  const scrollToTool = useCallback(() => {
+    document.getElementById("tool")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  const onTitleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLHeadingElement>) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      scrollToTool();
+    },
+    [scrollToTool],
+  );
+  const onCardClick = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if ((event.target as HTMLElement).closest("a, button, summary, input, label")) return;
+      scrollToTool();
+    },
+    [scrollToTool],
+  );
   // Restored hero polish (12-07): the free trust line and the approved CTA
   // pair sit under the lede; the hero keeps its stacked top/bottom order.
   const freeLine = (content as { freeLine?: string }).freeLine ?? "";
@@ -57,7 +87,17 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
       <main id="main">
         <section className="stage">
           <div className="hero">
-            <h1>{content.h1}</h1>
+            {/* The title reads as clickable (Clarity dead-click, 2026-12):
+                it now really acts — click, Enter or Space smooth-scroll to
+                the tool card below (#tool). */}
+            <h1
+              className="hero-title-action"
+              tabIndex={0}
+              onClick={scrollToTool}
+              onKeyDown={onTitleKeyDown}
+            >
+              {content.h1}
+            </h1>
             {heroLead && <Md text={heroLead} className="lede" />}
             {freeLine && (
               <p className="free-line">
@@ -117,7 +157,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 </div>
                 <div className="cases">
                   {s.items?.map((it, i) => (
-                    <div className="case" key={it.title ?? i}>
+                    <div className="case case-action" key={it.title ?? i} onClick={onCardClick}>
                       {caseMedia[i] ? (
                         <figure className="case-media">
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
