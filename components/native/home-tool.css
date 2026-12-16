@@ -62,8 +62,8 @@
 /* Clarity's recording shows the hero title — which reads as clickable —
    taking a click that did nothing, and the visitor leaving. The title and the
    use-case cards now really act (HomePage.tsx: a click, or Enter/Space on the
-   focused title, smooth-scrolls to the #tool card), so their look is honest;
-   copy that only displays keeps no pointer or hover styling. */
+   focused title or card, smooth-scrolls to the #tool card), so their look is
+   honest; copy that only displays keeps no pointer or hover styling. */
 .hero-title-action {
   cursor: pointer;
 }
@@ -73,4 +73,8 @@
 }
 .case-action {
   cursor: pointer;
+}
+.case-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
