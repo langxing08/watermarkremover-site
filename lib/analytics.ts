@@ -109,6 +109,36 @@ export function trackPaywallShown(surface: string, props?: Record<string, unknow
   });
 }
 
+// checkout_started (conversion funnel, the "open the payment page" step): one
+// event per moment/offer entry per page view, fired in the data-shipsite-cta
+// click handler before the browser starts navigating to checkout, so the
+// funnel step pairs with the paywall_shown of the same moment. Reported
+// through the same pipeline as page_view (window.__shipsiteEvents + POST
+// /api/_site/events, which stores it in the shared shipsite_events table).
+// The site is a static export — every navigation is a full page load — so
+// this module-level record lives exactly one page view; it keeps a double
+// click, a slow beacon or a re-render from repeating the event. moment names
+// where the trip started (the Paywall.tsx moment: "result", "wait",
+// "limit", …) and offer the pricing contract's offer id.
+const checkoutStartedKeys = new Set<string>();
+
+export function trackCheckoutOpen(props: { moment: string; offer: string }): void {
+  if (typeof window === "undefined") return;
+  const moment = props.moment.trim().toLowerCase().slice(0, 40);
+  const offer = props.offer.trim().slice(0, 40);
+  const key = `${moment}|${offer}`;
+  if (!moment || !offer || checkoutStartedKeys.has(key)) return;
+  checkoutStartedKeys.add(key);
+  const base: Record<string, unknown> = { moment, offer };
+  const tags = tagProps();
+  report({
+    name: "checkout_started",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
 export function trackTask(
   task: string,
   step: "start" | "complete" | "export",
