@@ -24,11 +24,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // import no site config, so the rest of the config never bundles into the
   // page's JavaScript.
   const rawTags = (siteConfig as { analyticsTags?: Record<string, unknown> }).analyticsTags;
+  // The site's copy is English-only (lib/ui-strings always answers English),
+  // so the document root states lang="en" and browser auto-translate starts
+  // from a truthful language cue instead of guessing.
   return (
-    <>
+    <html lang="en">
       <AnalyticsTags analyticsTags={rawTags as AnalyticsTagsConfig | undefined} />
       <PageViewTracker analyticsTags={rawTags as Record<string, TagValue> | undefined} />
       {children}
-    </>
+    </html>
   );
 }

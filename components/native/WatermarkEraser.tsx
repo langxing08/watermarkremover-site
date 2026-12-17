@@ -2024,7 +2024,7 @@ export default function WatermarkEraser({
   // loaded. It renders inside the loop — under the primary in the editor,
   // under the dropzone before any input exists — never as a silent stop.
   const failureCard = failure ? (
-    <div className="failure-card" role="alert" data-tool-error="true" data-failure-reason={failure.reason}>
+    <div className="failure-card" role="alert" data-tool-error="true" translate="no" data-failure-reason={failure.reason}>
       <p className="failure-title">{t.failTitle}</p>
       <p className="failure-reason">
         {failure.retried ? t.failAutoRetried : null}
@@ -2032,7 +2032,7 @@ export default function WatermarkEraser({
       </p>
       {failure.canRetry && (
         <div className="failure-actions">
-          <button type="button" className="btn-outline" data-tool-retry="true" onClick={retryRun}>
+          <button type="button" translate="no" className="btn-outline" data-tool-retry="true" onClick={retryRun}>
             {t.retryRun}
           </button>
         </div>
@@ -2046,6 +2046,7 @@ export default function WatermarkEraser({
     <>
       <div
         hidden={!active}
+        translate="no"
         id={panelId}
         role={panelId ? "tabpanel" : undefined}
         aria-labelledby={tabId}
@@ -2067,6 +2068,7 @@ export default function WatermarkEraser({
         <div className="empty-wrap">
           <label
             htmlFor={pickerId}
+            translate="no"
             className={"dropzone" + (dragOver ? " dragover" : "")}
             onDragOver={(e) => {
               e.preventDefault();
@@ -2096,6 +2098,7 @@ export default function WatermarkEraser({
                 that one input. */}
             <button
               type="button"
+              translate="no"
               className="btn-primary primary"
               data-tool-primary
               onClick={startRun}
@@ -2125,7 +2128,7 @@ export default function WatermarkEraser({
                 flow, so the duplicate photo switcher folds away — one action
                 per destination keeps the loop inside its control budget */}
             {phase !== "done" && (
-              <button type="button" className="linklike" onClick={hosted && onPickShared ? onPickShared : () => fileInputRef.current?.click()}>{t.changePhoto}</button>
+              <button type="button" translate="no" className="linklike" onClick={hosted && onPickShared ? onPickShared : () => fileInputRef.current?.click()}>{t.changePhoto}</button>
             )}
           </div>
           {/* the primary leads the loop in every phase: inputs, start, then
@@ -2133,6 +2136,7 @@ export default function WatermarkEraser({
           <div className="actions capability-actions tool-actions">
             <button
               type="button"
+              translate="no"
               className={(phase === "done" ? "btn-outline" : "btn-primary") + " primary" + (dimPrimary ? " waiting" : "")}
               data-tool-primary
               onClick={startRun}
@@ -2149,6 +2153,7 @@ export default function WatermarkEraser({
           <div className="canvas-wrap">
             <canvas
               ref={viewRef}
+              translate="no"
               role="img"
               aria-label={`${t.toolTitle} — ${fileInfo?.name ?? ""}`}
               className={"tool-canvas" + (phase === "editing" ? " painting" : "")}
@@ -2164,7 +2169,7 @@ export default function WatermarkEraser({
             <>
               <p className="mask-hint">
                 {t.maskHint}
-                <button type="button" className="linklike" onClick={autoDetect} disabled={autoDetecting}>
+                <button type="button" translate="no" className="linklike" onClick={autoDetect} disabled={autoDetecting}>
                   {autoDetecting ? t.autoDetectWorking : t.autoDetect}
                 </button>
               </p>
@@ -2175,14 +2180,15 @@ export default function WatermarkEraser({
                     active tool stays checked — and carry the state in
                     aria-checked. */}
                 <div className="seg-group" role="radiogroup" aria-label={t.toolTitle}>
-                  <button type="button" role="radio" aria-checked={tool === "brush"} className={"seg" + (tool === "brush" ? " on" : "")} onClick={() => setTool("brush")}>{t.segBrush}</button>
-                  <button type="button" role="radio" aria-checked={tool === "rect"} className={"seg" + (tool === "rect" ? " on" : "")} onClick={() => setTool("rect")}>{t.segRect}</button>
-                  <button type="button" role="radio" aria-checked={tool === "eraser"} className={"seg" + (tool === "eraser" ? " on" : "")} onClick={() => setTool("eraser")}>{t.segErase}</button>
+                  <button type="button" translate="no" role="radio" aria-checked={tool === "brush"} className={"seg" + (tool === "brush" ? " on" : "")} onClick={() => setTool("brush")}>{t.segBrush}</button>
+                  <button type="button" translate="no" role="radio" aria-checked={tool === "rect"} className={"seg" + (tool === "rect" ? " on" : "")} onClick={() => setTool("rect")}>{t.segRect}</button>
+                  <button type="button" translate="no" role="radio" aria-checked={tool === "eraser"} className={"seg" + (tool === "eraser" ? " on" : "")} onClick={() => setTool("eraser")}>{t.segErase}</button>
                 </div>
                 <span className="size">
-                  <label htmlFor="brush-size">{t.sizeLabel}</label>
+                  <label htmlFor="brush-size" translate="no">{t.sizeLabel}</label>
                   <input
                     id="brush-size"
+                    translate="no"
                     type="range"
                     min={8}
                     max={120}
@@ -2191,13 +2197,13 @@ export default function WatermarkEraser({
                   />
                   <output>{brushDisplay}</output>
                 </span>
-                <button type="button" className="seg" onClick={undo} disabled={undoCount === 0}>{t.undo}</button>
-                <button type="button" className="seg" onClick={clearMask} disabled={!hasMask}>{t.clearMask}</button>
+                <button type="button" translate="no" className="seg" onClick={undo} disabled={undoCount === 0}>{t.undo}</button>
+                <button type="button" translate="no" className="seg" onClick={clearMask} disabled={!hasMask}>{t.clearMask}</button>
               </div>
             </>
           )}
           {phase === "working" && (
-            <div className="progress" role="status" aria-live="polite">
+            <div className="progress" role="status" aria-live="polite" translate="no">
               <p className="label">
                 {progress ? progress.label : "Working on your photo…"}
                 {progress?.sub && <span className="sub"> — {progress.sub}</span>}
@@ -2257,6 +2263,7 @@ export default function WatermarkEraser({
                 <p className="compare-row">
                   <button
                     type="button"
+                    translate="no"
                     className="linklike"
                     aria-pressed={toggleOriginal}
                     onPointerDown={(e) => {
@@ -2299,18 +2306,18 @@ export default function WatermarkEraser({
                   <span className="meta">{fmt(t.stageDone, result.seconds)}</span>
                   {engineNote && <span className="meta">{t.engineFallback}</span>}
                 </div>
-                <details className="more-options">
-                  <summary>{MORE_OPTIONS}</summary>
+                <details className="more-options" translate="no">
+                  <summary translate="no">{MORE_OPTIONS}</summary>
                   <div className="more-body">
-                    <button type="button" className="linklike" onClick={fixMore}>{t.fixMore}</button>
+                    <button type="button" translate="no" className="linklike" onClick={fixMore}>{t.fixMore}</button>
                     <p className="cloud-line">
-                      <span>{t.cloudRefineLine}</span> <a href="/pricing/">{t.cloudRefineCta}</a>
+                      <span>{t.cloudRefineLine}</span> <a href="/pricing/" translate="no">{t.cloudRefineCta}</a>
                     </p>
                   </div>
                 </details>
                 <div className="actions download-row">
-                  <button type="button" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
-                  <button type="button" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
+                  <button type="button" translate="no" className="btn-primary" data-tool-download="png" onClick={() => void exportBlob("image/png")}>{t.download}</button>
+                  <button type="button" translate="no" className="btn-quiet" data-tool-download="jpg" onClick={() => void exportBlob("image/jpeg")}>{t.exportJpg}</button>
                 </div>
               </div>
               {/* the budget fallback's opt-in fine wait: the quick copy above
@@ -2318,7 +2325,7 @@ export default function WatermarkEraser({
                   binds its line to the fine engine's real step counter and
                   can be cancelled, keeping the quick copy */}
               {(refineOffer || refining) && (
-                <div className="refine-strip" data-refine-state={refining ? "waiting" : "offer"} role="status" aria-live="polite">
+                <div className="refine-strip" data-refine-state={refining ? "waiting" : "offer"} role="status" aria-live="polite" translate="no">
                   {refining ? (
                     <>
                       <p className="refine-note">
@@ -2339,14 +2346,14 @@ export default function WatermarkEraser({
                         />
                       </div>
                       <div className="refine-actions">
-                        <button type="button" className="btn-quiet" onClick={cancelRefine}>{REFINE_CANCEL_LABEL}</button>
+                        <button type="button" translate="no" className="btn-quiet" onClick={cancelRefine}>{REFINE_CANCEL_LABEL}</button>
                       </div>
                     </>
                   ) : (
                     <>
                       <p className="refine-note">{REFINE_OFFER_NOTE}</p>
                       <div className="refine-actions">
-                        <button type="button" className="btn-outline" onClick={() => void startRefine()}>{REFINE_BUTTON_LABEL}</button>
+                        <button type="button" translate="no" className="btn-outline" onClick={() => void startRefine()}>{REFINE_BUTTON_LABEL}</button>
                       </div>
                     </>
                   )}
@@ -2357,6 +2364,7 @@ export default function WatermarkEraser({
                   {t.clearedNote}{" "}
                   <a
                     href={metadataHref}
+                    translate="no"
                     onClick={(e) => {
                       // P26: the clean copy rides in the visitor's browser
                       // (IndexedDB, lib/handoff.ts) to the metadata page,
@@ -2394,6 +2402,7 @@ export default function WatermarkEraser({
             <button
               key={example.src}
               type="button"
+              translate="no"
               className="thumb"
               data-shipsite-example={example.src}
               onClick={() => loadExample(example)}
@@ -2408,13 +2417,14 @@ export default function WatermarkEraser({
         </div>
       )}
 
-      <p className={"status" + (statusBad ? " bad" : "")} role="status" aria-live="polite" data-tool-error={statusBad || undefined} data-tool-output={statusBad || undefined}>
+      <p translate="no" className={"status" + (statusBad ? " bad" : "")} role="status" aria-live="polite" data-tool-error={statusBad || undefined} data-tool-output={statusBad || undefined}>
         {status ?? (provider === "webgpu" ? t.providerWebgpu : provider === "wasm" ? t.providerWasm : "")}
       </p>
 
       <input
         ref={fileInputRef}
         id={pickerId}
+        translate="no"
         className="sr-file" aria-label={t.dropzoneLabel}
         type="file"
         accept={ACCEPT}

@@ -54,7 +54,7 @@ function VariantToolArticle({
               {heroLead ? <p className="article-lede">{renderCopy(heroLead)}</p> : null}
             </div>
           </div>
-          <div className="hero-tool" id="tool">
+          <div className="hero-tool" id="tool" translate="no">
             {tool === "erase" ? (
               <WatermarkEraser strings={t} variantPreset={route.path} examples={eraseExamples(t)} />
             ) : (
