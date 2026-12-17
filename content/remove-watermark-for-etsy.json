@@ -4,7 +4,7 @@
   "title": "Remove Watermark for Etsy — Free, Runs in Your Browser",
   "description": "Remove a watermark from a photo before it becomes an Etsy listing image: erase visible marks and strip EXIF metadata in your browser at full resolution, no sign-up, and read what an Etsy seller may and may not clean.",
   "h1": "Remove Watermark for Etsy",
-  "heroText": "An Etsy listing photo with someone else's stamp still on it can cost a sale — and a product shot carrying GPS and camera metadata hands every platform extra signals it does not need. The free tool at the top of this page removes the watermark traces you can act on before you upload: auto-detect finds most corner badges and stamps, a brush lets you mask an awkward one precisely, and an inpainting model running on your device rebuilds the area — no sign-up, nothing uploads, and the clean copy exports at the photo's full original resolution in seconds.",
+  "heroText": "An Etsy listing photo with someone else's stamp still on it can cost a sale — and a product shot carrying GPS and camera metadata hands every platform extra signals it does not need. The free tool at the top of this page removes the watermark traces you can act on before you upload: auto-detect finds most corner badges and stamps, a brush lets you mask an awkward one precisely, and an inpainting model running on your device rebuilds the area — no sign-up, nothing uploads, and the clean copy exports at the photo's full original resolution in seconds. Cleaning photos for other platforms too? The [remove Instagram watermark guide](/remove-watermark-for-instagram/) walks the same job before a social post.",
   "updatedAt": "2026-12-12",
   "ctas": [
     {
