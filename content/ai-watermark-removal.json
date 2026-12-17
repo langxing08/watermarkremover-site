@@ -1,9 +1,9 @@
 {
   "title": "AI Watermark Removal — Free, In Your Browser",
-  "description": "AI watermark removal explained: what it covers, the methods and where each one stops, visible versus invisible marks like SynthID and C2PA, step-by-step, and the rights rules.",
+  "description": "AI watermark removal explained: the three kinds of marks an AI tool leaves, which two come off and which one stays, a three-step cleanup you can run free in your browser, and the rights rules.",
   "h1": "AI watermark removal",
-  "heroText": "AI watermark removal means cleaning the traces an AI tool leaves on a picture: the visible badge stamped on the pixels, the metadata travelling beside them, and — for the invisible kind — an honest explanation of what no tool can reliably erase. This guide walks through what the methods actually do, a step-by-step removal you can run free in your browser, and the rules about who may edit a picture in the first place. Everything here works on your own device; nothing uploads.",
-  "updatedAt": "2026-12-10",
+  "heroText": "AI watermark removal means cleaning the traces an AI tool leaves on a picture. Those traces come in three kinds — a visible badge stamped on the pixels, an invisible pattern woven through them, and metadata travelling beside them — and the honest headline is that two of the three come off while the third does not. This guide sorts the three kinds out, walks through a three-step cleanup you can run free in your browser, and covers the rules about who may edit a picture in the first place. Everything happens on your own device; nothing uploads.",
+  "updatedAt": "2026-12-17",
   "ctas": [
     {
       "label": "Remove a watermark now",
@@ -23,25 +23,30 @@
       "body": "AI watermark removal is the job of taking an AI-generated or AI-edited image and cleaning the marks attached to it. The usual cases are simple: you generated a picture for your own site or shop and want the tool's corner logo off before publishing; a camera or generator burned a date stamp into the frame; or a file carries provenance metadata you would rather not publish alongside the pixels. All of that is ordinary image editing on a picture you control, and the [free eraser on the home page](/) does it in your browser. If your target is a specific generator's badge, [removing the Nano Banana watermark](/nano-banana-watermark-remover/) covers Gemini's image model, and the [copilot watermark remover](/copilot-watermark-remover/) covers what Microsoft Copilot's images carry; if the picture is a plain photo rather than an AI output, [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) is the plain walk-through, and [removing watermarks in bulk](/remove-watermark-bulk/) handles a whole folder at once."
     },
     {
-      "id": "methods",
-      "title": "2. The methods, and where each one stops",
-      "body": "There are three practical methods, and they do different jobs.\n\nAn online removal tool is the first: mask the visible mark and rebuild those pixels from the surrounding image. This is what the eraser here does — detection, masking and rebuilding all run on your device, and the export keeps the original resolution. It works well on corner badges, logos and date stamps sitting on even areas like sky or water, and needs a tighter brush on fine texture.\n\nInpainting by hand is the same idea with more control: you draw the mask yourself instead of relying on auto-detect, which is the better choice when the mark overlaps detail. The tool here supports both — auto-detect first, brush where it misses.\n\nCropping or covering is the low-tech fallback: cut the marked edge away, or lay a shape over the mark. It changes the composition, so it is a last resort — but it is honest, and it costs nothing.\n\nWhat no method does is reliably erase an invisible mark woven into the pixels themselves. The next section is about that split."
+      "id": "three-kinds",
+      "title": "2. The three kinds of watermarks",
+      "body": "Every trace an AI tool leaves on an image falls into one of three kinds, and knowing which one you are fighting decides the whole job.
+
+A visible watermark sits on the pixels where you can see it: a corner emblem, a logo, a date stamp, a diagonal banner. It is part of the picture, which also means it is an ordinary pixel problem — whatever covers it can rebuild it.
+
+An invisible watermark is the opposite: a pattern woven into pixel values across the whole image at the moment of generation, too faint to see and built to survive crops, filters and compression. Google's SynthID, which every Gemini image carries, is the best-known example.
+
+A metadata tag is not pixels at all: it is information travelling in the file beside the image — EXIF and XMP fields, and signed provenance manifests like C2PA content credentials that record how the picture was made."
     },
     {
-      "id": "visible-vs-invisible",
-      "title": "3. Visible watermarks versus invisible ones",
-      "body": "A visible watermark sits on the pixels where you can see it, so a pixel-rebuilding pass removes it like any other mark. An invisible watermark is a different technology: Google's SynthID — [what it is](/what-is-synthid/) — is embedded in pixel values across the whole image at the moment an AI image is generated, too faint to see and designed to survive crops, filters and compression. An inpainting pass that rebuilds one masked area does not clear it, and no tool we know of credibly claims otherwise — [what our SynthID remover guide honestly covers](/synthid-remover/) draws that line plainly. C2PA content credentials are the third kind: not pixels but signed provenance metadata recording how the image was made — [what is C2PA](/what-is-c2pa/) explains what the manifest stores. Because it is metadata, an export that writes no manifest leaves the file without it; readers show nothing and no alarm rings. So the honest summary: visible marks come off, C2PA metadata comes off with a clean export, and SynthID stays — treat any tool promising a dependable invisible-watermark strip with skepticism. Stripping the file's EXIF and XMP beside the pixels is its own pass; [how to remove metadata from a photo](/remove-metadata-from-photo/) is the walkthrough. To go straight at the credentials manifest itself, [remove content credentials from image](/c2pa-remover/) is the dedicated page."
+      "id": "what-comes-off",
+      "title": "3. Two of the three come off — and one does not",
+      "body": "Here is the honest boundary. Visible watermarks come off: masking the mark and rebuilding those pixels from the surrounding image removes it cleanly, at full resolution, and that is exactly what the eraser here does — detection, masking and rebuilding all run on your device. Metadata tags come off too: because they live in the file rather than the image, an export that writes no EXIF, GPS or C2PA data leaves the copy without them; [how to remove metadata from a photo](/remove-metadata-from-photo/) is that pass step by step.
+
+What does not come off is the invisible kind. SynthID is spread through pixel values across the whole image and designed to survive edits, so an inpainting pass that rebuilds one masked area does not clear it, and no tool we know of credibly claims otherwise — treat any tool promising a dependable invisible-watermark strip with skepticism. For the full story on that one kind — what it is, how it is embedded, how to check for it — read [what SynthID is](/what-is-synthid/); that page is the whole explanation of the invisible watermark, and this page stays honest about the other two."
     },
     {
       "id": "how-to",
-      "title": "4. Step by step: removing an AI watermark",
-      "body": "1. Open the [free eraser on the home page](/) and drop your image in — PNG, JPEG, WebP, BMP or HEIC. It runs in your browser; the file never uploads.
-2. Let auto-detect outline the visible mark, or brush over it yourself if the mark is faint or sits on detailed texture.
-3. Erase: a model running on your device rebuilds the masked area from the surrounding pixels, at the original resolution.
-4. Check the result and re-mask any edges the first pass missed.
-5. Export the clean copy — the picture keeps its full resolution, and only the masked pixels changed.
-6. If you also want the hidden half gone, run the file through the [metadata remover](/remove-metadata-from-photo/) to export a copy with EXIF, GPS and C2PA tags stripped.
-\nThat is the whole pass. It is free, with no sign-up, and every step happens on your own device."
+      "title": "4. The three-step cleanup",
+      "body": "1. Open the [free eraser on the home page](/) and drop your image in — PNG, JPEG, WebP, BMP or HEIC. It runs in your browser; the file never uploads. Let auto-detect outline the visible mark, or brush over it yourself if the mark is faint or sits on detailed texture.
+2. Erase: a model running on your device rebuilds the masked area from the surrounding pixels at the original resolution. Check the result and re-mask any edges the first pass missed.
+3. Export the clean copy, then tick the option to strip metadata so the exported file carries no EXIF, GPS or C2PA tags. The picture keeps its full resolution, and only the masked pixels changed.
+\nThat is the whole pass: free, with no sign-up, every step on your own device, and the visible mark and the metadata both gone in one sitting. What remains afterwards is only the invisible kind — and [what SynthID is](/what-is-synthid/) explains why that one stays."
     },
     {
       "id": "rights",
@@ -52,7 +57,11 @@
   "faq": [
     {
       "question": "Can AI watermarks be removed?",
-      "answer": "Visible ones, yes — a badge, logo or date stamp on the pixels is rebuilt by the eraser, free, in your browser. Invisible marks like SynthID are designed to survive edits, and no dependable removal exists; C2PA content credentials are metadata, so a clean export leaves the file without them."
+      "answer": "Two of the three kinds, yes. A visible badge or logo on the pixels is rebuilt by the eraser, free, in your browser, and metadata tags such as EXIF or C2PA come off with a clean export. Invisible marks like SynthID are designed to survive edits, and no dependable removal exists."
+    },
+    {
+      "question": "What are the three kinds of AI watermarks?",
+      "answer": "Visible watermarks stamped onto the pixels, invisible synthetic watermarks like SynthID woven through pixel values across the whole image, and metadata tags — EXIF, GPS and signed C2PA provenance — stored in the file beside the image."
     },
     {
       "question": "Does removing a visible AI watermark also remove SynthID?",
@@ -64,7 +73,7 @@
     },
     {
       "question": "Is it free? Do I need an account?",
-      "answer": "Yes, it is free, and no account is needed — detection, erasing and the metadata report all run on your own device. Advanced capabilities such as higher-volume batch runs and a cloud refine are coming soon; there is no sign-up or payment today, and this guide will never sit behind a paywall."
+      "answer": "Yes, it is free, and no account is needed — detection, erasing and the metadata stripping all run on your own device. There is no sign-up or payment today, and this guide will never sit behind a paywall."
     },
     {
       "question": "Is it legal to remove a watermark?",
@@ -72,7 +81,7 @@
     },
     {
       "question": "Is my photo uploaded anywhere?",
-      "answer": "No. The erase and the metadata report run entirely in your browser — the file never leaves your device."
+      "answer": "No. The erase and the metadata stripping run entirely in your browser — the file never leaves your device."
     }
   ],
   "schema": {
@@ -81,9 +90,9 @@
       {
         "@type": "Article",
         "headline": "AI Watermark Removal — Free, In Your Browser",
-        "description": "AI watermark removal explained: the methods and their limits, visible versus invisible marks like SynthID and C2PA, a step-by-step removal, and the rights rules.",
+        "description": "AI watermark removal explained: the three kinds of marks an AI tool leaves, which two come off and which one stays, a three-step cleanup, and the rights rules.",
         "datePublished": "2026-12-03",
-        "dateModified": "2026-12-10",
+        "dateModified": "2026-12-17",
         "author": {
           "@type": "Organization",
           "name": "WatermarkRemover"
@@ -101,7 +110,15 @@
             "name": "Can AI watermarks be removed?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Visible ones, yes — a badge, logo or date stamp on the pixels is rebuilt by the eraser. Invisible marks like SynthID are designed to survive edits; C2PA credentials are metadata, so a clean export leaves the file without them."
+              "text": "Two of the three kinds, yes. A visible badge or logo on the pixels is rebuilt by the eraser, and metadata tags such as EXIF or C2PA come off with a clean export. Invisible marks like SynthID are designed to survive edits, and no dependable removal exists."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the three kinds of AI watermarks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Visible watermarks stamped onto the pixels, invisible synthetic watermarks like SynthID woven through pixel values across the whole image, and metadata tags — EXIF, GPS and signed C2PA provenance — stored in the file beside the image."
             }
           },
           {
@@ -125,7 +142,7 @@
             "name": "Is it free? Do I need an account?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, it is free, and no account is needed. Advanced capabilities are coming soon; there is no sign-up or payment today."
+              "text": "Yes, it is free, and no account is needed. Detection, erasing and metadata stripping run on your own device; there is no sign-up or payment today."
             }
           },
           {
@@ -141,7 +158,7 @@
             "name": "Is my photo uploaded anywhere?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The erase and the metadata report run entirely in your browser — the file never leaves your device."
+              "text": "No. The erase and the metadata stripping run entirely in your browser — the file never leaves your device."
             }
           }
         ]
