@@ -1,49 +1,70 @@
 {
-  "title": "Remove ChatGPT Metadata — C2PA, EXIF, XMP | Free Tool",
-  "description": "Strip the C2PA content credentials, EXIF and XMP tags from a ChatGPT image before sharing. Read the report, export a clean copy — free, in your browser, no sign-up.",
-  "h1": "Remove ChatGPT metadata",
-  "heroText": "A ChatGPT image carries more than pixels: C2PA content credentials naming the generator, plus any EXIF and XMP tags added along the way. Drop the file in to read every tag, then export a clean copy with all of it stripped — same pixels, original resolution. Free, in your browser; only an optional paid cloud refine sends a file to our server.",
+  "title": "Remove ChatGPT Metadata (C2PA) From AI Images — Free Tool",
+  "description": "A ChatGPT download carries C2PA content credentials naming OpenAI — not camera EXIF. Read the real tags on your export, then save a clean copy. Free, in your browser.",
+  "h1": "Remove metadata from a ChatGPT image",
+  "heroText": "An image you download from ChatGPT was generated, not photographed, so its metadata story is short: C2PA content credentials naming OpenAI, generator strings the report's AI-trace scan picks up, and — unlike a camera photo — no GPS, no camera body, no shutter timestamp. Drop the file in to read what it actually carries, then export a clean copy with all of it stripped, pixels untouched at original resolution. Free, in your browser, no sign-up; only an optional paid cloud refine sends a file to our server.",
   "ctas": [
     {
-      "label": "Remove the watermark now",
+      "label": "Strip the ChatGPT metadata now",
       "href": "#tool",
       "primary": true
     },
     {
-      "label": "Read the metadata guide",
-      "href": "/remove-metadata-from-photo/",
+      "label": "Remove GPS from a photo",
+      "href": "/remove-location-from-photo/",
       "primary": false
     }
   ],
   "sections": [
     {
       "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "Three families of tags matter: the C2PA manifest ([content credentials](https://contentcredentials.org/)) that records generation and edits; EXIF-style tags if the image passed through a camera pipeline or editor; and XMP blocks apps write. The report lists each family separately so you know exactly what the file says about its history."
+      "title": "What a ChatGPT export really carries",
+      "body": "ChatGPT hands you a generated PNG (occasionally WebP), and the tags inside it are provenance tags, not camera tags. The one family that reliably matters is the C2PA manifest — [content credentials](https://contentcredentials.org/) written into the file that record it as AI-generated and name the generator. Those OpenAI / DALL·E / ChatGPT strings are what the report's AI-trace scan surfaces. What a fresh download does not carry is the EXIF story: no camera or lens row, no capture timestamp, no GPS block — those exist only if the file later passed through a camera pipeline or an editor, which the report's software row would reveal. A screenshot of the chat, by contrast, re-renders the image and drops the manifest entirely, so what you have depends on how you saved it — the report tells you which case yours is."
+    },
+    {
+      "id": "what-to-clear-what-to-keep",
+      "title": "What gets cleared, what stays",
+      "body": "Cleared: the C2PA manifest and its content-credential strings, the generator traces (OpenAI, DALL·E, ChatGPT and the other patterns the scan watches for), any XMP or software tags an editor added on the way, and the GPS/EXIF block if one somehow exists — each of these is a row you can see in the report before exporting, so you decide with the values in front of you. Left alone: the pixels. The export is segment surgery on the file's headers — same picture, same resolution, no recompression, and nothing new written back. One honest caveat before you export: the tool always strips provenance completely. If you want the file to keep saying it was AI-made, this is not the step to run."
     },
     {
       "id": "how-to-remove-it",
       "title": "How to clean it here",
-      "body": "1. Drop the image in.\n2. Read the report — generator traces, content credentials, EXIF, each with values.\n3. Export the clean copy.\n4. Re-check if needed: the report works on the cleaned file too."
+      "body": "1. Drop in the PNG or WebP you downloaded from ChatGPT.
+2. Read the report row by row: format and size; GPS (usually absent on a fresh export); content credentials (present on a direct download); AI traces (expect OpenAI / DALL·E / ChatGPT); software, camera and taken date (absent unless an editor touched the file).
+3. Export the clean copy — the tagged segments are stripped, the picture bytes are untouched.
+4. Run the report once more on the clean export to confirm."
+    },
+    {
+      "id": "verify",
+      "title": "Checking the clean copy",
+      "body": "The report works on the cleaned file too, so verifying costs nothing: drop the exported copy back in and compare rows. A properly cleaned ChatGPT image reads: content credentials — absent; AI traces — none found; GPS — absent (as before); camera, taken and software — absent (as before); format and pixel dimensions — unchanged; size — slightly smaller, because the manifest bytes are gone. If any row still shows a trace, the file you dropped in was not the export. Note the boundary: platforms re-compress uploads and may attach their own tags to the copy they serve. That new metadata is theirs; your original stays clean."
     },
     {
       "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "Metadata removal is not invisibility: a platform's classifier judges pixels, not tags, and copies already shared keep their old metadata. What the clean export guarantees is that your file itself tells no history."
+      "title": "Metadata removal vs. erasing a watermark",
+      "body": "This page's job is the hidden text beside the pixels; it changes no pixels, so it cannot touch a visible watermark — anything you can see in the image itself needs the [eraser](/), and [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) walks that job end to end. Camera photos are a different file story too: if your concern is GPS coordinates in a photographed image, [remove location from a photo](/remove-location-from-photo/) covers the GPS block specifically, and [remove metadata from a photo](/remove-metadata-from-photo/) is the general guide. Also know what stripping cannot do: a platform's AI classifier judges pixels, not tags, so removal does not decide any label a service applies on its own — [this page](/made-with-ai-label/) explains that difference — and copies you already shared keep their old metadata forever."
     }
   ],
   "faq": [
     {
-      "question": "Does the report show what will be removed?",
-      "answer": "Yes — before exporting, you see every tag the file carries, grouped by family. The export strips all of it and writes nothing new."
+      "question": "Does a ChatGPT image have GPS or camera data?",
+      "answer": "No. The file was generated, not photographed, so a fresh download carries no EXIF block: no camera, no shutter timestamp, no GPS coordinates. The report confirms this row by row. If an image did pass through a phone camera or an editor first, those fields can appear — and for GPS in photographed photos, [remove location from a photo](/remove-location-from-photo/) is the dedicated page."
     },
     {
-      "question": "Will the image quality change?",
-      "answer": "No. Metadata lives in the file's headers; the pixels are written back unchanged at original resolution."
+      "question": "Why does my ChatGPT image show no C2PA credentials?",
+      "answer": "Most likely you saved it as a screenshot or re-rendered copy, which drops the manifest; only a direct download of the original file keeps the content credentials. Run the report and it will tell you which kind of file you have — then the clean export strips whatever traces remain."
+    },
+    {
+      "question": "Will the clean export lose quality?",
+      "answer": "No. Metadata lives in the file's headers, not in the pixels. The export copies the image bytes untouched at original resolution and simply omits the tagged segments — no recompression, no visible change."
+    },
+    {
+      "question": "Does removing the metadata hide that the image is AI-made?",
+      "answer": "From the file itself, yes — the provenance tags are gone and nothing replaces them. But a platform label applied from its own pixel-level detection is a separate decision that tag removal does not control. Strip because you want a clean file, not because you expect a detector to be fooled."
     },
     {
       "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+      "answer": "Yes. The report and the clean export run on your own device, free, with no sign-up and no export cap — the file never leaves your browser. Only the optional paid cloud refine is billed, and you never have to use it."
     }
   ]
 }
