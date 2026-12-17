@@ -101,6 +101,31 @@
    "id": "quick-questions",
    "title": "常见问题",
    "body": "**Is it really free to remove a watermark here?** Yes — detect, mask and repair run on your own device, so those steps cost nothing and are never counted. **Do I need an account to remove watermark online?** No; there is no sign-in anywhere in the flow. **Does the AI upload my photo?** No — the repair runs entirely in your browser. More answers sit in the [questions above](#faq). [Start now](#tool)."
+  },
+  {
+   "id": "ai-watermark-origin",
+   "title": "AI 水印从哪来",
+   "body": "An AI watermark reaches your picture in one of three ways. Some generators stamp a small visible badge in a corner of the frame before you download. Others bake an invisible provenance pattern — Google's SynthID is the best-known — into the pixels themselves, built to survive screenshots and edits; [our SynthID page](/synthid-remover/) explains what that layer can and cannot give up. And every save along the way can add metadata tags beside the pixels recording that the file was machine-made. An AI watermark remover that is honest about all three deals with what you can see and what the file carries — and tells you plainly about the layer it cannot. This page's remover clears the visible mark and strips the saved tags, and it does both in your browser. [Drop your image in and see what it carries](#tool)."
+  },
+  {
+   "id": "ai-watermark-three-steps",
+   "title": "当场清除：三步",
+   "body": "To remove a watermark from an image here takes three steps, all inside one browser tab. **1. Upload** — drag the picture onto the page; it opens on your own device and is never sent to a server. **2. Detect** — the AI scans for mark-like regions such as a corner badge or a date stamp and paints a suggested mask in one pass; brush over anything it misses. **3. Clear and download** — an on-device inpainting model rebuilds only the masked pixels and hands you the clean copy at original resolution, metadata stripped. No sign-up, no daily count, and the pixels outside the mask do not move. [Run the three steps on your photo now](#tool)."
+  },
+  {
+   "id": "ai-watermark-sample",
+   "title": "真实样例：前后报告对比",
+   "body": "The before/after comparison directly under the upload box on this page is real, not a mock-up: the left side is the CC0 desk photograph with a camera date stamp printed on it, and the right side is the clean copy this site's own on-device model produced for that exact file — the same sample the tool offers you to try. The metadata report on the original lists what the file carried, and the export writes none of it back, so you can compare both the pixels and the report side by side. That is the whole AI watermark removal job, verifiable end to end before you commit to your own file. [Load this sample in the eraser](#tool) and watch the three steps run on it."
+  },
+  {
+   "id": "ai-watermark-limits",
+   "title": "能去与不能去的诚实边界",
+   "body": "What this AI watermark remover does well: a visible mark over an even background — sky, wall, water — rebuilds cleanly, small corner badges and date stamps almost always disappear, and the metadata report plus clean export strips the provenance tags saved beside the pixels. What it does not do, honestly: an invisible pattern like SynthID woven into the pixel data is built to survive exactly this kind of edit, and no browser tool removes it while keeping the picture intact — we say so rather than pretend. A mark across a face, fine text or intricate texture also leaves traces the model cannot invent back; brush it, zoom in, and judge the preview before you download. And this cleans your file only: copies already re-shared elsewhere keep their marks. [Try it on your image and judge the result yourself](#tool)."
+  },
+  {
+   "id": "ai-watermark-faq",
+   "title": "常见问题",
+   "body": "**Is this AI watermark remover really free?** Yes — upload, detection, the on-device repair and the metadata report all run in your browser and cost nothing, with no sign-in and no daily limit. **Which watermark types does it handle?** Visible marks — generator badges, date stamps, screenshot overlays — plus the metadata tags saved beside the pixels; invisible patterns like SynthID are out of scope by design. **Does my image leave my device?** No. The whole flow runs in the browser tab; the file is never uploaded to a server. **Will the export keep full quality?** It keeps the input's original resolution and changes only the masked pixels. [Start your own removal](#tool)."
   }
  ],
  "faq": [
