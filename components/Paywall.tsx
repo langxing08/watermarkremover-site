@@ -33,7 +33,7 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
-import { trackPaywallShown } from "../lib/analytics";
+import { trackCheckoutOpen, trackPaywallShown } from "../lib/analytics";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
@@ -211,9 +211,16 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 }
 
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+  // checkout_started (conversion funnel, "open the payment page"): recorded in
+  // the click handler, so the event is sent before the browser navigates to
+  // checkout, carrying this card's moment and the offer's funnel id (the same
+  // values as the button's data-shipsite-moment/data-shipsite-offer marks).
+  // lib/analytics.ts deduplicates per page view, so a double click or a
+  // re-render never repeats it; the anchor's href navigation is untouched.
+  const openCheckout = () => trackCheckoutOpen({ moment, offer: offer.id });
   return (
     <>
-      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
+      <a href={offer.href} onClick={openCheckout} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );
