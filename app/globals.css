@@ -379,7 +379,9 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 @media (max-width: 640px) {
   #how-it-works .steps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
-.result .after { cursor: pointer; }
+/* dead-click audit 2026-12: the result figures only display — comparing runs
+   through the compare row's own controls — so no pointer sits on them; this
+   sheet keeps no click affordance without a real handler. */
 
 /* alternatives: the short answer beside its key-facts aside, so the reading
    column never runs alone with the right half of the screen empty */
