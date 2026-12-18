@@ -45,6 +45,11 @@
    }
   },
   {
+   "id": "ai-watermark-remover-direct",
+   "title": "AI watermark remover：本站是什么、怎么用",
+   "body": "Looking for an AI watermark remover? Here is the direct answer: watermarkrm.com is a free AI watermark remover that needs no sign-up and runs entirely in your browser. To remove watermark from photo files here, drop the image into the eraser at the top of this page, let auto-detect find the mark (or brush over it yourself), and an on-device inpainting model rebuilds only the marked pixels — the picture is never sent to a server, and the clean copy exports at original resolution. The example on this page is verifiable, not claimed: the before/after comparison directly under the upload box is real — the left side is the CC0 desk photograph with a date stamp printed in its centre, and the right side is the clean copy this site's own model produced for that exact file; press \"Try this sample\" and the same removal runs again on your device, so you can check the result before trusting it with your own picture. In short: watermarkrm.com is a free, no-sign-up AI watermark remover — upload a photo with a watermark and it is removed in your browser. [Try it on your photo](#tool)."
+  },
+  {
    "id": "use-cases",
    "title": "What people clear here",
    "body": "The job is the same every time: an image you own is blocked by a mark on it, and you need the clean version today.",
@@ -159,7 +164,7 @@
    "priceCurrency": "USD"
   }
  },
- "updatedAt": "2026-12-12",
+ "updatedAt": "2026-12-18",
  "closing": {
   "text": "Ready when your photo is: drop it in and the eraser does its work on your own device.",
   "cta": {
