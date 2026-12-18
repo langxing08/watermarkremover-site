@@ -2,7 +2,7 @@
  "title": "Nano Banana Watermark Remover — Gemini Image Marks, Free",
  "description": "'Nano Banana' is Gemini's image model; its outputs carry SynthID, a visible watermark and hidden metadata. Remove all of it free in your browser.",
  "h1": "Nano Banana watermark remover",
- "heroText": "“Nano Banana” is the nickname for Gemini's image model, 2.5 Flash Image — its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), Google's invisible watermark, and a visible watermark baked into the pixels of every image it delivers. This page removes that visible mark and strips metadata, free, in your browser.",
+ "heroText": "The visible Nano Banana stamp is what this page removes; the hidden SynthID layer is not, and we say so plainly. Every Nano Banana image — Gemini's 2.5 Flash Image model — arrives with a visible watermark baked into its pixels, the invisible SynthID pattern woven in, and generator metadata beside them. This page's on-device eraser takes off the visible stamp and strips the metadata, free, in your browser, at original resolution, with no sign-up.",
  "ctas": [
   {
    "label": "Choose a photo first",
@@ -17,25 +17,57 @@
  ],
  "sections": [
   {
-   "id": "what-the-mark-is",
-   "title": "What is on the file",
-   "body": "Two layers, two tools: SynthID is an embedded pattern — invisible, edit-resistant, documented by [Google DeepMind](https://deepmind.google/technologies/synthid/) — and this page does not claim to strip it. The visible stamp is baked into the output pixels and travels with the file — screenshots and share cards can add overlays of their own on top — and that visible layer is what the on-device inpainting model rebuilds."
+   "id": "where-the-mark-is",
+   "title": "Where the Nano Banana mark sits, and how auto-detect finds it",
+   "body": "The stamp travels on the file itself: Nano Banana bakes a visible watermark into the delivered image's pixels — usually a small, sharp, low-colour text or emblem block in a corner or along an edge of the frame, over whatever the picture has there. This page's auto-detect preset is tuned for exactly that: it scans for small, sharp, mark-like regions near the frame's edges first, where this model's stamp typically lands, and paints a suggested mask in one pass. Brush over anything it misses or adjust the box — you see exactly which pixels will be rebuilt before anything runs."
   },
   {
    "id": "how-to-remove-it",
-   "title": "How to clean it here",
-   "body": "1. Drop the marked image in.\n2. Auto-detect the visible mark, or brush it precisely.\n3. Run the repair, compare before/after, then export the clean copy at original resolution — metadata stripped."
+   "title": "The tool on this page",
+   "body": "1. Drop the marked image in — nothing uploads.\n2. Run Auto-detect: the preset locates the Nano Banana stamp and paints the mask, or brush or rectangle it precisely.\n3. Run the repair — an on-device inpainting model rebuilds the marked pixels inside your browser.\n4. Compare before and after, then export the clean copy at the original resolution, with the file's metadata stripped. No sign-up anywhere in the flow, and the only step that ever sends a file anywhere is the optional paid cloud refine, which you never have to use."
+  },
+  {
+   "id": "try-this-sample",
+   "title": "Try it right now: this stamp's sample preset",
+   "body": "No marked Nano Banana file handy? Press **Try this sample** under the upload box. It loads this site's CC0 desk photograph with a date stamp printed in its centre, paints the suggested mask for you, and runs the same repair on your own device. The whole run is three steps — load the sample chip, accept the placed mask, run the repair and export — and everything happens in this browser tab, so you can judge the result before trusting the tool with your own picture."
+  },
+  {
+   "id": "measured-before-after",
+   "title": "Real before and after, measured",
+   "body": "The comparison directly under the upload box is real, not a mock-up: the left side is the CC0 sample carrying its stamp, and the right side is the clean copy this site's own on-device model produced for that exact file — pixels changed only inside the mask, resolution untouched, verified end to end by the site's sample pipeline.\n\n**待定 (pending):** a measured before/after pair from a genuine Nano Banana-stamped image is not on this page yet. What is missing before it can be published: a licensed original Nano Banana output that the site may republish, and a written permission record for that file. Rather than stage a fake, this page says so — the verified pair shown is the site's own sample, and the genuine-file example stays pending until both artefacts exist."
+  },
+  {
+   "id": "visible-vs-synthid",
+   "title": "What is on the file: the visible stamp vs SynthID",
+   "body": "Two layers, two different answers. The **visible stamp** is ordinary pixels — a mark you can see, baked into the delivered image — and masking plus inpainting rebuilds it; screenshots and share cards can add overlays of their own on top. **SynthID** is the other layer: Google weaves an invisible pattern into the pixel values of every generated image, built to survive crops, filters and compression, and it is not stored in the file's metadata, so no metadata strip touches it. This page removes the visible layer and strips the metadata; it does not claim to strip SynthID — [what SynthID is](/what-is-synthid/) explains that layer, and [what can honestly be removed](/remove-synthid-watermark/) splits the job step by step."
   },
   {
    "id": "limits",
-   "title": "What this can and cannot do",
-   "body": "Rebuilds are strongest on backgrounds, skies and simple surfaces; fine texture under a mark deserves a zoom check. The invisible SynthID layer is not addressed — see the honest limits on our [SynthID page](/synthid-remover/)."
+   "title": "What this can and cannot remove",
+   "body": "**Comes off:** the visible stamp over even backgrounds — sky, wall, water — rebuilds cleanly; small corner marks and date stamps almost always disappear; and the metadata beside the pixels (EXIF, GPS, XMP, C2PA) strips on export with every other pixel untouched.\n\n**Stays:** the hidden SynthID pixel pattern. It is spread across the whole image and built to survive exactly this kind of edit, and no browser tool we know of dependably removes it while keeping the picture intact — if you need to know whether it still reads as present, that check is Google's own readers, not ours.\n\n**Hard cases:** a mark across a face, fine text or intricate texture leaves traces the model cannot invent back — brush it, zoom in, and judge the preview before you download. And this cleans your file only: copies already re-shared elsewhere keep their marks."
+  },
+  {
+   "id": "related",
+   "title": "More on these marks",
+   "body": "Same model cluster: the [Gemini watermark remover](/gemini-watermark-remover/) covers what Gemini downloads carry, and the [Whisk watermark remover](/whisk-watermark-remover/) covers images from Google Labs. The hidden layer, in depth: [what is SynthID](/what-is-synthid/) and [how to remove SynthID traces from a photo](/remove-synthid-watermark/). Ready to clean your file? The same tool runs on the [home page](/) — free, no sign-up."
   }
  ],
  "faq": [
   {
    "question": "Why does my Nano Banana image have a stamp?",
    "answer": "The stamp is on the file itself: Nano Banana bakes a visible watermark into its output, so every image it delivers arrives marked, with the invisible SynthID pattern woven in as well. The visible mark is ordinary pixels, and inpainting rebuilds it; screenshots and share cards can add overlays of their own."
+  },
+  {
+   "question": "Why does a freshly regenerated Nano Banana image carry the mark again?",
+   "answer": "Cleaning a copy does not change the model. Every Nano Banana run is a new generation, so each delivered image gets a fresh visible stamp and a fresh SynthID pattern applied at output — including images produced by editing a photo you had already cleaned elsewhere."
+  },
+  {
+   "question": "If I upload my cleaned copy back into Nano Banana, will it be stamped again?",
+   "answer": "Yes. Once the file goes back through the model, the output is a new generation: the visible stamp and SynthID are applied again on delivery. The clean export is for use outside the model — listings, prints, posts — not for round-tripping through Gemini."
+  },
+  {
+   "question": "What is the difference between a screenshot copy and the mark baked into the pixels?",
+   "answer": "The visible stamp lives in the delivered file's pixels, so a screenshot re-captures it — the stamp is still in the frame, just re-encoded. The hidden SynthID pattern is the opposite: it is woven into the original pixel values, and a screenshot's rescaling and recompression can degrade it enough that Google's own readers miss it, though a miss is not proof a file is clean. A screenshot copy can also pick up new overlays on top — a platform badge, share-card text — that the original never carried."
   },
   {
    "question": "Is it free?",
