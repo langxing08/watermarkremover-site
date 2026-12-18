@@ -138,7 +138,26 @@ async function contactRoute(request, env) {
 /* ---------- product analytics ---------- */
 
 async function eventsRoute(request, env) {
-  if (!env.DB) return dbMissing();
+  // Graceful degradation when the environment has no D1 binding: a preview
+  // deployment intentionally ships without DB (platform rule), so the
+  // db_missing guard here answered 503 for every event, failed the check
+  // that requires this route to answer 2xx/4xx (never an error status) and
+  // held every deploy carrying this route. With no binding the event is
+  // judged on the request alone — the same 405 (non-POST) and 400 (invalid
+  // event name) answers as with a database — then dropped: nothing is
+  // stored, nothing throws, and the existing success shape is returned.
+  // Production, where the binding exists, runs the unchanged write path
+  // below.
+  if (!env.DB) {
+    if (request.method !== "POST") return failureJson("method-not-allowed", { status: 405, error: "method_not_allowed", detail: "POST required" });
+    let body = null;
+    try { body = await request.json(); } catch { /* handled below */ }
+    const name = String(body?.name ?? "");
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) {
+      return failureJson("invalid-input", { status: 400, error: "invalid_event", detail: "event name must be snake_case, 2-40 characters" });
+    }
+    return json({ ok: true });
+  }
   if (request.method !== "POST") return failureJson("method-not-allowed", { status: 405, error: "method_not_allowed", detail: "POST required" });
   if (!(await rateLimit(env, "events", await visitorKey(request), 300, 60 * 60 * 1000))) {
     return failureJson("rate-limited", { status: 429, error: "rate_limited", detail: "too many events from one visitor this hour" });
