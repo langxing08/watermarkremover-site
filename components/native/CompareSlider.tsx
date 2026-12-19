@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import { imageDerivatives } from "../../lib/images";
 import "./tool-loop.css";
 
 // Before/after split slider, shared by the erase result (the result figure's
@@ -27,6 +28,51 @@ import "./tool-loop.css";
 const INTRO_FROM = 34;
 const INTRO_TO = 50;
 const INTRO_MS = 1200;
+
+// One side of the slider as a <picture>: the src is the committed original
+// (always shipped, so the pair can never 404), and when the build-time image
+// manifest lists avif/webp derived sizes for it (scripts/optimize-images.mjs
+// → lib/images.ts) the sources name those real generated files. Without
+// variants — or on a dev server that skipped the prebuild — the plain <img>
+// renders, exactly as lib/images.ts promises. The img keeps every class and
+// attribute the slider's CSS and behavior key on (data-side, the inline
+// clip-path) whether or not a <picture> wraps it.
+function SliderImage({
+  src,
+  alt,
+  className,
+  side,
+  clipPath,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+  side: "before" | "after";
+  clipPath?: string;
+}) {
+  const img = (
+    <img
+      className={className}
+      data-side={side}
+      src={src}
+      alt={alt}
+      draggable={false}
+      loading="lazy"
+      decoding="async"
+      style={clipPath ? { clipPath } : undefined}
+    />
+  );
+  const derived = imageDerivatives(src);
+  if (!derived) return img;
+  return (
+    <picture>
+      {derived.sources.map((source) => (
+        <source key={source.type} type={source.type} srcSet={source.srcSet} />
+      ))}
+      {img}
+    </picture>
+  );
+}
 
 export default function CompareSlider({
   beforeSrc,
@@ -157,16 +203,13 @@ export default function CompareSlider({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <img className="compare-img after-img" data-side="after" src={afterSrc} alt={afterAlt} draggable={false} loading="lazy" decoding="async" />
-      <img
-        className="compare-img before-img"
-        data-side="before"
+      <SliderImage src={afterSrc} alt={afterAlt} className="compare-img after-img" side="after" />
+      <SliderImage
         src={beforeSrc}
         alt={beforeAlt}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        style={{ clipPath: `inset(0 ${100 - shown}% 0 0)` }}
+        className="compare-img before-img"
+        side="before"
+        clipPath={`inset(0 ${100 - shown}% 0 0)`}
       />
       <span className="compare-badge badge-before">{beforeLabel}</span>{" "}
       <span className="compare-badge badge-after">{afterLabel}</span>
