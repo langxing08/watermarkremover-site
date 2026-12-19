@@ -15,10 +15,23 @@ import "./tool-loop.css";
 // second action offers the prints sample from the same CC0 set. The slider
 // is height-bounded in globals.css and the licence line sits BELOW it in
 // normal flow, so the sample can never cover the credit text.
+// Both sample files are REAL committed assets (commit-sample-assets): the
+// CC0 desk photograph with the date stamp drawn dead centre, and the clean
+// copy the on-device model produced for that exact file — the same file the
+// upload box's sample chips and "Try this sample" hand to the eraser.
+// CompareSlider upgrades each side to a <picture> whose srcset names the
+// avif/webp derived sizes scripts/optimize-images.mjs generates at build
+// time (lib/images.ts), so the built HTML references only files that exist:
+// the committed originals as src, the generated variants as srcset.
 const SAMPLE_DESK_SRC = "/samples/desk-stamped.png";
 const SAMPLE_PRINTS_SRC = "/samples/prints-stamped.png";
 const SAMPLE_CLEAN_SRC = "/images/sample-desk-clean.png";
 const SAMPLE_EVENT = "shipsite:erase-sample";
+// Full alt copy for the pair: the original's alt names the photo and its
+// mark (the toolcard's example alt); the clean side needs its own sentence —
+// the badge label alone would read "After" and describe nothing.
+const SAMPLE_CLEAN_ALT =
+  "The same desk photograph after the centre date stamp was removed — the clean copy this site's own on-device model produced";
 
 export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }) {
   const trySample = (src: string) => {
@@ -37,7 +50,7 @@ export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }
             beforeLabel={t.beforeLabel}
             afterLabel={t.compareCleanLabel}
             beforeAlt={t.exampleDeskAlt}
-            afterAlt={t.afterLabel}
+            afterAlt={SAMPLE_CLEAN_ALT}
             sliderLabel={t.compareSliderHint}
           />
         </figure>
