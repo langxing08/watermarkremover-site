@@ -430,3 +430,29 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---- clear/reset press feedback (2026-12-18 patrol) ----------------------
+   The patrol recorded dead clicks on Clear mask and the reset controls: on
+   an empty mask the buttons rendered disabled (grey, cursor: not-allowed)
+   and the empty guard returned silently, so repeated presses "did nothing".
+   The controls now answer every press — a status-line hint on empty, the
+   cleared canvas plus a short confirmation on success — and Start over arms
+   a visible two-press confirm instead of wiping silently. The armed primary
+   lights its border in the accent while it waits for the confirming press;
+   the hover rule keeps it lit where the generic outline hover would grey
+   the border back. */
+
+.toolcard [data-confirm-pending="true"],
+.tool-surface [data-confirm-pending="true"] {
+  border-color: var(--accent, #f0b429);
+  color: var(--accent, #f0b429);
+}
+
+@media (hover: hover) {
+  .toolcard [data-confirm-pending="true"]:hover,
+  .tool-surface [data-confirm-pending="true"]:hover {
+    border-color: var(--accent, #f0b429);
+    color: var(--accent, #f0b429);
+    background: rgba(240, 180, 41, 0.08);
+  }
+}

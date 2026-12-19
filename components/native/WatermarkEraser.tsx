@@ -102,6 +102,22 @@ const REFINE_STEP_INFER = "Running the fine inpainting pass";
 // quick result simply stays.
 const REFINE_STALL_MS = 90_000;
 
+// Clear/reset press chrome (2026-12-18 patrol): Clear mask and Undo are
+// never disabled and never answer a press with silence — an empty control
+// says so in the status line, a real one acts and confirms briefly. Like
+// MORE_OPTIONS these lines are tool chrome: no UiStrings key exists for
+// them (the tool's own copy is English, so the hints are English too).
+const CLEAR_EMPTY_NOTE = "No mask to clear yet — paint over the mark or run Auto-detect first.";
+const CLEAR_DONE_NOTE = "Mask cleared — the photo is untouched.";
+const UNDO_EMPTY_NOTE = "Nothing to undo yet — no edits on the mask.";
+// Start over never wipes silently: the first press arms the reset (the
+// primary relabels and lights its border), the second press inside the arm
+// window performs it, and a lapse keeps everything exactly as it was.
+const START_OVER_ARMED_LABEL = "Tap Start over again";
+const START_OVER_ARM_MS = 6_000;
+const START_OVER_DONE_NOTE = "Cleared — choose a photo to begin again.";
+const START_OVER_NOTHING_NOTE = "Nothing to start over yet — no photo or edits to clear.";
+
 const S = 512; // model input size
 const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
 
@@ -266,6 +282,9 @@ export default function WatermarkEraser({
   const [engineNote, setEngineNote] = useState(false);
   const [hasMask, setHasMask] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
+  // Start over's two-press confirm: armed relabels the done-phase primary;
+  // a lapse or leaving the done phase disarms it (see the arm effect below).
+  const [startOverArmed, setStartOverArmed] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [statusBad, setStatusBad] = useState(false);
@@ -302,6 +321,19 @@ export default function WatermarkEraser({
     const timer = window.setTimeout(clear, 20000);
     return () => { window.removeEventListener("focus", clear); window.clearTimeout(timer); };
   }, [pickerOpen]);
+  // The Start over arm window: it lapses on its own (nothing wiped, the
+  // button returns to "Start over"), and leaving the done phase — a sample
+  // pressed, Fix more, a new photo — disarms at once, so the armed label can
+  // never leak onto a later phase's primary.
+  useEffect(() => {
+    if (!startOverArmed) return;
+    if (phase !== "done") {
+      setStartOverArmed(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setStartOverArmed(false), START_OVER_ARM_MS);
+    return () => window.clearTimeout(timer);
+  }, [startOverArmed, phase]);
   const viewRef = useRef<HTMLCanvasElement>(null);
   const baseRef = useRef<HTMLCanvasElement | null>(null);
   const origRef = useRef<HTMLCanvasElement | null>(null);
@@ -649,17 +681,36 @@ export default function WatermarkEraser({
     drawView();
   }, [drawOpToMask, scanHasMask, drawView]);
 
+  // Clear mask answers every press (2026-12-18 dead-click fix): the old
+  // disabled button and silent empty-guard were the "unresponsive" control
+  // the patrol recorded. An empty mask gets the hint; a painted mask is
+  // cleared at once with a short confirmation. This control is never
+  // disabled — the hint guides instead.
   const clearMask = useCallback(() => {
-    if (phase !== "editing" || !opsRef.current.length) return;
+    if (phase !== "editing") return;
+    if (!opsRef.current.length) {
+      setStatus(CLEAR_EMPTY_NOTE);
+      setStatusBad(false);
+      return;
+    }
     opsRef.current = [];
     replayMask();
     scanHasMask();
     setUndoCount(0);
     drawView();
+    setStatus(CLEAR_DONE_NOTE);
+    setStatusBad(false);
   }, [phase, replayMask, scanHasMask, drawView]);
 
+  // Undo answers every press too (same dead-click family as Clear mask):
+  // with no edits the press says so instead of dying silently.
   const undo = useCallback(() => {
-    if (!opsRef.current.length || phase !== "editing") return;
+    if (phase !== "editing") return;
+    if (!opsRef.current.length) {
+      setStatus(UNDO_EMPTY_NOTE);
+      setStatusBad(false);
+      return;
+    }
     opsRef.current.pop();
     replayMask();
     scanHasMask();
@@ -1953,7 +2004,9 @@ export default function WatermarkEraser({
     setProgress(null);
     setFileInfo(null);
     setPhase("empty");
-    setStatus(null);
+    setStartOverArmed(false);
+    // the reset confirms itself (2026-12-18): the wipe is never silent
+    setStatus(START_OVER_DONE_NOTE);
     setStatusBad(false);
     setEngineNote(false);
     setFailure(null);
@@ -1978,11 +2031,27 @@ export default function WatermarkEraser({
     }
     if (phase === "working") return;
     if (phase === "done") {
+      // Start over never wipes silently (2026-12-18): with genuinely nothing
+      // to reset the press just says so; otherwise the first press arms —
+      // the primary relabels to "Tap Start over again" and lights its border
+      // — and the second press inside the arm window performs the reset. The
+      // primary stays clickable throughout: no disabling, no dialog.
+      if (!fileInfo && !result && !opsRef.current.length) {
+        setStartOverArmed(false);
+        setStatus(START_OVER_NOTHING_NOTE);
+        setStatusBad(false);
+        return;
+      }
+      if (!startOverArmed) {
+        setStartOverArmed(true);
+        return;
+      }
+      setStartOverArmed(false);
       startOver();
       return;
     }
     void run();
-  }, [phase, startOver, run, hosted, onPickShared]);
+  }, [phase, startOverArmed, startOver, run, hosted, onPickShared, fileInfo, result]);
 
   // the empty-phase box is a <label> for the file input at the bottom of the
   // card: one native picker path serves a click anywhere in the box and the
@@ -2017,8 +2086,13 @@ export default function WatermarkEraser({
   }, [hosted, hostFile, loadFile, startOver]);
 
   const showOriginal = toggleOriginal && phase === "done";
-  const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? t.startOver : hasMask ? t.startReady : t.startNotReady;
-  const dimPrimary = (phase === "editing" && !hasMask) || phase === "working";
+  const primaryLabel = phase === "empty" ? t.choosePhoto : phase === "working" ? t.primaryWorking : phase === "done" ? (startOverArmed ? START_OVER_ARMED_LABEL : t.startOver) : hasMask ? t.startReady : t.startNotReady;
+  // The armed Start over reads through the label alone; the no-mark editing
+  // primary is never dimmed (2026-12-18): its label guides and the press
+  // still acts (detect or hand back the unchanged copy) — every actionable
+  // primary stays at full strength. Only a running job subdues it, and that
+  // is the honest processing state.
+  const dimPrimary = phase === "working";
   // The failed run's in-place card: the reason copy mapped from the
   // catalogue's reasonKey, and the one-click retry when the input is still
   // loaded. It renders inside the loop — under the primary in the editor,
@@ -2139,6 +2213,7 @@ export default function WatermarkEraser({
               translate="no"
               className={(phase === "done" ? "btn-outline" : "btn-primary") + " primary" + (dimPrimary ? " waiting" : "")}
               data-tool-primary
+              data-confirm-pending={phase === "done" && startOverArmed ? "true" : undefined}
               onClick={startRun}
             >
               {primaryLabel}
@@ -2197,8 +2272,12 @@ export default function WatermarkEraser({
                   />
                   <output>{brushDisplay}</output>
                 </span>
-                <button type="button" translate="no" className="seg" onClick={undo} disabled={undoCount === 0}>{t.undo}</button>
-                <button type="button" translate="no" className="seg" onClick={clearMask} disabled={!hasMask}>{t.clearMask}</button>
+                {/* Undo and Clear mask are never disabled (2026-12-18 patrol:
+                    the disabled grey state on an empty mask was the recorded
+                    dead click) — an empty press answers with a status hint,
+                    a real press clears and confirms. */}
+                <button type="button" translate="no" className="seg" onClick={undo}>{t.undo}</button>
+                <button type="button" translate="no" className="seg" onClick={clearMask}>{t.clearMask}</button>
               </div>
             </>
           )}
