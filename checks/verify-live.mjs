@@ -10,12 +10,17 @@
 // when the budget fallback surfaced it — the opt-in "continue waiting for
 // the fine result" path, raced under a hard bound that can never stretch
 // or fail the acceptance.
-import { chromium, webkit } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { fileURLToPath } from "node:url";
 
-const URL_BASE = process.env.SHIPSITE_URL.replace(/\/$/, "");
+// playwright loads lazily inside main(), so the offline --home-affordances
+// walk over dist runs with plain node — no browser, no deploy, no network.
+const URL_BASE = (process.env.SHIPSITE_URL || "").replace(/\/$/, "");
+// Repo root from this file's own location, so the offline audit's dist and
+// report paths hold no matter which directory it is invoked from.
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BROWSER = process.env.SHIPSITE_BROWSER || "chromium";
 const manifest = process.env.SHIPSITE_FIXTURES ? JSON.parse(fs.readFileSync(process.env.SHIPSITE_FIXTURES, "utf8")) : null;
 
@@ -254,7 +259,289 @@ async function refineProbe(page, label) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Offline home click-affordance audit (--home-affordances): a deterministic
+// walk over the exported home page — dist/index.html plus every stylesheet
+// inside the same dist — with no deploy, no browser and no network. It
+// enumerates every element carrying a click affordance (a, button,
+// role=button, the other native interactive tags, and anything an inline
+// style or a dist stylesheet marks cursor:pointer) and asserts each one can
+// actually act: a native tag with a resolvable target (internal hrefs must
+// exist as files inside this same dist, #fragments must have their id on
+// the page, mailto/tel/external targets are recorded as out of reach), or a
+// handler bound in source via KNOWN_BOUND — React handlers leave no trace in
+// exported HTML, so the registry names the owning source file and the audit
+// re-reads it to prove the binding marker is still there. Any dead link or
+// pointer affordance without behavior fails the run (exit 1) and the full
+// list lands in AFFORDANCE_REPORT_PATH.
+const AFFORDANCE_REPORT_PATH = path.join(REPO_ROOT, "docs", "shipsite", "changes", "compare-samples-verification.md");
+const NATIVE_INTERACTIVE = new Set(["a", "button", "summary", "label", "input", "select", "textarea"]);
+// HomePage.tsx binds click/Enter/Space → smooth-scroll to #tool on both of
+// these; the audit fails if that source ever drops the class marker.
+const KNOWN_BOUND = [
+  { className: "hero-title-action", source: "components/native/HomePage.tsx", behavior: "click/Enter/Space smooth-scroll to #tool" },
+  { className: "case-action", source: "components/native/HomePage.tsx", behavior: "click/Enter/Space smooth-scroll to #tool, real controls inside keep their own" },
+];
+
+// Start-tag/end-tag walk over the exported HTML — enough for the serializer
+// output: script/style/svg blobs (the RSC flight payload lives in scripts)
+// and comments go first, then tags yield name + attributes, and an open-tag
+// stack keeps ancestor classes so descendant pointer rules still count.
+function collectHomeElements(html) {
+  const clean = html
+    .replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ");
+  const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  const elements = [];
+  const ids = new Set();
+  const stack = [];
+  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>/g;
+  let m;
+  while ((m = tagRe.exec(clean))) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) {
+      const at = stack.map((s) => s.tag).lastIndexOf(tag);
+      if (at !== -1) stack.length = at;
+      continue;
+    }
+    const attrs = {};
+    const attrRe = /([^\s=/<>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+)))?/g;
+    let a;
+    while ((a = attrRe.exec(m[3]))) attrs[a[1].toLowerCase()] = a[2] ?? a[3] ?? a[4] ?? true;
+    if (typeof attrs.id === "string" && attrs.id) ids.add(attrs.id);
+    const classes = typeof attrs.class === "string" ? attrs.class.split(/\s+/).filter(Boolean) : [];
+    elements.push({ tag, attrs, classes, ancestorClasses: stack.flatMap((s) => s.classes) });
+    if (!VOID.has(tag)) stack.push({ tag, classes });
+  }
+  return { elements, ids };
+}
+
+// Selector↔declaration pairs from a stylesheet, brace-aware so @media and
+// @supports blocks give up their inner rules too (minified CSS nests them).
+function cssRules(text) {
+  const rules = [];
+  const scan = (css) => {
+    let i = 0;
+    while (i < css.length) {
+      const open = css.indexOf("{", i);
+      if (open === -1) return;
+      const sel = css.slice(i, open);
+      let depth = 1;
+      let j = open + 1;
+      while (j < css.length && depth) {
+        const ch = css[j];
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        j++;
+      }
+      if (depth) return;
+      const body = css.slice(open + 1, j - 1);
+      if (/^\s*@/.test(sel) && body.includes("{")) scan(body);
+      else rules.push([sel, body]);
+      i = j;
+    }
+  };
+  scan(text);
+  return rules;
+}
+
+// cursor:pointer selectors from the dist stylesheets as class-token sets: an
+// element carries the CSS pointer affordance when some rule's classes are all
+// present on it or its ancestors (:hover and state variants count —
+// over-inclusion only makes the audit stricter).
+function cssPointerClassSets(cssFiles) {
+  const sets = [];
+  for (const file of cssFiles) {
+    for (const [sel, body] of cssRules(fs.readFileSync(file, "utf8"))) {
+      if (!/cursor\s*:\s*pointer/i.test(body)) continue;
+      for (const part of sel.split(",")) {
+        const classes = [...part.matchAll(/\.([a-zA-Z0-9_-]+)/g)].map((c) => c[1]);
+        if (classes.length) sets.push(classes);
+      }
+    }
+  }
+  return sets;
+}
+
+function walkCssFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkCssFiles(p));
+    else if (entry.name.endsWith(".css")) out.push(p);
+  }
+  return out;
+}
+
+// An internal href is alive only if this very dist can serve it.
+function distHrefTarget(distDir, href) {
+  let clean;
+  try {
+    clean = decodeURIComponent(href.split("#")[0].split("?")[0]);
+  } catch {
+    clean = href.split("#")[0].split("?")[0];
+  }
+  const rel = clean.startsWith("/") ? clean.slice(1) : clean;
+  const candidates = rel.endsWith("/")
+    ? [path.join(distDir, rel, "index.html")]
+    : [path.join(distDir, rel), path.join(distDir, rel, "index.html"), path.join(distDir, `${rel}.html`)];
+  const hit = candidates.find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+  return hit
+    ? { ok: true, target: path.relative(distDir, hit) }
+    : { ok: false, tried: candidates.map((c) => path.relative(distDir, c)) };
+}
+
+function auditHomeAffordances(distDir) {
+  const homeFile = path.join(distDir, "index.html");
+  if (!fs.existsSync(homeFile)) {
+    console.error(`HOME_AFFORDANCES: ${homeFile} not found — build first (npm run build) or point SHIPSITE_DIST at a dist`);
+    process.exit(1);
+  }
+  const html = fs.readFileSync(homeFile, "utf8");
+  const { elements, ids } = collectHomeElements(html);
+
+  const cssFiles = fs.existsSync(path.join(distDir, "_next", "static", "css"))
+    ? walkCssFiles(path.join(distDir, "_next", "static", "css"))
+    : [];
+  for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
+    if (!/rel=["']stylesheet["']/i.test(m[0])) continue;
+    const href = (m[0].match(/href=["']([^"']+)["']/i) || [])[1];
+    if (!href) continue;
+    try {
+      const p = path.join(distDir, ...decodeURIComponent(href.split("?")[0]).replace(/^\//, "").split("/"));
+      if (p.endsWith(".css") && fs.existsSync(p) && !cssFiles.includes(p)) cssFiles.push(p);
+    } catch { /* odd href: the hashed css dir above already covered the styles */ }
+  }
+  const pointerSets = cssPointerClassSets(cssFiles);
+
+  const rows = [];
+  const addRow = (row) => rows.push(row);
+
+  // The registry's bindings are proven against the live source, not trusted:
+  // a marker class missing from its file is itself a failed row.
+  const boundVerified = new Map();
+  for (const b of KNOWN_BOUND) {
+    const src = path.join(REPO_ROOT, b.source);
+    const present = fs.existsSync(src) && fs.readFileSync(src, "utf8").includes(b.className);
+    boundVerified.set(b.className, present);
+    addRow({
+      el: b.source,
+      markers: "known-bound",
+      target: b.className,
+      ok: present,
+      evidence: present
+        ? `${b.className} binding marker present in ${b.source}`
+        : `${b.className} binding marker missing from ${b.source}`,
+    });
+  }
+
+  for (const el of elements) {
+    const markers = [];
+    if (NATIVE_INTERACTIVE.has(el.tag)) markers.push(el.tag);
+    if ((el.attrs.role || "") === "button") markers.push("role=button");
+    if (/cursor\s*:\s*pointer/i.test(String(el.attrs.style ?? ""))) markers.push("cursor:pointer(inline)");
+    if (pointerSets.some((set) => set.every((c) => el.classes.includes(c) || el.ancestorClasses.includes(c)))) markers.push("cursor:pointer(css)");
+    if (!markers.length) continue;
+
+    let ok = true;
+    let evidence = "";
+    const href = typeof el.attrs.href === "string" ? el.attrs.href : "";
+    if (el.tag === "a") {
+      if (!href) { ok = false; evidence = "<a> without href — dead affordance"; }
+      else if (href === "#") { ok = false; evidence = 'href="#" — no target'; }
+      else if (href.startsWith("#")) {
+        const frag = href.slice(1);
+        if (ids.has(frag)) evidence = `#${frag} → id on page`;
+        else { ok = false; evidence = `#${frag} has no matching id on the page`; }
+      } else if (/^(mailto:|tel:)/i.test(href)) evidence = `${href.split(":")[0]}: scheme target`;
+      else if (/^(https?:)?\/\//i.test(href)) evidence = "external target (offline run records it, does not fetch)";
+      else {
+        const res = distHrefTarget(distDir, href);
+        if (res.ok) evidence = `dist:${res.target}`;
+        else { ok = false; evidence = `dead link — none of ${res.tried.join(", ")} exists in this dist`; }
+      }
+    } else if (el.tag === "label") {
+      const forId = typeof el.attrs.for === "string" ? el.attrs.for : "";
+      if (forId && !ids.has(forId)) { ok = false; evidence = `label for=#${forId} has no such id on the page`; }
+      else if (forId) evidence = `native label for=#${forId} → file-picker input`;
+      else evidence = "native label wrapping its own control";
+    } else if (NATIVE_INTERACTIVE.has(el.tag)) {
+      evidence = `native <${el.tag}> control`;
+    } else {
+      const bound = KNOWN_BOUND.find((b) => el.classes.includes(b.className));
+      if (bound && boundVerified.get(bound.className)) evidence = `handler bound in ${bound.source}: ${bound.behavior}`;
+      else { ok = false; evidence = `affordance without behavior — no interactive tag, no proven binding (${el.classes.join(".") || el.tag})`; }
+    }
+    addRow({
+      el: `<${el.tag}${el.classes.length ? ` class="${el.classes.join(" ")}"` : ""}>`,
+      markers: markers.join("+"),
+      target: href || "",
+      ok,
+      evidence,
+    });
+  }
+
+  const walked = rows.filter((r) => r.markers !== "known-bound");
+  const failures = rows.filter((r) => !r.ok);
+  const pass = failures.length === 0 && walked.length > 0;
+  const verdict = pass
+    ? "**PASS** — 首页带可点击暗示的元素均可交互，无死链接"
+    : failures.length
+      ? `**FAIL** — ${failures.length} 项死链接/不可交互（见上表），脚本以非零退出`
+      : "**FAIL** — 未枚举到任何带可点击暗示的元素（dist HTML 异常或解析失败），脚本以非零退出";
+
+  // The committed protocol above the markers stays; each run rewrites only
+  // the section between them.
+  const START = "<!-- HOME_AFFORDANCES:RUN:START -->";
+  const END = "<!-- HOME_AFFORDANCES:RUN:END -->";
+  const lines = [];
+  lines.push(START);
+  lines.push(`### 运行记录（${new Date().toISOString()} · \`${distDir}/index.html\` · 离线遍历）`);
+  lines.push("");
+  lines.push("- 复跑命令（任意目录，先 `npm run build`）：`node checks/verify-live.mjs --home-affordances`；`SHIPSITE_DIST` 可指定其它产物目录（dist 与报告路径按仓库根解析）");
+  lines.push(`- 遍历元素总数 ${elements.length}；带可点击暗示条目 ${walked.length}；失败 ${failures.length}`);
+  lines.push("");
+  lines.push("| # | 元素 | 暗示 | 目标/href | 判定 | 证据 |");
+  lines.push("| --- | --- | --- | --- | --- | --- |");
+  rows.forEach((r, i) => {
+    const targetCell = r.target ? `\`${r.target}\`` : "—";
+    const okCell = r.ok ? "PASS" : "**FAIL**";
+    lines.push(`| ${i + 1} | \`${r.el}\` | ${r.markers} | ${targetCell} | ${okCell} | ${r.evidence} |`);
+  });
+  lines.push("");
+  lines.push(`- 结论：${verdict}`);
+  lines.push(END);
+
+  let doc = fs.existsSync(AFFORDANCE_REPORT_PATH) ? fs.readFileSync(AFFORDANCE_REPORT_PATH, "utf8") : "";
+  const section = lines.join("\n");
+  const startAt = doc.indexOf(START);
+  const endAt = doc.indexOf(END);
+  if (startAt !== -1 && endAt !== -1 && endAt > startAt) {
+    doc = doc.slice(0, startAt) + section + doc.slice(endAt + END.length);
+  } else {
+    doc = `${doc ? `${doc.replace(/\s+$/, "")}\n\n` : ""}${section}\n`;
+  }
+  fs.mkdirSync(path.dirname(AFFORDANCE_REPORT_PATH), { recursive: true });
+  fs.writeFileSync(AFFORDANCE_REPORT_PATH, doc);
+
+  console.log("HOME_AFFORDANCES " + JSON.stringify({
+    dist: distDir,
+    elementsScanned: elements.length,
+    affordances: walked.length,
+    failures: failures.length,
+    pass,
+    failed: failures.slice(0, 20).map((f) => `${f.el} :: ${f.evidence}`),
+    report: AFFORDANCE_REPORT_PATH,
+  }));
+  process.exit(pass ? 0 : 1);
+}
+
 async function main() {
+  if (!URL_BASE) {
+    console.error("VERIFY_LIVE needs SHIPSITE_URL (or run --home-affordances for the offline dist audit)");
+    process.exit(1);
+  }
+  const { chromium, webkit } = await import("playwright");
   const browserType = BROWSER === "webkit" ? webkit : chromium;
   const browser = await browserType.launch();
   const real = BROWSER === "chromium";
@@ -400,4 +687,18 @@ async function main() {
   process.exit(pass ? 0 : 1);
 }
 
-main().catch((e) => { console.error("VERIFY_LIVE crashed:", e); process.exit(1); });
+// Two gates in one script: the live suite above drives the deployed preview;
+// --home-affordances deterministically walks dist's exported home page
+// offline (no deploy, no browser, no network), writes its list to
+// docs/shipsite/changes/compare-samples-verification.md, and exits non-zero
+// on any dead link or cursor-pointer element without behavior.
+if (process.argv.includes("--home-affordances")) {
+  try {
+    auditHomeAffordances(path.resolve(process.env.SHIPSITE_DIST || path.join(REPO_ROOT, "dist")));
+  } catch (e) {
+    console.error("HOME_AFFORDANCES crashed:", e);
+    process.exit(1);
+  }
+} else {
+  main().catch((e) => { console.error("VERIFY_LIVE crashed:", e); process.exit(1); });
+}
