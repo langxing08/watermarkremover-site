@@ -756,3 +756,19 @@ a, button, summary, label[for], input, select, textarea, .seg, .thumb,
 .mobile-panel a, .faq-item summary, .dropzone {
   touch-action: manipulation;
 }
+
+/* ---- pre-hydration click guard (dead-click audit 2026-12-19) ---- */
+/* Between first paint and React hydration a served <button> can be clicked
+   but does nothing — the dead-click window Clarity recorded. While <html>
+   carries "pre-hydration" (stamped by the inline bootstrap in app/layout.tsx,
+   cleared when the chrome hydrates or by the bootstrap's own 3s failsafe),
+   the clicks JS-only buttons cannot serve yet are deferred to their native
+   surroundings instead of landing dead. The buttons keep their fully enabled
+   look the whole time — no grey-out, no disabled state, nothing permanent:
+   - native interactive elements are untouched: a[href] navigates, the
+     <details> menu opens, the hidden file inputs answer;
+   - the upload card's primary button sits inside the <label for> dropzone,
+     so a click on it passes through to the label and still opens the file
+     picker — the main CTA answers before hydration too, on any readable
+     input, and nothing here ever disables it. */
+html.pre-hydration button { pointer-events: none; }
