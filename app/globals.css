@@ -114,9 +114,22 @@ h3 { font-size: 19px; }
 }
 .stage > .home-tool { width: 100%; }
 .hero h1 { font-size: clamp(34px, 3.4vw, 48px); }
-.hero .lede { margin-top: 14px; color: var(--text-quiet); font-size: 17px; max-width: 58ch; }
+.hero .lede { margin-top: 14px; color: var(--text-quiet); font-size: 17px; max-width: 58ch; line-height: 1.6; }
 .hero .free-line { margin-top: 10px; color: var(--text-quiet); font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
 .hero .free-line .stroke { width: 26px; height: 3px; background: var(--accent); border-radius: 2px; flex: none; }
+.hero .cta-row { margin-top: 18px; }
+.hero .cta-row .btn-outline { min-height: 46px; }
+
+/* ---- restored desktop hero polish (12-07): the four refinements tune the
+   display type, measure, spacing rhythm and the restored CTA row; the hero
+   keeps its stacked top/bottom order (h1 → lede → free line → CTAs → tool
+   card → sample), nothing moves side-by-side. ---- */
+@media (min-width: 900px) {
+  .hero h1 { letter-spacing: -0.015em; max-width: 20ch; }
+  .hero .lede { font-size: 18px; max-width: 62ch; }
+  .stage { gap: 30px; }
+  .hero .cta-row { margin-top: 22px; }
+}
 
 .toolcard { background: var(--surface); border: 1px solid #8a6d1f; border-radius: var(--radius-lg); padding: 20px; }
 /* the card's edge has to show against the page (WCAG 1.4.11, >= 3:1 vs the
@@ -293,10 +306,29 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .home-compare-media {
   margin: 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
+.home-compare-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The hero sample is height-bounded (max-height wins over any height the
+   slider's own CSS sets, regardless of cascade order) and the licence
+   caption sits BELOW the frame in normal flow — the sample never covers
+   the credit line at any viewport width. */
 .home-compare .compare-frame {
   max-width: 100%;
+  max-height: 480px;
+  overflow: hidden;
+}
+
+.home-compare .compare-frame img {
+  max-width: 100%;
+  max-height: 480px;
+  object-fit: contain;
 }
 
 .home-compare-credit {
@@ -321,6 +353,13 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   flex: none;
 }
 
+.home-compare-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 @media (min-width: 900px) {
   .home-compare {
     /* same column line as .workprint below (minmax measure + 40px gap), so
@@ -334,7 +373,15 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
     margin-inline: 0;
   }
 }
-.result .after { cursor: pointer; }
+
+/* How it works on the home page: one step per row on phones (the section
+   keeps its two columns on tablet and desktop). */
+@media (max-width: 640px) {
+  #how-it-works .steps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+/* dead-click audit 2026-12: the result figures only display — comparing runs
+   through the compare row's own controls — so no pointer sits on them; this
+   sheet keeps no click affordance without a real handler. */
 
 /* alternatives: the short answer beside its key-facts aside, so the reading
    column never runs alone with the right half of the screen empty */
@@ -709,3 +756,19 @@ a, button, summary, label[for], input, select, textarea, .seg, .thumb,
 .mobile-panel a, .faq-item summary, .dropzone {
   touch-action: manipulation;
 }
+
+/* ---- pre-hydration click guard (dead-click audit 2026-12-19) ---- */
+/* Between first paint and React hydration a served <button> can be clicked
+   but does nothing — the dead-click window Clarity recorded. While <html>
+   carries "pre-hydration" (stamped by the inline bootstrap in app/layout.tsx,
+   cleared when the chrome hydrates or by the bootstrap's own 3s failsafe),
+   the clicks JS-only buttons cannot serve yet are deferred to their native
+   surroundings instead of landing dead. The buttons keep their fully enabled
+   look the whole time — no grey-out, no disabled state, nothing permanent:
+   - native interactive elements are untouched: a[href] navigates, the
+     <details> menu opens, the hidden file inputs answer;
+   - the upload card's primary button sits inside the <label for> dropzone,
+     so a click on it passes through to the label and still opens the file
+     picker — the main CTA answers before hydration too, on any readable
+     input, and nothing here ever disables it. */
+html.pre-hydration button { pointer-events: none; }

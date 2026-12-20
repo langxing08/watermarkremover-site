@@ -14,13 +14,40 @@ const CACHE_FILE = "lama-fp32-1.0.0.onnx";
 
 ort.env.wasm.wasmPaths = "/runtime/ort-1.23.2/";
 ort.env.logLevel = "error";
-// Static hosting sends no COOP/COEP, so SharedArrayBuffer is unavailable and
-// ORT must stay single-threaded. SIMD is still on.
+// The thread count is decided per load, not at import time: COOP/COEP ship
+// with the site now, but a browser that does not honor credentialless (or a
+// context served without the headers) is not crossOriginIsolated and has no
+// SharedArrayBuffer, so ORT must stay single-threaded there. The safe default
+// holds until the first "load" message carries the page's hint.
 ort.env.wasm.numThreads = 1;
 
 let modelBuffer = null;
 let session = null;
 let provider = "";
+// The thread count the session actually initialized with, reported on every
+// "ready" so the initialization config is assertable (numThreads > 1 when the
+// page is cross-origin isolated, 1 otherwise).
+let threadCount = 1;
+
+// ORT multi-threading needs SharedArrayBuffer (present only in a
+// crossOriginIsolated context) and spawns its pthread workers from wasmPaths —
+// same-origin, so the COOP/COEP headers do not block them. The main thread
+// hints whether its own crossOriginIsolated is live; this worker re-checks its
+// own flag, so a mismatched page/worker pair can never enable threads.
+// Capped at 4 (more pthreads than cores oversubscribe the CPU and slow the
+// fine pass down), floored at 2 so an isolated page always runs multi-threaded.
+// The worker itself stays a plain module worker ({ type: "module" }, as the
+// main thread already creates it) — no change to how it loads, nor to the
+// tensor and message formats the main thread consumes.
+function applyThreadConfig(hint) {
+  if (session) return; // a running engine keeps the thread count it has
+  const isolated = self.crossOriginIsolated === true && typeof SharedArrayBuffer !== "undefined";
+  ort.env.wasm.numThreads = hint && isolated
+    ? Math.min(4, Math.max(2, navigator.hardwareConcurrency || 4))
+    : 1;
+  threadCount = ort.env.wasm.numThreads;
+  console.info(`[inpaint] crossOriginIsolated=${self.crossOriginIsolated === true} wasm numThreads=${threadCount}`);
+}
 
 async function sha256Hex(buffer) {
   const digest = await crypto.subtle.digest("SHA-256", buffer);
@@ -96,6 +123,36 @@ async function loadModel() {
 }
 
 async function createSession(buf) {
+  // The isolated path first: providers tried in the same webgpu → wasm order
+  // as always, with the thread count carried in both the env (set by
+  // applyThreadConfig) and the session options. If the multi-threaded runtime
+  // cannot initialize in this engine (pthread/worker support, threaded wasm
+  // missing, ORT refusing the config), drop to one thread and rebuild the
+  // exact way the non-isolated path always did — the feature never regresses.
+  const threads = ort.env.wasm.numThreads;
+  if (threads > 1) {
+    try {
+      session = await ort.InferenceSession.create(buf, {
+        executionProviders: ["webgpu"],
+        numThreads: threads,
+      });
+      provider = "webgpu";
+      return;
+    } catch {
+      try {
+        session = await ort.InferenceSession.create(buf, {
+          executionProviders: ["wasm"],
+          numThreads: threads,
+        });
+        provider = "wasm";
+        return;
+      } catch {
+        console.warn("[inpaint] multi-threaded session failed; retrying single-threaded");
+        ort.env.wasm.numThreads = 1;
+        threadCount = 1;
+      }
+    }
+  }
   try {
     session = await ort.InferenceSession.create(buf, { executionProviders: ["webgpu"] });
     provider = "webgpu";
@@ -110,7 +167,7 @@ async function ensureReady() {
   const cached = await loadModel();
   postMessage({ type: "load-stage", stage: "session" });
   await createSession(modelBuffer);
-  postMessage({ type: "ready", provider, cached });
+  postMessage({ type: "ready", provider, cached, threads: threadCount });
 }
 
 async function runSession(image, mask, size) {
@@ -124,6 +181,10 @@ onmessage = async (event) => {
   const msg = event.data;
   try {
     if (msg.type === "load") {
+      // The page's isolation hint decides the thread count before the first
+      // session is created (see applyThreadConfig); a warm engine keeps its
+      // count, and a missing hint keeps today's single-threaded default.
+      applyThreadConfig(msg.threads === true);
       await ensureReady();
       return;
     }

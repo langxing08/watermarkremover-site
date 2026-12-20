@@ -21,6 +21,19 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_5b5219ab0a0138730e4436e1"
+# Waffo test store and subscription products (test environment,
+# STO_3LHSnmRCJqI8gWVWxPTTXJ), prices matching /pricing exactly:
+# Pro $12/mo (trial price $6.00, trialDays 30 — the $6 first-month intro),
+# Pro annual $120/yr, Studio $29/mo, Studio annual $290/yr. Each product
+# carries metadata shipsite_tier_id and shipsite_project_id. When the owner
+# flips to live billing, production charges live-mode products created in
+# the same store; until then both envs charge the test catalogue.
+WAFFO_STORE_ID = "STO_3LHSnmRCJqI8gWVWxPTTXJ"
+WAFFO_PRODUCT_PRO = "PROD_4cLXQIsYt2ScrOB4hzuuY1"
+WAFFO_PRODUCT_PRO_ANNUAL = "PROD_7iGw6nmNjcMZpF3EI3F5F6"
+WAFFO_PRODUCT_STUDIO = "PROD_5jn5iDAcd8kJsSzSsSjEE8"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_75kmZrjOQGgK4jM41PN4QV"
 
 [env.preview]
 name = "shipsite-site-prj-5b5219ab0a0138730e4436e1-wat-preview"
@@ -41,6 +54,14 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_5b5219ab0a0138730e4436e1"
+# Same test store and test products as [vars] above; the preview charges
+# test mode with PAYMENT_TEST_* secrets.
+WAFFO_STORE_ID = "STO_3LHSnmRCJqI8gWVWxPTTXJ"
+WAFFO_PRODUCT_PRO = "PROD_4cLXQIsYt2ScrOB4hzuuY1"
+WAFFO_PRODUCT_PRO_ANNUAL = "PROD_7iGw6nmNjcMZpF3EI3F5F6"
+WAFFO_PRODUCT_STUDIO = "PROD_5jn5iDAcd8kJsSzSsSjEE8"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_75kmZrjOQGgK4jM41PN4QV"
 
 # Sessions, plans, contact messages, events. The D1 databases still have to be
 # created in the owner's account (`npx wrangler d1 create watermarkremover-preview`
@@ -82,6 +103,15 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://watermarkrm.com"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_5b5219ab0a0138730e4436e1"
+# Test store/products until live billing opens: production keeps the same
+# catalogue ids; the live-mode products created at go-live replace them, and
+# production then charges with the live PAYMENT_* secrets.
+WAFFO_STORE_ID = "STO_3LHSnmRCJqI8gWVWxPTTXJ"
+WAFFO_PRODUCT_PRO = "PROD_4cLXQIsYt2ScrOB4hzuuY1"
+WAFFO_PRODUCT_PRO_ANNUAL = "PROD_7iGw6nmNjcMZpF3EI3F5F6"
+WAFFO_PRODUCT_STUDIO = "PROD_5jn5iDAcd8kJsSzSsSjEE8"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_75kmZrjOQGgK4jM41PN4QV"
 
 # Same database work for production (separate database, so QA's test rows
 # never reach visitors' data), created and migrated before go-live:

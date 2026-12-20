@@ -1,20 +1,49 @@
+"use client";
+
 // Checkout — a quiet detail page: what a purchase covers and what it does
 // not, with the way back to the pricing page and the tool. Choosing a plan
 // lives on /pricing/, so every price is stated in one place.
+//
+// "use client" because this page owns the checkout funnel's "open the payment
+// page" step: on mount it reports checkout_started through trackCheckoutOpen
+// (lib/analytics.ts, the same pipeline as page_view). Rendering, prices and
+// the flow itself are unchanged.
+import { useEffect } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { trackCheckoutOpen } from "../../lib/analytics";
+import { PLANS } from "../../site/lib/plans";
 import type { NativeRouteProps } from "./registry";
 
 type Cta = { label: string; href: string; primary?: boolean };
 type Sec = { id: string; title?: string; body?: string };
 type Faq = { question: string; answer: string };
 
+// The offer this checkout load carries: the page itself names no chosen plan
+// (choosing happens on /pricing/), so the plan context is the highlighted
+// paid plan — Pro, the plan the paywall's buy button opens checkout for.
+function featuredPaidPlanId(): string {
+  const paid = PLANS.filter((plan) => plan.pricePerMonthUsd > 0);
+  const featured = paid.find((plan) => plan.highlighted) ?? paid[0];
+  return featured ? featured.id : "unknown";
+}
+
 export default function CheckoutPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language ?? "en");
   const ctas = (content.ctas ?? []) as Cta[];
   const sections = (content.sections ?? []) as unknown as Sec[];
   const faq = (content.faq ?? []) as unknown as Faq[];
+
+  useEffect(() => {
+    // One checkout_started per page load (moment "checkout_load"): the site
+    // is a static export — every navigation is a full page load — and
+    // trackCheckoutOpen keeps a per-page-view record keyed by moment|offer,
+    // so StrictMode's double effect invocation, a hydration replay or a
+    // re-render cannot send a second event. Direct opens and CTA hops both
+    // mount this page, so both record the funnel step.
+    trackCheckoutOpen({ moment: "checkout_load", offer: featuredPaidPlanId() });
+  }, []);
 
   return (
     <>

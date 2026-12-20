@@ -29,7 +29,7 @@
   {
    "id": "limits",
    "title": "What this can and cannot do",
-   "body": "Stripping credentials from your exported file does not affect copies already shared, and Adobe's own services may keep a record of the generation server-side. Mark removal rebuilds pixels — inspect detailed textures at full zoom after the run."
+   "body": "Stripping credentials from your exported file does not affect copies already shared, and Adobe's own services may keep a record of the generation server-side. Mark removal rebuilds pixels — inspect detailed textures at full zoom after the run. For the credentials metadata on its own, [remove content credentials from image](/c2pa-remover/) is the focused guide."
   }
  ],
  "faq": [

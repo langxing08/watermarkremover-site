@@ -1,4 +1,16 @@
 import { handleApiRequest } from "./backend/api.mjs";
+import { handlePay } from "./backend/pay.mjs";
+import { checkoutHandoff } from "./lib/shipsite-checkout.mjs";
+
+// The payment routes (/api/pay/status, checkout, return, webhook, plan) live in
+// backend/pay.mjs; anything under /api they do not claim falls through to the
+// site's other api routes. checkoutHandoff (platform) turns a successful
+// hosted-checkout redirect into inline JSON for the funnel's fetch.
+const apiWithCheckout = checkoutHandoff(async function (request, env, ctx) {
+  const url = new URL(request.url);
+  const payResponse = await handlePay(request, env, url);
+  return payResponse ?? handleApiRequest(request, env, url);
+});
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -102,31 +114,23 @@ export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
 
-// - Once the site serves its own domain, its workers.dev address must not
-//   become a second, permanent copy of the site: every request that arrives
-//   on the workers.dev host moves once, permanently, to the same path and
-//   query on NEXT_PUBLIC_SITE_URL. Production only — the preview and the dev
-//   Worker keep answering their own workers.dev address directly, and the
-//   domain host itself is never redirected. GET and HEAD move with 301 like
-//   the http redirect does; any other method keeps its method and body with
-//   308. Local and IP hosts never match (only *.workers.dev does).
-export function domainRedirectFor(requestUrl, env) {
-  if (env?.SHIPSITE_ENVIRONMENT !== "production") return null;
-  const target = String(env.NEXT_PUBLIC_SITE_URL ?? "");
-  if (!target) return null;
-  let url, targetUrl;
-  try { url = new URL(requestUrl); targetUrl = new URL(target); } catch { return null; }
-  if (targetUrl.protocol !== "https:") return null;
-  const host = url.hostname.toLowerCase();
-  const targetHost = targetUrl.hostname.toLowerCase();
-  if (host === targetHost) return null;
-  if (!(host === "workers.dev" || host.endsWith(".workers.dev"))) return null;
-  if (targetHost === "workers.dev" || targetHost.endsWith(".workers.dev")) return null;
-  // new URL("//host/path") reads the path as protocol-relative and would
-  // redirect off-site: collapse any leading double slashes first.
-  const safePath = url.pathname.replace(/^\/{2,}/, "/");
-  return targetUrl.origin + safePath + url.search;
-}
+// - A *.workers.dev host must always answer with pages, never a 301 to the
+//   site's domain. Every deployment of this site runs on a *.workers.dev
+//   host — the go-live worker, a version preview, the dev Worker — and a
+//   version preview runs the [env.production] vars (SHIPSITE_ENVIRONMENT
+//   "production", NEXT_PUBLIC_SITE_URL https://watermarkrm.com), exactly
+//   what the live deploy runs. Nothing in the request or the environment
+//   can tell a preview alias apart from the live worker's own workers.dev
+//   alias, so no check on the environment label or on the redirect target
+//   makes a workers.dev→domain redirect safe to write here: every variant
+//   answered the preview alias's pages with a 301 off the host, and no
+//   page ever loaded (change_redirect_loop, deploy gate, 2026-12-11).
+//   Workers' static assets and Pages alike give no setting that turns such
+//   an alias redirect off, so the fix lives in this code: the redirect is
+//   not taken at all, and the workers.dev host serves pages directly. The
+//   domain stays the one canonical copy regardless — every page's
+//   canonical and og:url plus robots.txt and the sitemap already name
+//   NEXT_PUBLIC_SITE_URL, so crawlers consolidate the alias into it.
 
 // - Next's hashed build output (/_next/static/), and the platform files
 //   emit-static-assets.mjs names by their hash (/__shipsite/static/), never
@@ -146,13 +150,9 @@ export default {
       if (env.SHIPSITE_ENVIRONMENT === "preview") redirectHeaders["X-Robots-Tag"] = "noindex, nofollow";
       return new Response(null, { status: httpsRedirectStatus(request.method), headers: redirectHeaders });
     }
-    const domainUrl = domainRedirectFor(request.url, env);
-    if (domainUrl) {
-      return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: domainUrl, "Cache-Control": "public, max-age=3600" } });
-    }
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
-      const apiResponse = await handleApiRequest(request, env, url);
+      const apiResponse = await apiWithCheckout(request, env, url);
       const apiHeaders = new Headers(apiResponse.headers);
       apiHeaders.set("X-Content-Type-Options", "nosniff");
       apiHeaders.set("Referrer-Policy", referrerPolicyFor(request.url));
@@ -181,6 +181,15 @@ export default {
     else headers.delete("X-Frame-Options");
     headers.set("Referrer-Policy", referrerPolicyFor(request.url));
     headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
+    // Cross-origin isolation so the on-device inpainting engine can use
+    // multi-threaded WASM (window.crossOriginIsolated === true): COOP
+    // same-origin plus COEP credentialless. credentialless (no require-corp
+    // fallback) still loads cross-origin resources that send no CORP header,
+    // so analytics tags (gtag, Cloudflare beacon, plausible) keep working.
+    // Set on every asset-layer response — HTML pages, static files and the
+    // 404 page alike; /api responses are untouched.
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    headers.set("Cross-Origin-Embedder-Policy", "credentialless");
     if (env.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
     const enforceScriptSrc = String(env.CSP_SCRIPT_SRC ?? "").toLowerCase() === "enforce";
     if (enforceScriptSrc && (headers.get("Content-Type") ?? "").toLowerCase().includes("text/html")) {

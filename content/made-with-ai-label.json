@@ -19,7 +19,7 @@
     {
       "id": "what-the-mark-is",
       "title": "What is on the file",
-      "body": "When a generator signs its output, the file carries C2PA content credentials and IPTC digital-source tags; [Meta's transparency center](https://transparency.meta.com/) documents that its systems read such industry metadata, and [Pinterest](https://help.pinterest.com/) labels pins it detects as AI-modified. A file edited by an AI tool — even partially — can carry those tags afterwards, which is how ordinary retouched photos pick up an AI label.",
+      "body": "When a generator signs its output, the file carries [C2PA content credentials](/what-is-c2pa/) and IPTC digital-source tags; [Meta's transparency center](https://transparency.meta.com/) documents that its systems read such industry metadata, and [Pinterest](https://help.pinterest.com/) labels pins it detects as AI-modified — [what Pinterest's “AI modified” label means](/pinterest-ai-modified/) walks through that side. A file edited by an AI tool — even partially — can carry those tags afterwards, which is how ordinary retouched photos pick up an AI label.",
       "image": {
         "src": "/images/ai-label-two-signals-diagram.png",
         "alt": "Diagram of the two signals behind an AI label: generator metadata inside the file, and the platform classifier at upload",
