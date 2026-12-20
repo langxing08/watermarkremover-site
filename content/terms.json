@@ -1,29 +1,84 @@
 {
   "title": "Terms of Service | WatermarkRemover",
-  "description": "The terms for using WatermarkRemover: what the tool may be used for, your content, paid plans, and the limits of our responsibility.",
+  "description": "The terms for using WatermarkRemover: accepting the terms, subscriptions and billing, acceptable use, intellectual property, privacy, and term and termination.",
   "h1": "Terms of Service",
   "heroText": "",
   "ctas": [],
   "sections": [
     {
-      "id": "using-the-site",
-      "title": "Using the site",
-      "body": "WatermarkRemover is an independent tool for removing visible marks from images and for reading and clearing image metadata. You may use it only on images you own or have the right to edit. Removing a watermark, logo or credit information from an image you do not hold rights to can be illegal — in the United States, 17 U.S.C. § 1202 prohibits removing copyright management information without the copyright owner's authority. We cannot advise on your specific legal situation."
+      "id": "introduction",
+      "title": "1. Introduction and acceptance",
+      "body": "These Terms of Service (\"Terms\") are an agreement between you and WatermarkRemover, the operator of watermarkrm.com (\"we\", \"us\", \"our\"), and they govern your access to and use of the site and its services. By using the site, creating an account or buying a plan, you accept these Terms. If you do not accept them, do not use the site.\n\nYou must be at least 18 years old, or the age of legal majority where you live, to buy a paid plan. We may update these Terms from time to time; the current version is always on this page, and continued use after a change takes effect means you accept the changed Terms.\n\nOur handling of your personal data is described in the [privacy policy](/privacy/), which forms part of these Terms."
     },
     {
-      "id": "your-content",
-      "title": "Your content",
-      "body": "Your images stay yours. The free version processes them on your device and we never receive them. For a cloud refine the image goes to the third-party AI service described in the privacy policy, processed for that one job only; it is not stored, trained on, published or sold. You keep full responsibility for having the rights to whatever you process."
+      "id": "service-description",
+      "title": "2. Description of the service",
+      "body": "WatermarkRemover is a digital software-as-a-service product: a browser-based tool that removes visible marks from images, reads and clears image metadata, and, on paid plans, refines images with a stronger cloud model. The free erase tool runs on your own device; cloud features process the image on our server and return the result for that one job.\n\nBecause the service is digital and delivered immediately on purchase or use, there is no physical shipping. Cloud refine jobs are delivered as you use them within your plan's monthly allowance, described on the [pricing page](/pricing/)."
     },
     {
-      "id": "payments",
-      "title": "Payments and plans",
-      "body": "Paid plans are billed through Stripe. Pro is $12 a month for 300 cloud refinings, Studio is $29 a month for 1,000, and yearly versions of both are billed once a year. New customers' first Pro month is $6, then $12 a month. Plans renew until cancelled; cancellation terms and refunds are on our refund policy page. Prices may change with notice before your next renewal."
+      "id": "accounts",
+      "title": "3. Account registration and eligibility",
+      "body": "Some features, including paid plans and the account page where you manage your subscription, require an account. You must give accurate information when you register and keep it current.\n\nYou are responsible for keeping your sign-in credentials confidential, for all activity that happens under your account, and for notifying us promptly at hello@watermarkrm.com if you suspect any unauthorized access or use of your account. You may not share your account or let anyone else use it. We are not liable for losses caused by someone using your account with or without your permission, except where the law does not allow that limit."
     },
     {
-      "id": "no-warranty",
-      "title": "No warranty",
-      "body": "The tool is provided as is. Inpainting rebuilds pixels automatically and results vary by image; check the result before you rely on it. To the extent the law allows, we are not liable for indirect or consequential loss arising from use of the site."
+      "id": "plans-and-pricing",
+      "title": "4. Plans and pricing",
+      "body": "Paid plans, their prices and their monthly cloud refine allowances are listed on the [pricing page](/pricing/). Prices are in US dollars and include the allowances stated there. We may change prices before your next renewal with notice given through the site or by email; the change never applies to a period you have already paid for."
+    },
+    {
+      "id": "billing-and-renewal",
+      "title": "5. Recurring billing",
+      "body": "Paid plans are subscriptions that renew automatically until cancelled. When you buy a plan, you authorize us, through our payment processor, to charge your payment method at the start of each billing period: monthly plans are charged every month, and yearly plans are charged once a year. Yearly plans renew annually on the same date, and we give notice before each yearly renewal through the site or by email.\n\nCharges are processed by our payment processor, which handles your card details; we receive only what billing needs, such as your email address, the plan and the payment status. Your card issuer's terms also apply to the payment itself."
+    },
+    {
+      "id": "cancellation",
+      "title": "6. Cancelling your subscription",
+      "body": "You can cancel any time and there is no minimum term. You can cancel in your account page, or by emailing hello@watermarkrm.com with the email you paid under. Cancelling stops the next renewal charge; the month or year you already paid stays active until it ends, so you keep access, and your remaining cloud refine jobs, to the end of that period. After it ends, the plan does not renew and no further charges are made.\n\nThe full cancellation mechanics are on the [refund and cancellation policy](/refund-policy/)."
+    },
+    {
+      "id": "refunds",
+      "title": "7. Refunds",
+      "body": "If a cloud refine fails on your image, you were charged after you cancelled, or you were charged in error, write to hello@watermarkrm.com within 30 days of the charge with the date and amount, and we refund it in full to the original card through our payment processor. A plan you used and simply no longer want is not refunded for the days already available; cancel instead and the plan runs to the end of the period you paid for.\n\nWhere we terminate your account for reasons that are not your breach, you are refunded the unused portion of any prepaid period as described in section 13. The full policy is on the [refund and cancellation policy](/refund-policy/) page."
+    },
+    {
+      "id": "billing-disputes",
+      "title": "8. Billing disputes",
+      "body": "If you believe a charge is wrong, contact us first at hello@watermarkrm.com with the date and amount and what went wrong, and we will look into it and answer within a few business days. Please raise billing questions with us before filing a chargeback with your card issuer; chargebacks filed without first contacting us may lead us to suspend the account while the dispute is open. Where a charge is found to be mistaken, we refund it in full."
+    },
+    {
+      "id": "ai-output-and-ip",
+      "title": "9. AI output and intellectual property",
+      "body": "Your images stay yours. We claim no ownership of the images you send to the service or of the output it produces for you; where the output of the cloud model is capable of copyright protection, we assign whatever rights we may have in that output to you.\n\nThe site itself, its software, design, text and brand are owned by WatermarkRemover and its licensors and are protected by intellectual property law. These Terms give you a personal, non-exclusive licence to use the service as intended; you may not copy, resell or build a competing product from it. Check a refined output before you rely on it — inpainting rebuilds pixels automatically and results vary by image."
+    },
+    {
+      "id": "acceptable-use",
+      "title": "10. Acceptable use",
+      "body": "You may use the service only on images you own or have the right to edit. You must not use the service to break the law or the rights of others. In particular, you must not remove a watermark, logo, signature or other copyright management information from an image you do not hold the rights to: doing so can be illegal — in the United States, 17 U.S.C. § 1202 prohibits removing copyright management information without the copyright owner's authority — and it is a material breach of these Terms.\n\nYou must also not attempt to disrupt or overload the service, access it by automated means outside the interfaces we provide, resell access without our written agreement, or use it to process unlawful content. We cannot advise on your specific legal situation; if you are unsure whether you hold the rights to an image, do not process it."
+    },
+    {
+      "id": "privacy-and-security",
+      "title": "11. Data privacy and security",
+      "body": "The free removal and the metadata report run entirely in your browser and your file never leaves your device. Cloud refine jobs send only the image you submit, processed for that one job; it is not stored, trained on, published or sold. Details of what we collect and why are in the [privacy policy](/privacy/).\n\nPayment data is handled by our payment processor, Waffo Pancake, which processes card details under its own privacy terms; we receive only what billing needs: your email address, the plan and the payment status. We keep no copy of your images, and we protect account data with industry-standard measures. Questions or requests about your data go through the contact form or hello@watermarkrm.com."
+    },
+    {
+      "id": "disclaimers-and-liability",
+      "title": "12. Disclaimers and limitation of liability",
+      "body": "The service is provided \"as is\" and \"as available\". To the extent the law allows, we disclaim all warranties, express or implied, including fitness for a particular purpose. Inpainting rebuilds pixels automatically and results vary by image; check the result before you rely on it.\n\nTo the extent the law allows, we are not liable for indirect, incidental or consequential loss, or for lost profits, data or business, arising from your use of or inability to use the service. Our total liability for any claim connected to the service is limited to the amount you paid us in the 12 months before the claim. Nothing in these Terms limits liability that cannot be limited by law."
+    },
+    {
+      "id": "term-and-termination",
+      "title": "13. Term and termination",
+      "body": "These Terms remain in effect for as long as you use the site or keep an account or paid plan.\n\nWe may warn you, suspend your account, terminate your account, refuse to provide further paid plans to you, or remove content that breaches them, at our reasonable discretion, if: (a) you materially breach these Terms, including the acceptable use rules in section 10; (b) we reasonably suspect fraudulent activity connected to your account or payments; or (c) we are required to do so by law or by an order of a competent authority. Where practicable, we give you notice by email at the address on your account and a chance to fix a remediable breach before we terminate; for suspected fraud or legal requirements we may act immediately without notice.\n\nIf we terminate or suspend your account for reasons other than your breach, we refund the unused portion of any prepaid billing period on a pro-rated basis to the original card through our payment processor.\n\nYou may stop using the site at any time, and you may cancel your plan or ask us to delete your account at any time by writing to hello@watermarkrm.com; cancellation takes effect as described in sections 6 and 7. Sections that should survive termination by their nature — including acceptable use, intellectual property, disclaimers and limitation of liability — survive it."
+    },
+    {
+      "id": "general-provisions",
+      "title": "15. General provisions",
+      "body": "These Terms, together with the [privacy policy](/privacy/) and the [refund and cancellation policy](/refund-policy/), are the whole agreement between you and us about the service, and they replace any earlier understanding on the same subject. If any provision is held unenforceable, the rest stays in force and the provision is replaced with the closest enforceable one. Our failure to enforce a provision is not a waiver of it. You may not transfer your account or these Terms without our written consent; we may transfer them as part of a change in the operation of the site. There is no third-party beneficiary to these Terms. These Terms are governed by the law applicable at our principal place of operation, without regard to conflict-of-law rules."
+    },
+    {
+      "id": "contact",
+      "title": "16. Contact",
+      "body": "Questions about these Terms, a billing issue, a termination or a privacy request go through the [contact form](/contact/) or to hello@watermarkrm.com. We answer within a few business days."
     }
   ],
   "schema": {
@@ -35,5 +90,5 @@
       "name": "WatermarkRemover"
     }
   },
-  "updatedAt": "2026-12-01"
+  "updatedAt": "2026-12-14"
 }
