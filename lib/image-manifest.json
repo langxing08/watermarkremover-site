@@ -390,10 +390,5 @@
         "format": "webp"
       }
     ]
-  },
-  "/samples/desk-stamped.png": {
-    "width": 1880,
-    "height": 1253,
-    "variants": []
   }
 }

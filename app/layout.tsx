@@ -18,19 +18,6 @@ export const metadata = {
   metadataBase: new URL(siteOrigin()),
 };
 
-// Pre-hydration click guard, inlined so it runs before first paint (the
-// next-themes pattern): mark <html> as not yet hydrated, with a failsafe
-// that clears the mark even if hydration never arrives. app/globals.css
-// uses the mark to defer clicks on JS-only <button>s during the hydration
-// window instead of letting them land dead; links, the <details> menu and
-// label-wrapped file pickers need no guard — they work without JavaScript.
-// The mark is cleared by the chrome's first client commit (SiteChrome) or
-// by this 3s failsafe, so the deferral can never outlive the page, and a
-// visitor whose JavaScript never arrives is never deferred at all: the
-// script then simply never runs. If the deployment refuses inline scripts
-// the guard stays disengaged — the page behaves exactly as before.
-const PRE_HYDRATION_GUARD = `(function(){try{var r=document.documentElement;r.classList.add("pre-hydration");setTimeout(function(){r.classList.remove("pre-hydration")},3000)}catch(e){}})()`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // The tag ids are public identifiers read once from lib/site-config.json
   // "analyticsTags" and passed down as props: AnalyticsTags and PageViewTracker
