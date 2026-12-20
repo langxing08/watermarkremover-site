@@ -11,7 +11,11 @@
 // unreachable. What stays: the contact form and product analytics, both
 // stored in D1 (binding DB). Nothing here talks to ShipSite.
 
-import { ensureEventsTable, json, randomHex, rateLimit, visitorKey } from "./util.mjs";
+import { ensureEventsTable, json, randomHex, rateLimit, visitorKey, waffoCredentials } from "./util.mjs";
+// The site's canonical plan config — the same PLANS array the pricing page
+// renders — so the readiness report names exactly the paid tiers the site
+// sells, and a tier added there shows up here without a second edit.
+import { PLANS } from "../site/lib/plans";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -65,12 +69,33 @@ export async function handleApiRequest(request, env, url) {
     switch (path) {
       case "/api/_site/contact": return await contactRoute(request, env);
       case "/api/_site/events": return await eventsRoute(request, env);
+      case "/api/pay/status": return await payStatusRoute(request, env);
       default: return failureJson("not-found", { status: 404, error: "not_found", detail: `no route for ${path}` });
     }
   } catch (error) {
     console.error(`api_error:${path}: ${error?.stack ?? error}`);
     return failureJson("internal-error", { status: 500, error: "internal_error", detail: "the request failed; try again" });
   }
+}
+
+/* ---------- payment readiness ---------- */
+
+// GET /api/pay/status — the payment readiness the pricing page consults
+// before rendering any checkout link. Strictly read-only: it touches no
+// database, no payment provider and no cookie, and it never starts or
+// redirects into a checkout, so calling it cannot trigger
+// /api/pay/checkout. With no payment secrets bound the answer is the
+// honest ready=false below — always 200 JSON, never an error.
+async function payStatusRoute(request, env) {
+  if (request.method !== "GET") return failureJson("method-not-allowed", { status: 405, error: "method_not_allowed", detail: "GET required" });
+  // The same secret pair the payment flow itself would use: the TEST pair
+  // on the preview worker, the production pair everywhere else
+  // (SHIPSITE_ENVIRONMENT, wrangler.toml).
+  const keysBound = Boolean(waffoCredentials(env).configured);
+  // Paid tiers from the canonical plan config (site/lib/plans.ts):
+  // ["pro", "studio"] today.
+  const products = PLANS.filter((plan) => plan.id !== "free").map((plan) => plan.id);
+  return json({ ready: keysBound && products.length > 0, keysBound, products });
 }
 
 /* ---------- contact form ---------- */
