@@ -6,6 +6,14 @@
 // Verified against the reference pipeline: input "image" (1,3,512,512) float
 // 0..1 RGB, input "mask" (1,1,512,512) float 0/1, output "output" (1,3,512,512)
 // float 0..255 RGB; unmasked pixels reconstruct within ~2/255.
+//
+// Erasure quality (restored repair order): the hole the model sees is the
+// page's mask dilated by MASK_DILATE_RADIUS, so the rebuild reaches past
+// the mark's soft edge instead of leaving a ghost fringe; the answer's rim
+// is then cross-faded and relaxed onto the photo before it crosses back,
+// so no smeared seam marks where the fill met the photo. Tensor work only —
+// the message protocol, the field meanings and the calling page are
+// untouched, and this worker adds no event or analytics call of any kind.
 
 import * as ort from "/runtime/ort-1.23.2/ort.all.min.mjs";
 
@@ -170,6 +178,157 @@ async function ensureReady() {
   postMessage({ type: "ready", provider, cached, threads: threadCount });
 }
 
+// ---- erasure quality (restored repair order) ------------------------------
+//
+// Two defects used to survive at the watermark's rim: a ghost of the mark's
+// soft edge (the model rebuilt strictly inside the painted area, so the
+// half-covered fringe pixels at the boundary stayed in the photo) and a
+// hard, smeared seam where the fill met the photo's own texture. Both are
+// repaired here, around the tensors the "run" message already carries — no
+// new message fields, no protocol change, no caller change, and no event or
+// analytics call:
+//
+// 1. MASK_DILATE_RADIUS — the hole the model sees is the page's mask
+//    dilated by this radius (the diffusion radius), so the rebuild reaches
+//    past the mark's soft edge and the fringe is genuinely rebuilt.
+// 2. HARMONIZE_ITERATIONS — the answer's rim is seeded with a quadratic
+//    cross-fade from the model's fill (at the painted edge, where a remnant
+//    would ghost) to the photo's own pixels (at the ring's outer rim, where
+//    the seam would show), then a few constrained relaxation passes smooth
+//    the band: painted pixels stay clamped to the fill, the outside stays
+//    the photo, and the dilated ring interpolates between the two. Bounded,
+//    deterministic, and microseconds-cheap next to one inference pass.
+const MASK_DILATE_RADIUS = 3; // px on the 512 grid; scaled with msg.size
+const HARMONIZE_ITERATIONS = 6;
+
+// Separable box dilation of the binary mask: two linear passes cover the
+// square structuring element exactly (a pixel joins the hole when it lies
+// within `radius` on both axes).
+function dilateMask(mask, size, radius) {
+  const tmp = new Float32Array(mask.length);
+  const out = new Float32Array(mask.length);
+  for (let y = 0; y < size; y++) {
+    const row = y * size;
+    for (let x = 0; x < size; x++) {
+      let v = 0;
+      for (let k = Math.max(0, x - radius); k <= Math.min(size - 1, x + radius); k++) {
+        if (mask[row + k]) {
+          v = 1;
+          break;
+        }
+      }
+      tmp[row + x] = v;
+    }
+  }
+  for (let x = 0; x < size; x++) {
+    for (let y = 0; y < size; y++) {
+      let v = 0;
+      for (let k = Math.max(0, y - radius); k <= Math.min(size - 1, y + radius); k++) {
+        if (tmp[k * size + x]) {
+          v = 1;
+          break;
+        }
+      }
+      out[y * size + x] = v;
+    }
+  }
+  return out;
+}
+
+// Distance from the painted mask across the dilated ring: 0 on the painted
+// area, 1..radius walking outward. An 8-neighbour breadth-first walk — the
+// same Chebyshev metric the square dilation uses, so every ring pixel is
+// reached within `radius` steps.
+function ringDistances(painted, dilated, size, radius) {
+  const dist = new Int16Array(painted.length).fill(-1);
+  let frontier = [];
+  for (let p = 0; p < painted.length; p++) {
+    if (painted[p] > 0) {
+      dist[p] = 0;
+      frontier.push(p);
+    }
+  }
+  for (let step = 1; step <= radius && frontier.length; step++) {
+    const next = [];
+    for (const p of frontier) {
+      const x = p % size;
+      const y = (p - x) / size;
+      for (let dy = -1; dy <= 1; dy++) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= size) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx;
+          if (nx < 0 || nx >= size) continue;
+          const q = ny * size + nx;
+          if (dilated[q] > 0 && dist[q] === -1) {
+            dist[q] = step;
+            next.push(q);
+          }
+        }
+      }
+    }
+    frontier = next;
+  }
+  return dist;
+}
+
+// Rim harmonization, in place on the planar CHW 0..255 answer. `image` is
+// the same planar 0..1 photo the run message carried. Only the dilated ring
+// is touched: painted pixels keep the model's fill untouched (so the page's
+// skipped-work honesty gate still reads the rebuild), the ring cross-fades
+// into the photo, and the relaxation smooths the band.
+function harmonizeRim(output, image, painted, dilated, size, radius, iterations) {
+  const plane = size * size;
+  const dist = ringDistances(painted, dilated, size, radius);
+  // Quadratic ease across the ring: at d=1 (where a watermark fringe would
+  // sit) the fill stands almost untouched; at the outer rim the photo's own
+  // pixel dominates, so fill and photo meet without a visible step.
+  for (let p = 0; p < plane; p++) {
+    const d = dist[p];
+    if (d <= 0) continue;
+    const t = Math.min(1, (d - 0.5) / radius);
+    const a = t * t;
+    for (let c = 0; c < 3; c++) {
+      const i = c * plane + p;
+      output[i] = (1 - a) * output[i] + a * image[i] * 255;
+    }
+  }
+  // Constrained relaxation over the ring: free pixels average with their
+  // neighbours (the clamped regions anchor both ends), which irons out the
+  // dilation's square stair edges and any banding in the fade.
+  for (let it = 0; it < iterations; it++) {
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const p = y * size + x;
+        if (dist[p] <= 0) continue;
+        for (let c = 0; c < 3; c++) {
+          const i = c * plane + p;
+          let sum = 0;
+          let n = 0;
+          if (x > 0) {
+            sum += output[i - 1];
+            n++;
+          }
+          if (x < size - 1) {
+            sum += output[i + 1];
+            n++;
+          }
+          if (y > 0) {
+            sum += output[i - size];
+            n++;
+          }
+          if (y < size - 1) {
+            sum += output[i + size];
+            n++;
+          }
+          if (n) output[i] = 0.5 * output[i] + 0.5 * (sum / n);
+        }
+      }
+    }
+  }
+}
+
 async function runSession(image, mask, size) {
   return session.run({
     image: new ort.Tensor("float32", image, [1, 3, size, size]),
@@ -197,10 +356,21 @@ onmessage = async (event) => {
       // delays every first result by a whole inference (the regression the
       // acceptance samples caught), so the device is measured by its first
       // piece of real work instead, at no extra cost.
+      // The erasure-quality pass rides the same tensors the page already
+      // sends: the model sees the painted hole dilated by `radius` (the
+      // diffusion radius that carries the rebuild past the mark's soft
+      // edge), and the answer's rim is harmonized onto the photo before it
+      // crosses back. Same message shapes, same fields — `ms` honestly
+      // includes the quality pass, so the page's cap/ETA sizing reads the
+      // true total.
+      const size = msg.size;
+      const painted = msg.mask;
+      const radius = Math.max(2, Math.round((MASK_DILATE_RADIUS * size) / 512));
+      const dilated = dilateMask(painted, size, radius);
       let out;
       const passStart = Date.now();
       try {
-        out = await runSession(msg.image, msg.mask, msg.size);
+        out = await runSession(msg.image, dilated, size);
       } catch (error) {
         if (provider !== "webgpu") throw error;
         // Some WebGPU builds fail at run time, not create time — fall back
@@ -208,9 +378,10 @@ onmessage = async (event) => {
         session = null;
         await createSession(modelBuffer);
         postMessage({ type: "provider-fallback", provider });
-        out = await runSession(msg.image, msg.mask, msg.size);
+        out = await runSession(msg.image, dilated, size);
       }
       const output = out.output.data;
+      harmonizeRim(output, msg.image, painted, dilated, size, radius, HARMONIZE_ITERATIONS);
       postMessage({ type: "result", jobId: msg.jobId, output, provider, ms: Date.now() - passStart }, [output.buffer]);
     }
   } catch (error) {
