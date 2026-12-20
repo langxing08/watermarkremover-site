@@ -139,6 +139,51 @@ export function trackCheckoutOpen(props: { moment: string; offer: string }): voi
   });
 }
 
+// checkout_error (the "payment page refused or failed" step of the checkout
+// funnel): reported when the checkout route answers unavailable instead of
+// opening the provider's page, so the drop between a buy click and a working
+// payment page is visible. One event per press, fired by
+// components/CheckoutTracking.tsx when the selling funnel kit's status notice
+// turns to its unavailable message.
+export function trackCheckoutError(
+  props: { moment: string; offer: string },
+  reason: string,
+): void {
+  if (typeof window === "undefined") return;
+  const base: Record<string, unknown> = {
+    moment: props.moment.trim().toLowerCase().slice(0, 40),
+    offer: props.offer.trim().slice(0, 40),
+    reason: reason.trim().slice(0, 40),
+  };
+  const tags = tagProps();
+  report({
+    name: "checkout_error",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
+// sign_in_requested (the sign-in step): one event per page view for a press
+// of the Google sign-in control, reported through the same pipeline as
+// page_view. Fired from components/CheckoutTracking.tsx's click listener.
+const signInSurfaces = new Set<string>();
+
+export function trackSignInRequest(props?: { surface: string }): void {
+  if (typeof window === "undefined") return;
+  const surface = (props?.surface || "").trim().toLowerCase().slice(0, 40) || "page";
+  if (signInSurfaces.has(surface)) return;
+  signInSurfaces.add(surface);
+  const base: Record<string, unknown> = { surface };
+  const tags = tagProps();
+  report({
+    name: "sign_in_requested",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
 export function trackTask(
   task: string,
   step: "start" | "complete" | "export",

@@ -221,7 +221,7 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             );
           }
           return (
-            <section className="section" key={s.id}>
+            <section className="section" id={s.id} key={s.id}>
               <div className="read">
                 <h2>{s.title}</h2>
                 {s.body && <Md text={s.body} className="body-md" />}

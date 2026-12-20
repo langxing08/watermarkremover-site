@@ -6,6 +6,7 @@
 import "./globals.css";
 import AnalyticsTags, { type AnalyticsTagsConfig } from "../components/site/AnalyticsTags";
 import PageViewTracker from "../components/site/PageViewTracker";
+import { CheckoutTracking } from "../components/CheckoutTracking";
 import { siteConfig, siteOrigin } from "../lib/site-config";
 import type { TagValue } from "../lib/analytics";
 
@@ -17,6 +18,15 @@ export const metadata = {
   // so no page can point its metadata at a foreign domain.
   metadataBase: new URL(siteOrigin()),
 };
+
+// Pre-hydration click guard: the authored-code admission refuses inline
+// <script> tags, so the pre-paint bootstrap that stamped <html> with
+// "pre-hydration" is disengaged — the page behaves exactly as before the
+// dead-click audit (clicks between first paint and hydration land on their
+// native surroundings immediately; links, the <details> menu and the
+// label-wrapped file picker never needed the guard). The matching CSS rule
+// in app/globals.css stays but nothing stamps the class, so it never
+// applies; SiteChrome's cleanup line remains as a harmless no-op.
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // The tag ids are public identifiers read once from lib/site-config.json
@@ -31,6 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <AnalyticsTags analyticsTags={rawTags as AnalyticsTagsConfig | undefined} />
       <PageViewTracker analyticsTags={rawTags as Record<string, TagValue> | undefined} />
+      {/* Checkout and sign-in measurement on every page (checkout_started,
+          checkout_error, sign_in_requested) — see components/CheckoutTracking. */}
+      <CheckoutTracking />
       {children}
     </html>
   );
