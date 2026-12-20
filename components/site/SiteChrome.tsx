@@ -66,11 +66,13 @@ export function SiteHeader({
   // The pre-hydration click window closes at the chrome's first client
   // commit: this header is the shared client component every page mounts,
   // so its hydration is the signal that React has caught up with the served
-  // HTML. Until then <html> carries "pre-hydration" (stamped by the inline
-  // bootstrap in app/layout.tsx) and app/globals.css defers clicks on
-  // JS-only buttons to their native surroundings. Links, the brand, the
-  // footer and the <details> menu below never needed the guard — they are
-  // native elements and answered clicks before hydration already.
+  // HTML. While <html> carries "pre-hydration", app/globals.css defers
+  // clicks on JS-only buttons to their native surroundings; the inline
+  // bootstrap that stamped the mark is gone (inline <script> is not
+  // admitted in authored code), so this remove is a no-op kept for the day
+  // admitted stamping path returns. Links, the brand, the footer and the
+  // <details> menu below never needed the guard — they are native elements
+  // and answered clicks before hydration already.
   useEffect(() => {
     document.documentElement.classList.remove("pre-hydration");
   }, []);
