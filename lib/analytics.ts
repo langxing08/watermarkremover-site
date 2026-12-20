@@ -82,6 +82,63 @@ export function trackPageView(path: string): void {
   report({ name: "page_view", path, at: new Date().toISOString(), props: tags ? { ...props, ...tags } : props });
 }
 
+// The paywall card was seen (conversion funnel, step 1 "measure the truth"):
+// one paywall_shown per surface per page view, reported through the same
+// pipeline as page_view (window.__shipsiteEvents + POST /api/_site/events,
+// which stores it in the shared shipsite_events table). The site is a static
+// export — every navigation is a full page load — so this module-level record
+// lives exactly one page view; it keeps a re-render, a hydration replay or a
+// sheet folding back to its inline card from repeating the event. The surface
+// names where the card stood (the Paywall.tsx moment: "result", "wait",
+// "limit", …); the page's own path rides along as the event's path, so the
+// homepage step reads under path "/".
+const paywallShownSurfaces = new Set<string>();
+
+export function trackPaywallShown(surface: string, props?: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+  const key = surface.trim().toLowerCase().slice(0, 40);
+  if (!key || paywallShownSurfaces.has(key)) return;
+  paywallShownSurfaces.add(key);
+  const base: Record<string, unknown> = { ...props, surface: key };
+  const tags = tagProps();
+  report({
+    name: "paywall_shown",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
+// checkout_started (conversion funnel, the "open the payment page" step): one
+// event per moment/offer entry per page view, fired in the data-shipsite-cta
+// click handler before the browser starts navigating to checkout, so the
+// funnel step pairs with the paywall_shown of the same moment. Reported
+// through the same pipeline as page_view (window.__shipsiteEvents + POST
+// /api/_site/events, which stores it in the shared shipsite_events table).
+// The site is a static export — every navigation is a full page load — so
+// this module-level record lives exactly one page view; it keeps a double
+// click, a slow beacon or a re-render from repeating the event. moment names
+// where the trip started (the Paywall.tsx moment: "result", "wait",
+// "limit", …) and offer the pricing contract's offer id.
+const checkoutStartedKeys = new Set<string>();
+
+export function trackCheckoutOpen(props: { moment: string; offer: string }): void {
+  if (typeof window === "undefined") return;
+  const moment = props.moment.trim().toLowerCase().slice(0, 40);
+  const offer = props.offer.trim().slice(0, 40);
+  const key = `${moment}|${offer}`;
+  if (!moment || !offer || checkoutStartedKeys.has(key)) return;
+  checkoutStartedKeys.add(key);
+  const base: Record<string, unknown> = { moment, offer };
+  const tags = tagProps();
+  report({
+    name: "checkout_started",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
 export function trackTask(
   task: string,
   step: "start" | "complete" | "export",
@@ -102,6 +159,35 @@ export function trackTaskError(task: string, reason: string): void {
   const tags = tagProps();
   report({
     name: "task_error",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
+// Tool run outcome (2026-12-11 change: every run ends with a result): one
+// "tool_result" or "tool_failure" event per finished tool run, so the funnel
+// pairs them with the tool's start event and reads a result rate plus the
+// cause of every run that came back empty. Both events always carry the
+// retry flag and is_auto_retry; a failure always names its reason/reasonKey
+// (short catalogue codes, never raw errors), a result carries them only
+// when the delivered copy came through a fallback (the engine pass failed
+// and the on-device repair finished the job).
+export function trackToolOutcome(
+  task: string,
+  outcome: "result" | "failure",
+  props: { reason?: string; reasonKey?: string; retry?: boolean; is_auto_retry?: boolean } = {},
+): void {
+  const base: Record<string, unknown> = {
+    task,
+    retry: props.retry === true,
+    is_auto_retry: props.is_auto_retry === true,
+  };
+  if (props.reason) base.reason = props.reason;
+  if (props.reasonKey) base.reasonKey = props.reasonKey;
+  const tags = tagProps();
+  report({
+    name: `tool_${outcome}`,
     path: typeof location !== "undefined" ? location.pathname : "/",
     at: new Date().toISOString(),
     props: tags ? { ...base, ...tags } : base,

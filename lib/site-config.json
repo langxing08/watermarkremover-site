@@ -1079,6 +1079,141 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/remove-watermark-bulk/",
+      "contentKey": "remove-watermark-bulk",
+      "title": "Remove Watermark in Bulk — Batch Workflow for Many Photos, Free",
+      "description": "How to remove watermarks in bulk: a step-by-step batch workflow for cleaning many photos you own in your browser — mask once, reuse the mask, export at original resolution, no sign-up.",
+      "index": true,
+      "canonical": "/remove-watermark-bulk/",
+      "navLabel": "Bulk removal",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/remove-watermark-for-instagram/",
+      "contentKey": "remove-watermark-for-instagram",
+      "title": "Remove Watermark for Instagram — Free, Runs in Your Browser",
+      "description": "Remove a watermark from a photo before posting it to Instagram: erase visible marks and strip EXIF metadata in your browser, no sign-up, and read honestly what Instagram's own AI label can and cannot change.",
+      "index": true,
+      "canonical": "/remove-watermark-for-instagram/",
+      "navLabel": "Instagram watermark",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/remove-watermark-for-etsy/",
+      "contentKey": "remove-watermark-for-etsy",
+      "title": "Remove Watermark for Etsy — Free, Runs in Your Browser",
+      "description": "Remove a watermark from a photo before it becomes an Etsy listing: erase visible marks and strip EXIF metadata in your browser, no sign-up, and export the clean copy at the photo's original resolution.",
+      "index": true,
+      "canonical": "/remove-watermark-for-etsy/",
+      "navLabel": "Etsy watermark",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/remove-watermark-for-shopify/",
+      "contentKey": "remove-watermark-for-shopify",
+      "title": "Remove Watermark for Shopify — Free, Runs in Your Browser",
+      "description": "Remove a supplier watermark from a product photo before it goes live on Shopify: erase visible marks and strip EXIF metadata in your browser, no sign-up, and export the clean copy at the photo's original resolution.",
+      "index": true,
+      "canonical": "/remove-watermark-for-shopify/",
+      "navLabel": "Shopify watermark",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/how-to-remove-watermark-from-photo/",
+      "contentKey": "how-to-remove-watermark-from-photo",
+      "title": "How to Remove Watermark from Photo — Free, In Your Browser",
+      "description": "How to remove watermark from photo: mask the mark, rebuild the pixels in your browser, strip the metadata beside them, and export at original resolution. Free, no sign-up.",
+      "index": true,
+      "canonical": "/how-to-remove-watermark-from-photo/",
+      "navLabel": "How-to guide",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-11"
     }
   ],
   "nav": [
@@ -1785,9 +1920,9 @@
       "Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -2328,6 +2463,31 @@
       ]
     },
     {
+      "title": "Bulk & platform",
+      "links": [
+        {
+          "label": "Remove watermarks in bulk",
+          "href": "/remove-watermark-bulk/"
+        },
+        {
+          "label": "For Instagram",
+          "href": "/remove-watermark-for-instagram/"
+        },
+        {
+          "label": "For Etsy",
+          "href": "/remove-watermark-for-etsy/"
+        },
+        {
+          "label": "For Shopify",
+          "href": "/remove-watermark-for-shopify/"
+        },
+        {
+          "label": "How to remove a watermark",
+          "href": "/how-to-remove-watermark-from-photo/"
+        }
+      ]
+    },
+    {
       "title": "AI labels & credentials",
       "links": [
         {
@@ -2404,12 +2564,6 @@
   ],
   "footerNote": "An independent site run by its owner. Use it only on images you own or have the right to edit; removing a watermark you have no rights to may be unlawful. Paid plans renew until cancelled — refunds follow the refund policy.",
   "contactEmail": "hello@watermarkrm.com",
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-FXWDJ5DSB0",
     "clarity": "zomgvjt1ox",

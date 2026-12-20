@@ -69,7 +69,12 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           <Md className="plan-body" text={props.body} />
         ) : null}
         {cta ? (
-          <a className={props.ctaClass ?? "btn-primary"} href={cta.href}>
+          <a
+            className={props.ctaClass ?? "btn-primary"}
+            href={cta.href}
+            data-shipsite-checkout={cta.product ? "" : undefined}
+            data-product={cta.product}
+          >
             {cta.label}
           </a>
         ) : props.soon ? (
@@ -98,14 +103,14 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         big="$6"
         popular
         body={itemBody("Pro")}
-        soon
+        cta={{ label: "Get Pro", href: "/api/pay/checkout?plan=pro", product: "pro" }}
       />
       <PlanCard
         name="Studio"
         big="$29"
         unit={t.perMonth}
         body={itemBody("Studio")}
-        soon
+        cta={{ label: "Get Studio", href: "/api/pay/checkout?plan=studio", product: "studio" }}
       />
     </div>
   );
@@ -123,7 +128,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro yearly")}
-        soon
+        cta={{ label: "Get Pro yearly", href: "/api/pay/checkout?plan=pro-annual", product: "pro-annual" }}
       />
       <PlanCard
         name="Studio"
@@ -135,7 +140,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Studio yearly")}
-        soon
+        cta={{ label: "Get Studio yearly", href: "/api/pay/checkout?plan=studio-annual", product: "studio-annual" }}
       />
     </div>
   );

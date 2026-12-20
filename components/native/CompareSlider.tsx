@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import { imageDerivatives } from "../../lib/images";
 import "./tool-loop.css";
 
 // Before/after split slider, shared by the erase result (the result figure's
@@ -13,21 +14,65 @@ import "./tool-loop.css";
 // labels name both sides at all times. forceBefore shows the original alone
 // while the tool's hold-to-compare button is pressed.
 
-// P25: the resting split must show the sample's date stamp beside the cleaned
-// side without any interaction. Measured on the sample pair (desk-stamped.png
-// vs its clean copy, 1880×1253): the stamp "06 12 '24" spans 73.2%–96.3% of
-// the image width — "06" 73.2–79.4, "12" 81.0–86.3, "'24" 89.7–96.2 — so the
-// brief's 75% still hides it (only the left arc of the "0" would peek past
-// the divider). The rest sits at 88%, inside the gap between the digit
-// groups: "06 12" stays readable on the original side and the strip right of
-// the divider is the erased area where "'24" used to be. The first time a
+// The resting split must show the sample's watermark split by the divider
+// without any interaction. The desk sample's date-stamp watermark now sits
+// dead centre (drawn by scripts/generate-sample-clean.mjs; the suggested
+// mask in lib/examples.ts covers { x: 0.34, y: 0.4, w: 0.32, h: 0.2 }), so
+// the mark spans about 34%–66% of the image width. The rest sits at 50%,
+// mid-mark: the stamp's left half stays readable on the original side, and
+// the strip right of the divider is the erased area. The first time a
 // slider enters the viewport it plays a one-time reveal — the handle glides
-// 50% → 88% in about 1.2 s, so the eye follows the divider uncovering the
-// stamp — and visitors with prefers-reduced-motion simply find it resting at
-// 88. A drag or an arrow key takes over from the animation at once.
-const INTRO_FROM = 50;
-const INTRO_TO = 88;
+// 34% → 50% in about 1.2 s, so the eye follows the divider into the mark —
+// and visitors with prefers-reduced-motion simply find it resting at 50.
+// A drag or an arrow key takes over from the animation at once.
+const INTRO_FROM = 34;
+const INTRO_TO = 50;
 const INTRO_MS = 1200;
+
+// One side of the slider as a <picture>: the src is the committed original
+// (always shipped, so the pair can never 404), and when the build-time image
+// manifest lists avif/webp derived sizes for it (scripts/optimize-images.mjs
+// → lib/images.ts) the sources name those real generated files. Without
+// variants — or on a dev server that skipped the prebuild — the plain <img>
+// renders, exactly as lib/images.ts promises. The img keeps every class and
+// attribute the slider's CSS and behavior key on (data-side, the inline
+// clip-path) whether or not a <picture> wraps it.
+function SliderImage({
+  src,
+  alt,
+  className,
+  side,
+  clipPath,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+  side: "before" | "after";
+  clipPath?: string;
+}) {
+  const img = (
+    <img
+      className={className}
+      data-side={side}
+      src={src}
+      alt={alt}
+      draggable={false}
+      loading="lazy"
+      decoding="async"
+      style={clipPath ? { clipPath } : undefined}
+    />
+  );
+  const derived = imageDerivatives(src);
+  if (!derived) return img;
+  return (
+    <picture>
+      {derived.sources.map((source) => (
+        <source key={source.type} type={source.type} srcSet={source.srcSet} />
+      ))}
+      {img}
+    </picture>
+  );
+}
 
 export default function CompareSlider({
   beforeSrc,
@@ -158,16 +203,13 @@ export default function CompareSlider({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      <img className="compare-img after-img" data-side="after" src={afterSrc} alt={afterAlt} draggable={false} loading="lazy" decoding="async" />
-      <img
-        className="compare-img before-img"
-        data-side="before"
+      <SliderImage src={afterSrc} alt={afterAlt} className="compare-img after-img" side="after" />
+      <SliderImage
         src={beforeSrc}
         alt={beforeAlt}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        style={{ clipPath: `inset(0 ${100 - shown}% 0 0)` }}
+        className="compare-img before-img"
+        side="before"
+        clipPath={`inset(0 ${100 - shown}% 0 0)`}
       />
       <span className="compare-badge badge-before">{beforeLabel}</span>{" "}
       <span className="compare-badge badge-after">{afterLabel}</span>

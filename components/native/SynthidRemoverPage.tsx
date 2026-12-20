@@ -1,10 +1,14 @@
 // SynthID page — the honest "what can and cannot be removed" page for the
-// SynthID search intent. Article hero with the approved copy and CTAs; the
-// eraser itself lives on the home tool page, so the guide hands the ready
-// reader to the tool instead of embedding a second copy of it.
+// SynthID search intent, now carrying the site's real eraser in a tool area
+// (2026-12-19 dead-click patrol; the route policy recorded in registry.tsx:
+// a page whose copy promises in-browser cleaning never ships as a link to
+// the home tool). The approved article keeps teaching what SynthID resists,
+// and the closing CTA anchors to #tool instead of sending the ready reader
+// through a full home-page reload.
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
+import WatermarkEraser from "./WatermarkEraser";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { NativeRouteProps } from "./registry";
 
@@ -24,6 +28,23 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
             )}
           </div>
         </div>
+
+        {/* The tool area (2026-12-19 dead-click patrol): the hero copy
+            promises in-browser cleaning, so the page mounts the site's real
+            eraser here instead of only linking to the home tool — every
+            control answers a press (the primary is never greyed or blocked
+            on a readable photo, an engine that is still loading reports its
+            stage, and only a corrupt or unsupported file is refused). The
+            approved article below keeps teaching what SynthID resists. */}
+        <section className="section" id="tool">
+          <div className="read">
+            <WatermarkEraser
+              strings={t}
+              variantPreset="synthid-remover"
+              metadataHref="/remove-metadata-from-photo/"
+            />
+          </div>
+        </section>
 
         {content.sections?.map((s) => {
           if (s.steps) {
@@ -96,11 +117,15 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
             <div className="read">
               {content.closing?.text ? <p className="body-md">{content.closing.text}</p> : null}
               <div className="cta-row">
+                {/* the home hand-off ("/") now anchors to this page's own
+                    #tool: a plain in-page anchor answers the click before
+                    hydration and puts the ready reader one press from the
+                    picker — no full home-page reload in between */}
                 {content.ctas.map((c, i) => (
                   <a
                     key={c.label ?? i}
                     className={c.primary ? "btn-primary" : "btn-outline"}
-                    href={c.href ?? "/"}
+                    href={c.href === "/" ? "#tool" : c.href ?? "/"}
                   >
                     {c.label}
                   </a>

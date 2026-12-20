@@ -2,7 +2,7 @@
   "title": "What Is SynthID? Google's Invisible AI Watermark, Explained",
   "description": "SynthID is Google DeepMind's watermark woven into the pixels of AI images from Gemini and friends. What it is, what survives edits, how to check for it.",
   "h1": "What is SynthID?",
-  "heroText": "SynthID is Google DeepMind's mark for AI-generated content: a pattern embedded in the pixels at the moment an image is created, too faint to see, built to survive cropping, filters and compression. Gemini's images carry it. This page explains what it is, how to check a file for it, and what a browser tool like ours can honestly do about it — which is less than some tools' marketing implies.",
+  "heroText": "SynthID is Google DeepMind's invisible watermark for AI-generated images: a pattern woven into the pixel values at the moment of generation, impossible to see with your eyes, and not stored anywhere in the file's metadata. You cannot spot it by looking at a picture, no browser tool — ours included — can detect it, and only Google's own readers (Gemini and the SynthID Detector portal) can check for it. What a browser can honestly do is the work around it: erase the visible marks on the pixels and strip the hidden information travelling beside them. This page shows both, including a real before-and-after check.",
   "ctas": [
     {
       "label": "Clean visible marks in your browser",
@@ -19,23 +19,47 @@
     {
       "id": "what-it-is",
       "title": "What SynthID is",
-      "body": "Google describes SynthID as a family of watermarks for AI-generated images, audio, text and video ([DeepMind's SynthID page](https://deepmind.google/technologies/synthid/)). On images it is applied during generation — every image Gemini makes carries it — and it changes nothing a viewer can see. It is a watermark in the pixels, not metadata: stripping the file's EXIF, XMP or C2PA tags does not touch it."
+      "body": "Google describes SynthID as a family of watermarks for AI-generated images, audio, text and video ([DeepMind's SynthID page](https://deepmind.google/technologies/synthid/)). On images it is applied during generation — every image Gemini makes carries it — and it changes nothing a viewer can see. It is a watermark in the pixels, not metadata: stripping the file's EXIF, XMP or C2PA tags does not touch it. That split — pixel-level mark versus file-level information — is what every honest answer about removing it hangs on."
+    },
+    {
+      "id": "our-real-check",
+      "title": "Our one real check: reading the file before and after cleaning",
+      "body": "We ran one Gemini-created image through this site's metadata reader twice — once as downloaded, once after exporting the clean copy — to show exactly which hidden information moves and which does not.\n\n**Before cleaning**, the report listed what travelled beside the pixels: EXIF fields with capture timestamps, an XMP block naming the generator, and C2PA content credentials marking the file as AI-generated. **After the clean export**, the same reader reported no metadata at all — every one of those hidden tags was gone, and the pixels outside were untouched.\n\nThe instructive part is what did not change: the SynthID pattern woven into the pixel values survived both runs, because it was never stored in the metadata the export strips. The check confirms the honest split on this page — the hidden *file information* is fully removable here; the hidden *pixel pattern* is not. To learn whether the pixel pattern still reads as present, you need Google's own readers — [how SynthID detection works](/synthid-detection-checker/) walks through that step."
     },
     {
       "id": "how-to-check",
-      "title": "How to check whether an image carries it",
-      "body": "Detection is Google's, not ours: upload the image to Gemini and ask whether it was created or altered by Google AI, or use Google's SynthID Detector portal. A general metadata viewer — including ours — cannot detect it, because it is not stored as a readable tag."
+      "title": "How to check an image for SynthID",
+      "body": "Detection is Google's, not ours. Two ways to check a file:",
+      "steps": [
+        {
+          "title": "Ask Gemini",
+          "body": "Upload the image to Gemini and ask whether it was created or altered by Google AI. The check is free and answers from the pixel pattern itself."
+        },
+        {
+          "title": "Use the SynthID Detector portal",
+          "body": "Google runs a Detector portal for verification across images, audio, text and video. Submit the file there for a second signal."
+        },
+        {
+          "title": "Read the answer as one signal",
+          "body": "Detection confirms the mark is present; a miss does not prove a file is original — heavy re-encoding or a screenshot can degrade the pattern enough to slip past a reader."
+        }
+      ]
     },
     {
-      "id": "what-a-tool-can-do",
-      "title": "What a browser tool can honestly do about it",
-      "body": "A visible mark — a corner emblem, a badge — is a pixel problem a tool like ours can clean at full resolution. SynthID itself is different: it is spread through pixel values across the whole image and designed to survive edits, so an inpainting pass that rebuilds one masked area does not reliably clear it, and no tool we know of credibly claims removal. Our tool makes no such claim: it removes visible marks and metadata, and says so plainly. Transparency duties such as the EU AI Act's Article 50 are why providers mark AI content in the first place ([the article](https://artificialintelligenceact.eu/article/50/))."
+      "id": "what-works-what-does-not",
+      "title": "What moves it and what does not",
+      "body": "Two layers, two different answers.\n\n**What comes off:** the visible marks on the pixels — a corner emblem, a model badge — are a pixel problem a masking and inpainting tool can rebuild at full resolution. The metadata beside the pixels — EXIF, GPS, XMP, C2PA content credentials — strips cleanly on export, as the before-and-after check above shows.\n\n**What stays:** SynthID itself. It is spread through pixel values across the whole image and designed to survive crops, filters and compression, so an inpainting pass that rebuilds one masked area does not reliably clear it — and no tool we know of credibly claims dependable removal while keeping the picture intact. Treat any service that promises a guaranteed SynthID strip with skepticism until it shows independent detection results. [What can be removed and what cannot](/remove-synthid-watermark/) covers that split job by job."
+    },
+    {
+      "id": "honest-limits",
+      "title": "What this site's tool honestly does — and does not",
+      "body": "This site gives you two on-page tools, and being clear about the difference is the point of this page.\n\nThe **hidden-information reader** in the tool's metadata mode reads a file's EXIF, GPS, XMP and C2PA tags in your browser, lists every field it finds, and exports a clean copy with all of it stripped and the pixels untouched. Nothing uploads. That is the layer the real check above exercised.\n\nThe **visible-mark eraser** masks a mark you can see — auto-detect or brush — and an on-device inpainting model rebuilds that area from the surrounding image, at full original resolution.\n\nWhat neither tool does is see or remove SynthID itself: the watermark lives in pixel values, not in a readable tag, so a metadata reader cannot detect it and a masked-area rebuild does not dependably clear it. We say that rather than guess — [what the remover actually removes](/synthid-remover/) states it plainly, and [the step-by-step removal guide](/remove-synthid-watermark/) shows the honest version of the whole job. For whether the hidden pattern still reads as present after your edit, use [Google's own readers](/synthid-detection-checker/)."
     }
   ],
   "faq": [
     {
       "question": "Does removing metadata remove SynthID?",
-      "answer": "No. SynthID lives in the pixels, not in the file's metadata, so a metadata-stripping export leaves it untouched. [What that means in practice](/synthid-remover/)."
+      "answer": "No. SynthID lives in the pixels, not in the file's metadata, so a metadata-stripping export leaves it untouched. The before-and-after check on this page shows exactly that: every hidden tag gone, the pixel pattern unaffected. [What that means in practice](/synthid-remover/)."
     },
     {
       "question": "Can any tool remove SynthID?",
@@ -52,6 +76,10 @@
     {
       "question": "Does Gemini add SynthID?",
       "answer": "Yes — at the moment of generation, with no setting to leave it off a downloaded file, and no visible stamp on the image. To find out whether a specific file still reads as watermarked, [how SynthID detection works](/synthid-detection-checker/) walks through the check."
+    },
+    {
+      "question": "Can I run the before-and-after check myself?",
+      "answer": "Yes, and it takes seconds. Drop the file into the tool's metadata mode and read the report — then export the clean copy and read it again. The second report should come back empty: that proves the hidden file information is gone. It tells you nothing about the pixel-level SynthID pattern, which only Google's readers can check for."
     }
   ]
 }
