@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { uiStringsFor } from "../../lib/ui-strings";
 import type { ChromeConfig } from "../../lib/chrome-config";
+import { AccountArea } from "../AccountArea";
 
 export type ChromeLink = { label: string; href: string };
 // ChromeConfig — the chrome's own slice of the site config — lives in
@@ -63,6 +64,18 @@ export function SiteHeader({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // The pre-hydration click window closes at the chrome's first client
+  // commit: this header is the shared client component every page mounts,
+  // so its hydration is the signal that React has caught up with the served
+  // HTML. Until then <html> carries "pre-hydration" (stamped by the inline
+  // bootstrap in app/layout.tsx) and app/globals.css defers clicks on
+  // JS-only buttons to their native surroundings. Links, the brand, the
+  // footer and the <details> menu below never needed the guard — they are
+  // native elements and answered clicks before hydration already.
+  useEffect(() => {
+    document.documentElement.classList.remove("pre-hydration");
+  }, []);
+
   // Every nav item, including Pricing, is an ordinary link in the nav list;
   // the contact page sits last so it is reachable from the header.
   const nav = config.nav ?? [];
@@ -97,6 +110,7 @@ export function SiteHeader({
           </a>
         ))}
       </nav>
+      <AccountArea />
       {/* Native <details> drawer: the Menu toggle works before hydration
           (static export), so a first-paint click still opens the menu. */}
       <details
@@ -119,6 +133,7 @@ export function SiteHeader({
               {link.label}
             </a>
           ))}
+          <AccountArea layout="list" />
         </nav>
       </details>
     </header>

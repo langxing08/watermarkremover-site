@@ -1,11 +1,11 @@
 {
- "title": "Whisk Watermark Remover — Google Labs Images, Free Tool",
- "description": "Whisk generates with Imagen 3, whose outputs carry SynthID; screenshots add visible marks. Remove marks and strip metadata free — in your browser, no sign-up.",
+ "title": "Whisk Watermark Remover — Google Labs Whisk Images, Free Tool",
+ "description": "Google Whisk generates with Imagen 3 and tags downloads with SynthID and content-credential metadata. Remove visible marks and strip metadata free — in your browser, no sign-up.",
  "h1": "Whisk watermark remover",
- "heroText": "Whisk, Google Labs' visual prompt experiment, generates with Imagen 3 — and its outputs carry [SynthID](https://deepmind.google/technologies/synthid/), the invisible watermark Google embeds in generated images. The visible marks on a Whisk image come from screenshots, previews and share cards. This page removes those and strips metadata, free, in your browser.",
+ "heroText": "This Whisk watermark remover runs in your browser: Whisk, Google Labs' visual-prompt experiment, mixes a subject, a scene and a style you drag in, analyzes them with Gemini and generates the result with Imagen 3 — so every image it hands you carries [SynthID](https://deepmind.google/technologies/synthid/), Google's invisible provenance watermark, woven into the pixels alongside any visible mark a screenshot or share card added on the way out. Erasing what you can see here means marking the overlay — auto-detect or a brush — rebuilding those pixels with an on-device inpainting model, and exporting a clean copy at original resolution with the metadata stripped. No sign-up, no upload of your file to a server.",
  "ctas": [
   {
-   "label": "Choose a photo first",
+   "label": "Drop a Whisk image in",
    "href": "#tool",
    "primary": true
   },
@@ -17,29 +17,51 @@
  ],
  "sections": [
   {
-   "id": "what-the-mark-is",
-   "title": "What is on the file",
-   "body": "As with Gemini's images, the layers differ: SynthID is embedded in the pixel data and built to survive edits — this tool does not claim to strip it. A visible stamp is overlay pixels from whatever surface saved the image, and that the on-device model rebuilds cleanly on most backgrounds."
+   "id": "what-whisk-puts-on-its-files",
+   "title": "What Whisk puts on its files",
+   "body": "Whisk is an experiment from [Google Labs](https://labs.google/), launched in December 2024, that generates with Imagen 3 — and Google documents that Imagen outputs carry SynthID, an invisible pattern embedded in the pixel data and built to survive edits, screenshots and compression. Whisk does not stamp a drawn-on logo onto the image itself the way some apps do: a mark you can actually see on a Whisk picture almost always arrived after the download, from a screenshot of the results grid, a share card, or a gallery that overlaid its own badge. Alongside the pixels, downloads from Google's image tools commonly carry content-credential metadata — C2PA-style provenance tags recording that the file was AI-generated — stored beside the image, not inside what you see."
   },
   {
-   "id": "how-to-remove-it",
-   "title": "How to clean it here",
-   "body": "1. Drop the image in.\n2. Mark the visible stamp — auto-detect or brush.\n3. Run the on-device repair and press-and-hold to compare.\n4. Export the clean copy at original resolution, metadata stripped."
+   "id": "can-the-mark-be-removed",
+   "title": "Can a Whisk watermark be removed?",
+   "body": "Split the question in two and the answer is honest on both halves. The visible mark — a screenshot overlay, a share stamp, a badge — is ordinary pixels drawn over your image, and an inpainting model can rebuild what it covers, which is exactly what the tool on this page does. SynthID is the other half: an invisible pattern detectable by Google's own detectors, designed to survive exactly the kind of edit a remover performs, and no honest browser tool claims to strip it while keeping the picture intact. This page does not pretend otherwise. What it removes is everything a viewer can see, plus the saved metadata beside the pixels — which together is the whole of what most people mean by a Whisk watermark."
+  },
+  {
+   "id": "how-this-tool-handles-it",
+   "title": "How this tool handles a Whisk image",
+   "body": "Drop the image in and auto-detect looks for overlay-like regions — a share-card stamp, a screenshot artifact, a gallery badge — or brush over exactly what you see if the mark is irregular. The repair runs on an on-device model that rebuilds the covered pixels, and press-and-hold compares before and after before you commit. Every step runs in your browser on your own device: the file is not uploaded anywhere and no sign-up is required."
+  },
+  {
+   "id": "metadata",
+   "title": "Clean the metadata beside the pixels",
+   "body": "Before the pixels are exported, the report lists what the original file carried — provenance and content-credential tags from Google's generator, saving-app EXIF from a screenshot or gallery. The clean export writes none of that back: you download your image at original resolution with the metadata stripped. You can run this on its own — mark nothing and export, if the metadata is the only thing you want gone."
   },
   {
    "id": "limits",
    "title": "What this can and cannot do",
-   "body": "Whisk images are often composites of subject, scene and style references, so textures vary — check the rebuilt area at full zoom. The SynthID layer is out of scope by design; [our SynthID page](/synthid-remover/) explains why."
+   "body": "Whisk images are composites built from your subject, scene and style references, so their textures vary more than a single-prompt generator's: rebuilds are strongest on skies, walls and simple surfaces, and a mark sitting over a face, fine text or intricate pattern deserves the brush plus a full-zoom check afterward. The invisible SynthID layer is out of scope by design — [our SynthID page](/synthid-remover/) explains what it is and why a browser tool cannot remove it honestly. And this cleans your file only: copies already re-shared or re-saved elsewhere keep their marks."
   }
  ],
  "faq": [
   {
-   "question": "Does Whisk add a visible watermark?",
-   "answer": "Whisk's own outputs carry SynthID — invisible — rather than a drawn-on stamp. Marks you can see arrived with screenshots or sharing surfaces, and those are what this tool removes."
+   "question": "Does Google Whisk add a visible watermark to its images?",
+   "answer": "No drawn-on stamp comes with a standard Whisk download — what the images carry is SynthID, Google's invisible provenance watermark embedded in the pixels by Imagen 3. A mark you can see arrived later: a screenshot of the results grid, a share card, or a gallery that overlaid a badge. Those visible overlays are exactly what this tool removes."
   },
   {
-   "question": "Is it free?",
-   "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
+   "question": "Can this Whisk watermark remover strip SynthID?",
+   "answer": "No, and no honest tool claims to. SynthID is woven into the pixel data by the generator and built to survive edits, screenshots and compression — it is detected by Google's own detectors, not visible to yours. What this page removes is the visible layer a surface added and the metadata saved beside the pixels."
+  },
+  {
+   "question": "Can it clean a Whisk image I screenshotted?",
+   "answer": "Yes — that is the common case. Auto-detect targets overlay-like regions such as a screenshot's UI remnants or a share-card stamp, and the brush lets you mark precisely what you see. The repair rebuilds the covered pixels on your device and the export keeps original resolution."
+  },
+  {
+   "question": "Does the clean export remove the metadata too?",
+   "answer": "Yes — every export is a clean copy. The report lists what the original file carried, including content-credential provenance tags and saving-app EXIF, and the export writes none of it back. You can strip metadata alone by exporting without marking anything."
+  },
+  {
+   "question": "Is my image uploaded anywhere?",
+   "answer": "No. The auto-detect, the brush, the repair and the metadata report all run in your browser on your own device — the file never leaves it, with no sign-up and no export cap. Only the optional paid cloud refine involves a server, and you never have to use it."
   }
  ]
 }

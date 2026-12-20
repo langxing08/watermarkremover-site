@@ -1,27 +1,45 @@
 #!/usr/bin/env node
-// Regenerates public/images/sample-desk-clean.png — the "Clean copy" half of
-// the home page's sample before/after (components/native/HomeSampleCompare).
+// Regenerates the two committed assets behind the home page's sample
+// before/after (components/native/HomeSampleCompare):
 //
-// It runs the site's own on-device eraser end to end, exactly as a visitor
-// does: serves the built dist/, opens the home page, presses the desk CC0
-// sample chip (which loads /samples/desk-stamped.png and paints its suggested
-// mask from lib/examples.ts, the date stamp), presses the primary button, waits
-// for the model to finish, and
-// captures the PNG the tool itself exports at full resolution. Nothing is
-// drawn, softened or substituted — if the tool cannot produce a real cleaned
-// copy, this script fails loudly and no static "after" image ships.
+//   public/samples/desk-stamped.png      the "Before" half — the CC0 desk
+//                                        photo with a date-stamp-style
+//                                        watermark drawn dead centre
+//   public/images/sample-desk-clean.png  the "After" half — the real export
+//                                        of this site's own on-device eraser
+//                                        erasing that centre watermark
+//
+// It runs the eraser end to end, exactly as a visitor does: serves the built
+// dist/, opens the home page, presses the desk CC0 sample chip (which loads
+// /samples/desk-stamped.png and paints its suggested mask from
+// lib/examples.ts — the centre watermark box), presses the primary button,
+// waits for the model to finish, and captures the PNG the tool itself exports
+// at full resolution. Nothing is drawn, softened or substituted in the
+// "after" half — if the tool cannot produce a real cleaned copy, this script
+// fails loudly and no static "after" image ships.
 //
 //   npm run build            (dist/ + dist/runtime/ engine)
 //   node scripts/generate-sample-clean.mjs
 //
-// The committed file is that capture re-encoded by this script as a JPEG
-// (quality 84, same .png name): the raw PNG capture is ~2.4 MB, its JPEG
-// ~0.3 MB, and the page shows it at 760 px wide where the two are identical.
-// The checks below run on those committed bytes.
+// Both committed files are re-encoded as JPEG quality 95 (progressive, no
+// chroma subsampling — visually lossless) under their .png names, raised from
+// the old quality 84 so the exported clean copy keeps edges and texture
+// sharp. The checks below run on those committed bytes.
+//
+// One-time migration: while the committed sample still carries the legacy
+// corner date stamp (the genuine camera stamp of the original photograph),
+// the script first rebuilds the sample itself: it takes the committed clean
+// copy — the corner stamp already erased and verified by the previous flow —
+// as the base photo, draws the centre watermark onto it with sharp (amber
+// seven-segment "06 12 '24" glyphs as pure SVG rects, no font dependency),
+// writes the new sample, and mirrors it into dist/ so the page below loads
+// the new bytes. On every later run the committed sample already carries the
+// centre stamp and this step is skipped.
 //
 // The mask used is the committed suggested mask in lib/examples.ts; this
-// script refuses to write the image unless the masked region actually changed
-// and the rest of the photo stayed as it was.
+// script refuses to run unless that mask matches the centre box it draws, and
+// refuses to write the image unless the masked region actually changed and
+// the rest of the photo stayed as it was.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -35,7 +53,22 @@ const ROOT = process.cwd();
 const DIST = join(ROOT, "dist");
 const OUT = join(ROOT, "public/images/sample-desk-clean.png");
 const BEFORE = join(ROOT, "public/samples/desk-stamped.png");
+const BEFORE_IN_DIST = join(DIST, "samples/desk-stamped.png");
 const SAMPLE_SRC = "/samples/desk-stamped.png";
+// The desk watermark: a date-stamp-style "06 12 '24" drawn dead centre of the
+// frame — hugging no edge or corner, legible but small against the photo.
+// This box is the single source of truth for where the stamp is drawn; the
+// suggested mask in lib/examples.ts must carry the same box (asserted below),
+// so the mask a visitor's sample press paints can never drift from what this
+// script draws and verifies.
+const WATERMARK = { x: 0.34, y: 0.4, w: 0.32, h: 0.2, text: "06 12 '24" };
+// Where the watermark lived before the centre rework: the genuine camera date
+// stamp in the bottom-right corner of the original photograph.
+const LEGACY_BOX = { x: 0.68, y: 0.84, w: 0.32, h: 0.16 };
+// High-quality export for both committed files: JPEG quality 95, progressive,
+// no chroma subsampling.
+const JPEG = { quality: 95, progressive: true, chromaSubsampling: "4:4:4" };
+
 // The suggested mask for the desk sample is read from lib/examples.ts — the
 // one place the tool's samples are defined — so this script can never drift
 // from what a visitor's sample press actually paints.
@@ -88,6 +121,123 @@ const fail = async (message) => {
 
 if (!existsSync(join(DIST, "index.html"))) await fail("dist/index.html missing — run npm run build first");
 if (!existsSync(join(DIST, "runtime/lama-fp32-1.0.0/manifest.json"))) await fail("dist/runtime model missing — run npm run build first");
+const near = (p, q) => Math.abs(p - q) < 0.005;
+if (!near(MASK.x, WATERMARK.x) || !near(MASK.y, WATERMARK.y) || !near(MASK.w, WATERMARK.w) || !near(MASK.h, WATERMARK.h)) {
+  await fail(
+    `lib/examples.ts desk mask (${MASK.x}, ${MASK.y}, ${MASK.w}, ${MASK.h}) does not match the centre watermark box ` +
+      `(${WATERMARK.x}, ${WATERMARK.y}, ${WATERMARK.w}, ${WATERMARK.h}) this script draws — move the mask onto the centre box`,
+  );
+}
+
+// ---- the centre watermark: seven-segment date-stamp glyphs as SVG rects ----
+// Every glyph is plain rectangles, so drawing needs no fonts anywhere. The
+// geometry is a pure function of the image size, which keeps later runs'
+// checks aligned with the stamp an earlier run drew.
+const SEVEN_SEG = {
+  0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc",
+  5: "afgcd", 6: "afgcde", 7: "abc", 8: "abcdefg", 9: "abcdfg",
+};
+const DIGIT_W = 52, DIGIT_H = 92, STROKE = 13, DIGIT_GAP = 14, WORD_GAP = 30, QUOTE_W = 12, QUOTE_H = 26;
+
+function stampGeometry(imgW, imgH) {
+  const glyphs = [];
+  let cursor = 0;
+  for (const ch of WATERMARK.text) {
+    if (ch === " ") { cursor += WORD_GAP; continue; }
+    if (ch === "'") { glyphs.push({ kind: "quote", x: cursor }); cursor += QUOTE_W + 8; continue; }
+    const segs = SEVEN_SEG[ch];
+    if (!segs) throw new Error(`watermark text character not drawable as a seven-segment digit: "${ch}"`);
+    glyphs.push({ kind: "digit", segs, x: cursor });
+    cursor += DIGIT_W + DIGIT_GAP;
+  }
+  const stampW = cursor - DIGIT_GAP;
+  const left = Math.round(imgW / 2 - stampW / 2);
+  const top = Math.round(imgH / 2 - DIGIT_H / 2);
+  const rects = [];
+  for (const glyph of glyphs) {
+    const gx = left + glyph.x;
+    if (glyph.kind === "quote") { rects.push([gx, top, QUOTE_W, QUOTE_H]); continue; }
+    const seg = {
+      a: [gx + 4, top, DIGIT_W - 8, STROKE],
+      b: [gx + DIGIT_W - STROKE, top + 4, STROKE, DIGIT_H / 2 - 8],
+      c: [gx + DIGIT_W - STROKE, top + DIGIT_H / 2 + 4, STROKE, DIGIT_H / 2 - 8],
+      d: [gx + 4, top + DIGIT_H - STROKE, DIGIT_W - 8, STROKE],
+      e: [gx, top + DIGIT_H / 2 + 4, STROKE, DIGIT_H / 2 - 8],
+      f: [gx, top + 4, STROKE, DIGIT_H / 2 - 8],
+      g: [gx + 4, top + DIGIT_H / 2 - STROKE / 2, DIGIT_W - 8, STROKE],
+    };
+    for (const s of glyph.segs) rects.push(seg[s]);
+  }
+  const els = rects.map(([x, y, rw2, rh2]) => `<rect x="${x}" y="${y}" width="${rw2}" height="${rh2}" rx="2"/>`).join("");
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${imgW}" height="${imgH}" viewBox="0 0 ${imgW} ${imgH}">` +
+    `<g fill="#141414" opacity="0.5" transform="translate(3,4)">${els}</g>` +
+    `<g fill="#ffb300">${els}</g>` +
+    `</svg>`;
+  return { svg, rects };
+}
+
+// Strong local-contrast pixels (|pixel − blur| ≥ 40 in greyscale) inside a
+// normalised box — the same measure the watermark-gone check uses, so "the
+// stamp is there" and "the stamp is gone" are decided by one definition.
+async function strokePixels(file, box) {
+  const meta = await sharp(file).metadata();
+  const g = await sharp(file).removeAlpha().greyscale().raw().toBuffer();
+  const gb = await sharp(file).removeAlpha().greyscale().blur(8).raw().toBuffer();
+  const w = meta.width;
+  const h = meta.height;
+  const bx0 = Math.max(0, Math.round(box.x * w));
+  const bx1 = Math.min(w, Math.round((box.x + box.w) * w));
+  const by0 = Math.max(0, Math.round(box.y * h));
+  const by1 = Math.min(h, Math.round((box.y + box.h) * h));
+  let n = 0;
+  for (let y = by0; y < by1; y++) {
+    for (let x = bx0; x < bx1; x++) {
+      const k = y * w + x;
+      if (Math.abs(g[k] - gb[k]) >= 40) n++;
+    }
+  }
+  return n;
+}
+
+// ---- rebuild the sample with the centre watermark (first run after the rework)
+const beforeMeta = await sharp(BEFORE).metadata();
+const centreStrokes = await strokePixels(BEFORE, WATERMARK);
+const legacyStrokes = await strokePixels(BEFORE, LEGACY_BOX);
+const sampleCentred = centreStrokes >= 1000 && legacyStrokes < 1200;
+console.log(
+  `generate-sample-clean: sample watermark check — centre stroke pixels ${centreStrokes}, legacy corner ${legacyStrokes}` +
+    (sampleCentred ? " (centre stamp in place)" : " (legacy corner-stamp sample — rebuilding with the centre watermark)"),
+);
+let baseRaw = null; // raw RGB of the pristine pre-stamp photo, when this run rebuilds the sample
+if (!sampleCentred) {
+  if (!existsSync(OUT)) await fail("the sample needs rebuilding from the committed clean copy, but public/images/sample-desk-clean.png is missing");
+  const cleanMeta = await sharp(OUT).metadata();
+  if (cleanMeta.width !== beforeMeta.width || cleanMeta.height !== beforeMeta.height) {
+    await fail(`cannot rebuild the sample: the committed clean copy is ${cleanMeta.width}x${cleanMeta.height}, the sample ${beforeMeta.width}x${beforeMeta.height}`);
+  }
+  const cleanCorner = await strokePixels(OUT, LEGACY_BOX);
+  if (cleanCorner >= 1200) {
+    await fail("the committed clean copy still shows the legacy corner stamp — regenerate it with the previous flow first, then rerun");
+  }
+  const baseBuf = await readFile(OUT);
+  const stamp = stampGeometry(beforeMeta.width, beforeMeta.height);
+  const sample = Buffer.from(
+    await sharp(baseBuf)
+      .composite([{ input: Buffer.from(stamp.svg), left: 0, top: 0 }])
+      .flatten({ background: "#ffffff" })
+      .jpeg(JPEG)
+      .toBuffer(),
+  );
+  writeFileSync(BEFORE, sample);
+  // Mirror into the built tree so the page below loads the new sample bytes
+  // (the static server sends no-store, a reload is enough).
+  if (existsSync(dirname(BEFORE_IN_DIST))) writeFileSync(BEFORE_IN_DIST, sample);
+  baseRaw = await sharp(baseBuf).removeAlpha().raw().toBuffer();
+  console.log(
+    `generate-sample-clean: sample rebuilt with the centre watermark — ${(sample.length / 1024).toFixed(0)} KiB, sha256 ${createHash("sha256").update(sample).digest("hex")}`,
+  );
+}
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -138,18 +288,20 @@ try {
   }
   if (!saved) await fail("could not capture the tool's output");
 
-  // The committed file is that capture re-encoded at JPEG quality 84 under
-  // the same .png name — the byte convention every image on this site uses —
-  // so the checks below validate the committed bytes themselves.
+  // The committed files are those bytes re-encoded at JPEG quality 95
+  // (progressive, 4:4:4) under the same .png names — the site's byte
+  // convention, at a quality that keeps the erased centre sharp — so the
+  // checks below validate the committed bytes themselves.
   const committed = Buffer.from(
-    await sharp(RAW).flatten({ background: "#ffffff" }).jpeg({ quality: 84, progressive: true, chromaSubsampling: "4:4:4" }).toBuffer(),
+    await sharp(RAW).flatten({ background: "#ffffff" }).jpeg(JPEG).toBuffer(),
   );
   writeFileSync(OUT, committed);
 
   // 4. verify the committed bytes: the tool's export must differ strongly
-  //    inside the mask, leave the rest of the photo as it was, the stamp
-  //    digits must be gone with no striped or ghosted banding in the patch,
-  //    and a second, independent JPEG decoder must read the same picture.
+  //    inside the mask, leave the rest of the photo as it was, the centre
+  //    watermark must be gone with the patch as sharp as the photo around it,
+  //    no striped or ghosted banding in the patch, and a second, independent
+  //    JPEG decoder must read the same picture.
   const a = await sharp(BEFORE).removeAlpha().raw().toBuffer();
   const b = await sharp(OUT).removeAlpha().raw().toBuffer();
   const metaA = await sharp(BEFORE).metadata();
@@ -158,13 +310,11 @@ try {
     await fail(`size mismatch: before ${metaA.width}x${metaA.height}, after ${metaB.width}x${metaB.height}`);
   }
   const { width: w, height: h } = metaA;
-  const x0 = Math.round(MASK.x * w), x1 = w;
+  const x0 = Math.round(MASK.x * w), x1 = Math.round(Math.min(1, MASK.x + MASK.w) * w);
   const y0 = Math.round(MASK.y * h), y1 = Math.round(Math.min(1, MASK.y + MASK.h) * h);
   const PAD = 72; // feather margin around the mask where edge blending may show
   let inChanged = 0, inTotal = 0, outChanged = 0, outTotal = 0, strongOut = 0, strongIn = 0;
   const rw = x1 - x0, rh = y1 - y0;
-  const lumA = new Float32Array(rw * rh);
-  const lumB = new Float32Array(rw * rh);
   const diffRow = new Float64Array(rh);
   for (let y = 0; y < h; y++) {
     const insideY = y >= y0 && y < y1;
@@ -176,14 +326,11 @@ try {
         inTotal++;
         if (diff > 10) inChanged++;
         if (diff > 25) strongIn++;
-        const k = (y - y0) * rw + (x - x0);
-        lumA[k] = 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2];
-        lumB[k] = 0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2];
         diffRow[y - y0] += 0.2126 * dR + 0.7152 * dG + 0.0722 * dB;
       } else {
         outTotal++;
         if (diff > 10) outChanged++;
-        if (diff > 25 && !(x >= x0 - PAD && x < x1 && y >= y0 - PAD && y < y1 + PAD)) strongOut++;
+        if (diff > 25 && !(x >= x0 - PAD && x < x1 + PAD && y >= y0 - PAD && y < y1 + PAD)) strongOut++;
       }
     }
   }
@@ -192,39 +339,64 @@ try {
   console.log(`generate-sample-clean: changed pixels inside mask ${(inFrac * 100).toFixed(1)}%, outside ${(outFrac * 100).toFixed(2)}%`);
   if (inFrac < 0.05) await fail("masked region barely changed — the output would not demonstrate the eraser");
   if (outFrac > 0.005) await fail("too much changed outside the mask — not the committed suggested mask's result");
-  if (strongOut > 0) await fail(`${strongOut} strongly changed pixels outside the mask region — damage outside the stamp area`);
-  if (strongIn < inTotal * 0.01) await fail("masked region changed only faintly — the fill would not be visible proof the stamp was erased");
+  if (strongOut > 0) await fail(`${strongOut} strongly changed pixels outside the mask region — damage outside the watermark area`);
+  if (strongIn < inTotal * 0.01) await fail("masked region changed only faintly — the fill would not be visible proof the watermark was erased");
 
-  // 4b. the stamp digits must be gone. A brightness band is no proof here —
-  //     the stamp sits on a white shirt, so most bright pixels in its rows
-  //     are fabric that legitimately stays bright. Text is measurable as
-  //     local contrast: the digits carry strong |pixel − local blur| strokes
-  //     (white glyphs, dark outlines). In a clean copy the strokes are gone
-  //     with the fabric rebuilt: ~10% of stroke contrast survives (natural
-  //     folds); on the striped committed file ~57% did. Fail above 25%.
-  const gA = await sharp(BEFORE).removeAlpha().greyscale().raw().toBuffer();
-  const gAb = await sharp(BEFORE).removeAlpha().greyscale().blur(8).raw().toBuffer();
-  const gB = await sharp(OUT).removeAlpha().greyscale().raw().toBuffer();
-  const gBb = await sharp(OUT).removeAlpha().greyscale().blur(8).raw().toBuffer();
-  const sx0 = Math.max(0, x0 - 40), sy0 = Math.max(0, y0 - 40);
-  const STROKE = 40, RATIO = 0.5;
-  let strokes = 0, retained = 0;
-  for (let y = sy0; y < h; y++) {
-    for (let x = sx0; x < w; x++) {
-      const k = y * w + x;
-      const cb = gA[k] - gAb[k];
-      if (Math.abs(cb) < STROKE) continue;
-      strokes++;
-      if (Math.abs(gB[k] - gBb[k]) > RATIO * Math.abs(cb)) retained++;
-    }
+  // 4b. the centre watermark's glyphs must be gone. While this run rebuilt
+  //     the sample from the pristine pre-stamp base, that base is the
+  //     reference: the stamp is exactly sample − base on the glyph pixels,
+  //     and the cleaned copy must not carry it. On steady-state runs there
+  //     is no pristine base in hand, so the glyphs are measured as local
+  //     contrast (|pixel − blur|) and most of that contrast must be gone.
+  const glyph = stampGeometry(w, h);
+  let gx0 = w, gy0 = h, gx1 = 0, gy1 = 0;
+  for (const [rx, ry, rw2, rh2] of glyph.rects) {
+    gx0 = Math.min(gx0, rx); gy0 = Math.min(gy0, ry);
+    gx1 = Math.max(gx1, rx + rw2); gy1 = Math.max(gy1, ry + rh2);
   }
-  if (strokes < 1000) await fail("could not locate stamp strokes in the before crop");
-  const keptFrac = retained / strokes;
-  console.log(
-    `generate-sample-clean: stamp strokes ${strokes}, text contrast retained ${(keptFrac * 100).toFixed(1)}%` +
-      " (clean ≈10%, striped ≈57%; fail above 25%)",
-  );
-  if (keptFrac > 0.25) await fail("the date stamp is still readable in the cleaned copy");
+  const onGlyph = (x, y) =>
+    glyph.rects.some(([rx, ry, rw2, rh2]) => x >= rx && x < rx + rw2 && y >= ry && y < ry + rh2);
+  if (baseRaw) {
+    let sigBefore = 0, sigAfter = 0, n = 0;
+    for (let y = gy0; y < gy1; y++) {
+      for (let x = gx0; x < gx1; x++) {
+        if (!onGlyph(x, y)) continue;
+        const i = (y * w + x) * 3;
+        const db = Math.max(Math.abs(a[i] - baseRaw[i]), Math.abs(a[i + 1] - baseRaw[i + 1]), Math.abs(a[i + 2] - baseRaw[i + 2]));
+        const da = Math.max(Math.abs(b[i] - baseRaw[i]), Math.abs(b[i + 1] - baseRaw[i + 1]), Math.abs(b[i + 2] - baseRaw[i + 2]));
+        sigBefore += db; sigAfter += da; n++;
+      }
+    }
+    const meanBefore = sigBefore / Math.max(1, n), meanAfter = sigAfter / Math.max(1, n);
+    console.log(
+      `generate-sample-clean: centre watermark signal ${meanBefore.toFixed(1)}, residual after erase ${meanAfter.toFixed(1)} ` +
+        `over ${n} glyph pixels (fail above ${(0.35 * meanBefore).toFixed(1)})`,
+    );
+    if (meanBefore < 40) await fail("the centre watermark is barely visible in the rebuilt sample — the stamp overlay failed");
+    if (meanAfter > 0.35 * meanBefore) await fail("the centre watermark is still readable in the cleaned copy");
+  } else {
+    const gA = await sharp(BEFORE).removeAlpha().greyscale().raw().toBuffer();
+    const gAb = await sharp(BEFORE).removeAlpha().greyscale().blur(8).raw().toBuffer();
+    const gB = await sharp(OUT).removeAlpha().greyscale().raw().toBuffer();
+    const gBb = await sharp(OUT).removeAlpha().greyscale().blur(8).raw().toBuffer();
+    let strokes = 0, retained = 0;
+    for (let y = gy0; y < gy1; y++) {
+      for (let x = gx0; x < gx1; x++) {
+        if (!onGlyph(x, y)) continue;
+        const k = y * w + x;
+        const cb = gA[k] - gAb[k];
+        if (Math.abs(cb) < 40) continue;
+        strokes++;
+        if (Math.abs(gB[k] - gBb[k]) > 0.4 * Math.abs(cb)) retained++;
+      }
+    }
+    if (strokes < 800) await fail("could not locate the centre watermark's strokes in the sample");
+    const keptFrac = retained / strokes;
+    console.log(
+      `generate-sample-clean: watermark glyph strokes ${strokes}, contrast retained ${(keptFrac * 100).toFixed(1)}% (fail above 40%)`,
+    );
+    if (keptFrac > 0.4) await fail("the centre watermark is still readable in the cleaned copy");
+  }
 
   // 4c. no striped / ghosted banding: the |before − after| row profile inside
   //     the patch must carry no periodic component (a tensor row-stride or
@@ -254,8 +426,57 @@ try {
   console.log(`generate-sample-clean: patch banding check — max |autocorr| ${maxAC.toFixed(2)} at lag ${maxLag}`);
   if (maxAC > 0.5) await fail("striped/ghosted banding in the patch — tensor layout still wrong");
 
+  // 4c+. sharpness: the erased centre must not be softer than the photo it
+  //      replaced. Compare mean gradient energy in the patch (inset past the
+  //      feathered mask edge) with the untouched ring of photo around it —
+  //      and, on a rebuilding run where the pre-stamp base is in hand, with
+  //      the very region the watermark was drawn over.
+  const lumOf = (rgb) => {
+    const L = new Float32Array(w * h);
+    for (let p = 0; p < w * h; p++) L[p] = 0.2126 * rgb[p * 3] + 0.7152 * rgb[p * 3 + 1] + 0.0722 * rgb[p * 3 + 2];
+    return L;
+  };
+  const gradMean = (L, bx0, by0, bx1, by1) => {
+    let s = 0, n = 0;
+    for (let y = Math.max(1, by0); y < Math.min(h - 1, by1); y++) {
+      for (let x = Math.max(1, bx0); x < Math.min(w - 1, bx1); x++) {
+        const k = y * w + x;
+        s += Math.abs(L[k + 1] - L[k - 1]) + Math.abs(L[k + w] - L[k - w]);
+        n++;
+      }
+    }
+    return s / Math.max(1, n);
+  };
+  const LB = lumOf(b);
+  const patchE = gradMean(LB, x0 + 8, y0 + 8, x1 - 8, y1 - 8);
+  const RING = 64;
+  const ox0 = Math.max(1, x0 - RING), oy0 = Math.max(1, y0 - RING);
+  const ox1 = Math.min(w - 1, x1 + RING), oy1 = Math.min(h - 1, y1 + RING);
+  const px0 = Math.max(1, x0), py0 = Math.max(1, y0), px1 = Math.min(w - 1, x1), py1 = Math.min(h - 1, y1);
+  let ringS = 0, ringN = 0;
+  for (let y = oy0; y < oy1; y++) {
+    const inPatchRows = y >= py0 && y < py1;
+    for (let x = ox0; x < ox1; x++) {
+      if (inPatchRows && x >= px0 && x < px1) continue;
+      const k = y * w + x;
+      ringS += Math.abs(LB[k + 1] - LB[k - 1]) + Math.abs(LB[k + w] - LB[k - w]);
+      ringN++;
+    }
+  }
+  const sharpRing = patchE / Math.max(1e-6, ringS / Math.max(1, ringN));
+  console.log(`generate-sample-clean: patch sharpness ${(sharpRing * 100).toFixed(0)}% of the surrounding photo (fail below 40%)`);
+  if (sharpRing < 0.4) await fail("the erased centre region is blurrier than the photo around it — sharpness check failed");
+  if (baseRaw) {
+    const baseE = gradMean(lumOf(baseRaw), x0 + 8, y0 + 8, x1 - 8, y1 - 8);
+    const sharpBase = patchE / Math.max(1e-6, baseE);
+    console.log(`generate-sample-clean: patch sharpness ${(sharpBase * 100).toFixed(0)}% of the pre-stamp region it replaced (fail below 40%)`);
+    if (sharpBase < 0.4) await fail("the erased centre region is blurrier than the original photo it replaced — sharpness check failed");
+  }
+
   // 4d. a second, independent decoder (jpeg-js, pure JS) must read the same
   //     picture sharp/libvips reads — no encoding damage, no truncation.
+  //     Quality 95 lets two independent IDCTs drift a hair further apart than
+  //     84 did; real damage still trips this by orders of magnitude.
   const jd = jpegJs.decode(committed, { useTArray: true, maxMemoryUsageInMB: 1024 });
   if (jd.width !== w || jd.height !== h) await fail(`second decoder read ${jd.width}x${jd.height}, expected ${w}x${h}`);
   let maxD = 0, sumD = 0, overD = 0;
@@ -269,7 +490,7 @@ try {
     }
   }
   console.log(`generate-sample-clean: second decoder (jpeg-js) — max channel diff ${maxD}, mean ${(sumD / (npx * 3)).toFixed(3)}, pixels over 3: ${overD}`);
-  if (maxD > 4 || overD > 0) await fail("second decoder disagrees with the first — encoding damage or truncated file");
+  if (maxD > 6 || overD > npx * 0.001) await fail("second decoder disagrees with the first — encoding damage or truncated file");
 
   const sha = createHash("sha256").update(committed).digest("hex");
   console.log(`generate-sample-clean: committed ${OUT} ${(committed.length / 1024).toFixed(0)} KiB, sha256 ${sha}`);
@@ -277,4 +498,5 @@ try {
   await browser.close();
   server.close();
 }
-console.log(`generate-sample-clean: wrote ${OUT} — the site's own eraser output at full resolution`);
+console.log(`generate-sample-clean: wrote ${OUT} — the site's own eraser output at full resolution, JPEG q95 (4:4:4)`);
+console.log("generate-sample-clean: the clean copy's AVIF/WebP derivatives and lib/image-manifest.json are rebuilt from these bytes by the next prebuild (scripts/optimize-images.mjs)");

@@ -1,9 +1,19 @@
+"use client";
+
 // Home — hero + the one tool card, then the approved copy's sections in its
 // array order. The card is the page's #tool anchor and the eraser is its one
 // job, one upload box (owner call 2026-12: the metadata check lives on its
 // own page /remove-metadata-from-photo/, reached from the quiet entry line
 // under the card and from the eraser's cleared-copy hand-off).
+//
+// Client component so the hero title and the use-case cards can carry real
+// click behavior: Clarity's recording (2026-12) shows a visitor clicking the
+// title — which reads as clickable — and leaving when nothing happened.
+// Clickable-looking home elements now smooth-scroll to the #tool card; pure
+// display elements carry no clickable styling.
 
+import { useCallback } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import HomeToolCard from "./HomeToolCard";
 import HomeSampleCompare from "./HomeSampleCompare";
@@ -15,11 +25,24 @@ import type { NativeRouteProps } from "./registry";
 
 // Card images align positionally with the use-cases items in content/home.json:
 // each card's photo, lead (figcaption), title and body must tell the same story.
-const caseMedia: ({ src: string; alt: string; caption: string } | null)[] = [
+const caseMedia: ({ src: string; alt: string; caption: ReactNode } | null)[] = [
   { src: "/images/gallery-desk.png", alt: "Two photographers looking at the back of a camera in a dark studio", caption: "Photos you took yourself: the camera's own date stamp is often the only mark on them." },
   { src: "/images/use-case-photo.png", alt: "Camera bodies and lenses on a studio table under softboxes", caption: "Product shots are made on clean sets like this, so a cleared tag rebuilds without a trace." },
   { src: "/images/gallery-ai-tag.png", alt: "A hand-coloured vintage street photograph carrying a small round synthetic AI badge in its bottom-left corner", caption: "AI images carry their maker's tag in a corner like this — if the picture is yours, one brush over it clears the frame." },
-  { src: "/images/gallery-print-shop.png", alt: "A large-format printer running a wide print in a print production hall", caption: "A large print or a client handoff needs every pixel, so clear the mark before the file leaves your desk." },
+  {
+    src: "/images/gallery-print-shop.png",
+    alt: "An HP Latex large-format printer running in a print production hall",
+    caption: (
+      <>
+        A large print or a client handoff needs every pixel, so clear the mark
+        before the file leaves your desk. Photo:{" "}
+        <a href="https://commons.wikimedia.org/wiki/User:Smokeonthewater">Smokeonthewater</a>{" "}
+        on{" "}
+        <a href="https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg">Wikimedia Commons</a>,
+        CC BY-SA 4.0.
+      </>
+    ),
+  },
 ];
 
 export default function HomePage({ route, content, config }: NativeRouteProps) {
@@ -31,6 +54,46 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
   const heroLead = cut > 0 ? heroText.slice(0, cut + 1) : heroText;
   const heroRest = cut > 0 ? heroText.slice(cut + 2) : "";
   const examples = eraseExamples(t);
+  // One behavior for every clickable-looking home element (Clarity dead-click,
+  // 2026-12: the title read as clickable but did nothing, and the visitor
+  // left): a click smooth-scrolls to the tool card (#tool), desktop and mobile
+  // alike. A click on a real link or control inside a card (photo credits,
+  // guide links) keeps its own navigation and never triggers the scroll.
+  const scrollToTool = useCallback(() => {
+    document.getElementById("tool")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  const onTitleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLHeadingElement>) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      scrollToTool();
+    },
+    [scrollToTool],
+  );
+  const onCardClick = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if ((event.target as HTMLElement).closest("a, button, summary, input, label")) return;
+      scrollToTool();
+    },
+    [scrollToTool],
+  );
+  // Keyboard twin of the card click: Enter or Space on the focused card
+  // scrolls to the tool, exactly like the title. A key press aimed at a real
+  // control inside the card (a credit link) keeps its own behavior.
+  const onCardKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if ((event.target as HTMLElement).closest("a, button, summary, input, label")) return;
+      event.preventDefault();
+      scrollToTool();
+    },
+    [scrollToTool],
+  );
+  // Restored hero polish (12-07): the free trust line and the approved CTA
+  // pair sit under the lede; the hero keeps its stacked top/bottom order.
+  const freeLine = (content as { freeLine?: string }).freeLine ?? "";
+  const ctas =
+    (content as { ctas?: { label: string; href: string; primary?: boolean }[] }).ctas ?? [];
 
   return (
     <div className="page">
@@ -38,8 +101,37 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
       <main id="main">
         <section className="stage">
           <div className="hero">
-            <h1>{content.h1}</h1>
+            {/* The title reads as clickable (Clarity dead-click, 2026-12):
+                it now really acts — click, Enter or Space smooth-scroll to
+                the tool card below (#tool). */}
+            <h1
+              className="hero-title-action"
+              tabIndex={0}
+              onClick={scrollToTool}
+              onKeyDown={onTitleKeyDown}
+            >
+              {content.h1}
+            </h1>
             {heroLead && <Md text={heroLead} className="lede" />}
+            {freeLine && (
+              <p className="free-line">
+                <span className="stroke" aria-hidden="true" />
+                {freeLine}
+              </p>
+            )}
+            {ctas.length > 0 && (
+              <div className="cta-row">
+                {ctas.map((c) => (
+                  <a
+                    key={c.href}
+                    className={c.primary ? "btn-primary primary" : "btn-outline"}
+                    href={c.href}
+                  >
+                    {c.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
           <HomeToolCard strings={t} examples={examples} />
           <p className="meta-entry">
@@ -79,24 +171,17 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
                 </div>
                 <div className="cases">
                   {s.items?.map((it, i) => (
-                    <div className="case" key={it.title ?? i}>
+                    <div
+                      className="case case-action"
+                      key={it.title ?? i}
+                      tabIndex={0}
+                      onClick={onCardClick}
+                      onKeyDown={onCardKeyDown}
+                    >
                       {caseMedia[i] ? (
                         <figure className="case-media">
                           <img src={caseMedia[i]!.src} alt={caseMedia[i]!.alt} loading="lazy" />
-                          <figcaption>
-                            {caseMedia[i]!.caption}
-                            {i === 3 && (
-                              <span className="photo-credit">
-                                Photo:{" "}
-                                <a href="https://commons.wikimedia.org/wiki/File:HP_Latex_3800_Jumbo_Printer.jpg">
-                                  Smokeonthewater / Wikimedia Commons
-                                </a>
-                                ,{" "}
-                                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-                                , cropped and downscaled for this page.
-                              </span>
-                            )}
-                          </figcaption>
+                          <figcaption>{caseMedia[i]!.caption}</figcaption>
                         </figure>
                       ) : (
                         /* no photo for this card: one inline single-stroke icon

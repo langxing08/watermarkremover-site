@@ -6,7 +6,7 @@ import { fmt, bytesShort } from "./fmt";
 // a clean copy with those segments stripped bit-exactly (JPEG/PNG/WebP
 // segment surgery — the picture bytes are untouched). Nothing uploads.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { takeMetadataHandoff } from "../../lib/handoff";
@@ -581,6 +581,10 @@ export default function MetadataReport({
   const [statusBad, setStatusBad] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  // The empty dropzone is a <label> for the file input at the card's foot:
+  // one native picker path serves a click anywhere in the box (the erase
+  // card's pattern), so the box's pointer cursor is honest.
+  const pickerId = useId();
   // The file this pane last adopted or pushed up (see the erase pane).
   const lastFileRef = useRef<File | null>(null);
 
@@ -804,7 +808,8 @@ export default function MetadataReport({
       {!quietStrip && (
         <>
       {phase === "empty" && !hosted && (
-        <div
+        <label
+          htmlFor={pickerId}
           className={"dropzone small" + (dragOver ? " dragover" : "")}
           onDragOver={(e) => {
             e.preventDefault();
@@ -824,7 +829,7 @@ export default function MetadataReport({
             The report lists every row the file carries: camera and lens, capture date, GPS
             coordinates, XMP tags and any C2PA software traces.
           </p>
-        </div>
+        </label>
       )}
       {phase === "ready" && pendingFile && (
         <div className="editor">
@@ -967,6 +972,7 @@ export default function MetadataReport({
       )}
       <input
         ref={fileRef}
+        id={pickerId}
         className="sr-file" aria-label={t.choosePhoto}
         type="file"
         accept={ACCEPT}
