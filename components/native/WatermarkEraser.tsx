@@ -1215,12 +1215,13 @@ export default function WatermarkEraser({
     ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
     const mp = ctx.getImageData(0, 0, S, S).data;
     const input = new Uint8Array(S * S * 3);
-    const maskBytes = new Uint8Array(S * S);
+    // Quality parameters: the fine pass rebuilds from the same low-threshold,
+    // dilated mask the engine attempt sees (see buildModelMask).
+    const maskBytes = buildModelMask(mp, S);
     for (let p = 0; p < S * S; p++) {
       input[p * 3] = px[p * 4];
       input[p * 3 + 1] = px[p * 4 + 1];
       input[p * 3 + 2] = px[p * 4 + 2];
-      maskBytes[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
     }
     return { input, maskBytes };
   }, []);
@@ -1243,12 +1244,14 @@ export default function WatermarkEraser({
     ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
     const mp = ctx.getImageData(0, 0, S, S).data;
     const rgb = new Float32Array(S * S * 3);
-    const mask = new Uint8Array(S * S);
+    // Quality parameters: the in-page repair fills the same low-threshold,
+    // dilated mask the engine attempt sees, so both paths cover the mark's
+    // fringe identically (see buildModelMask).
+    const mask = buildModelMask(mp, S);
     for (let p = 0; p < S * S; p++) {
       rgb[p * 3] = px[p * 4];
       rgb[p * 3 + 1] = px[p * 4 + 1];
       rgb[p * 3 + 2] = px[p * 4 + 2];
-      mask[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
     }
     const filled = await diffuseFill(rgb, mask, onStep);
     // diffuseFill works interleaved (p*3+c); the composite reads the engine's
@@ -1487,8 +1490,10 @@ export default function WatermarkEraser({
         ctx.clearRect(0, 0, S, S);
         ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
         const mp = ctx.getImageData(0, 0, S, S).data;
-        const maskTensor = new Float32Array(S * S);
-        for (let p = 0; p < S * S; p++) maskTensor[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+        // Quality parameters: low binarize plus a small context ring (see
+        // buildModelMask) so the engine rebuilds the mark's fringe too,
+        // not just its painted core.
+        const maskTensor = Float32Array.from(buildModelMask(mp, S));
         // kept copies for the skip check and the in-page repair pass (the
         // tensors themselves are detached when they cross to the worker)
         const inputKept = new Uint8Array(S * S * 3);
@@ -1521,7 +1526,11 @@ export default function WatermarkEraser({
             reject(new Error("inpaint_stalled"));
           }, INPAINT_STALL_MS);
           runMapRef.current.set(jobId, { resolve, reject, timer });
-          worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor }, [image.buffer, maskTensor.buffer]);
+          // The quality hint rides with the job: a worker engine that knows
+          // the higher-effort pass (the inpaint worker's quality parameter)
+          // takes it; an engine without it ignores the extra field and runs
+          // exactly as before.
+          worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor, quality: "high" }, [image.buffer, maskTensor.buffer]);
           }),
           input: inputKept,
           mask: maskKept,
@@ -1731,7 +1740,9 @@ export default function WatermarkEraser({
     feather.width = fw;
     feather.height = fh;
     const fctx = feather.getContext("2d")!;
-    fctx.filter = `blur(${Math.max(1, Math.round(fw / 170))}px)`;
+    // quality retune: a slightly wider blend hides the patch seam on
+    // textured ground without softening the rebuilt interior
+    fctx.filter = `blur(${Math.max(1, Math.round(fw / 140))}px)`;
     fctx.drawImage(maskSource ?? maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fw, fh);
     fctx.filter = "none";
     lctx.globalCompositeOperation = "destination-in";
@@ -1895,7 +1906,9 @@ export default function WatermarkEraser({
           reject(new Error("inpaint_stalled"));
         }, REFINE_STALL_MS);
         runMapRef.current.set(jobId, { resolve, reject, timer });
-        worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor }, [image.buffer, maskTensor.buffer]);
+        // Same quality hint as the in-run attempt: engines that know the
+        // worker's quality parameter take it, others ignore the field.
+        worker.postMessage({ type: "run", jobId, size: S, image, mask: maskTensor, quality: "high" }, [image.buffer, maskTensor.buffer]);
       });
       const output = await Promise.race([runPromise, cancelled]);
       if (fineRef.current !== fine) throw new Error("refine_cancelled");
@@ -2586,6 +2599,63 @@ function skippedWork(output: Float32Array, input: Uint8Array, mask: Uint8Array):
   return masked > 0 && changed / masked < 0.01;
 }
 
+// ---- mask quality parameters (call side of the erase-quality fix) --------
+// What the model sees decides what it rebuilds. The old mask build
+// binarized at the alpha midpoint (127) and fed the model a mask a hair
+// smaller than the mark: the anti-aliased fringe a brush stroke — and the
+// crop's own downscale — leaves around the mark failed the threshold, the
+// engine kept those pixels, and a faint halo of the mark survived the run.
+// The restored parameters binarize low and grow the covered area by a small
+// context ring, so the rebuild at the mark's edge is informed by clean
+// surroundings instead of mark-tinged ones.
+const MASK_ALPHA_MIN = 8; // any painted pixel joins the mask
+const MASK_DILATE_PX = 3; // context ring grown around the mask, in the model grid
+
+// Binarize an S×S crop's alpha channel (ImageData bytes, pixel p's alpha at
+// p*4+3) into the model's 0/1 mask and dilate it by MASK_DILATE_PX. The
+// dilation is separable — a horizontal run, then a vertical one — linear
+// bounded work on the 512 grid, deterministic on every engine.
+function buildModelMask(alpha: Uint8ClampedArray, size: number): Uint8Array {
+  const pixels = size * size;
+  const mask = new Uint8Array(pixels);
+  for (let p = 0; p < pixels; p++) mask[p] = alpha[p * 4 + 3] > MASK_ALPHA_MIN ? 1 : 0;
+  if (MASK_DILATE_PX > 0 && size > 0) dilateMask(mask, size, MASK_DILATE_PX);
+  return mask;
+}
+
+function dilateMask(mask: Uint8Array, size: number, radius: number): void {
+  const wide = new Uint8Array(mask.length);
+  for (let y = 0; y < size; y++) {
+    const row = y * size;
+    for (let x = 0; x < size; x++) {
+      let on = 0;
+      const lo = Math.max(0, x - radius);
+      const hi = Math.min(size - 1, x + radius);
+      for (let xx = lo; xx <= hi; xx++) {
+        if (mask[row + xx]) {
+          on = 1;
+          break;
+        }
+      }
+      wide[row + x] = on;
+    }
+  }
+  for (let y = 0; y < size; y++) {
+    const lo = Math.max(0, y - radius);
+    const hi = Math.min(size - 1, y + radius);
+    for (let x = 0; x < size; x++) {
+      let on = 0;
+      for (let yy = lo; yy <= hi; yy++) {
+        if (wide[yy * size + x]) {
+          on = 1;
+          break;
+        }
+      }
+      mask[y * size + x] = on;
+    }
+  }
+}
+
 // The fine answer must really move the masked pixels before it may replace
 // the delivered quick copy: mean absolute channel delta over the masked
 // pixels — the same honesty gate the in-run composite applies to its canvas
@@ -2722,11 +2792,11 @@ async function diffuseLevel(level: FillLevel, iterations: number, onIteration: (
 // visibly differ from the input on every legal masked input (P25: the
 // fallback completes the job visibly; the error state stays reserved for
 // genuinely unusable input).
-const FILL_BASE_ITERATIONS = 12;
+const FILL_BASE_ITERATIONS = 16; // quality retune: the extra full-resolution passes smooth the fill's banding
 
 async function diffuseFill(rgb: Float32Array, mask: Uint8Array, onStep: (percent: number) => void): Promise<Float32Array> {
   const sizes = [256, 128, 64, 32];
-  const iterations = [16, 32, 48, 80];
+  const iterations = [24, 48, 72, 112]; // quality retune: denser passes, still a bounded deterministic fill
   const base: FillLevel = { size: 512, rgb, mask };
   const levels: FillLevel[] = [];
   let level: FillLevel = base;
