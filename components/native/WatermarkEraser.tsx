@@ -117,6 +117,11 @@ const START_OVER_ARMED_LABEL = "Tap Start over again";
 const START_OVER_ARM_MS = 6_000;
 const START_OVER_DONE_NOTE = "Cleared — choose a photo to begin again.";
 const START_OVER_NOTHING_NOTE = "Nothing to start over yet — no photo or edits to clear.";
+// Working-phase press chrome (2026-12-19 patrol): during a run the primary
+// starts no second job, but it never answers a press with silence either —
+// the status line says the run is live and where to watch it.
+const WORKING_PRESS_NOTE =
+  "Already working on your photo — one run at a time; the progress panel tracks every stage.";
 
 const S = 512; // model input size
 const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
@@ -1412,6 +1417,10 @@ export default function WatermarkEraser({
       maskCtx.clearRect(0, 0, w, h);
       setHasMask(false);
       setUndoCount(0);
+      // the done phase's own status (or the quiet provider line) takes over
+      // here, so a working-phase press acknowledgement never leaks onto the
+      // finished result
+      setStatus(null);
       setProgress({ label: fmt(t.stageDone, seconds), percent: 100, stage: "done" });
       setResult({
         url: URL.createObjectURL(cleanBlob),
@@ -2029,7 +2038,16 @@ export default function WatermarkEraser({
       fileInputRef.current?.click();
       return;
     }
-    if (phase === "working") return;
+    if (phase === "working") {
+      // Every press answers (2026-12-19 dead-click patrol): a press during
+      // the run neither starts a second job nor dies silently — the status
+      // line acknowledges it and points at the live progress panel. The
+      // button itself is never disabled; the one run continues to its
+      // result.
+      setStatus(WORKING_PRESS_NOTE);
+      setStatusBad(false);
+      return;
+    }
     if (phase === "done") {
       // Start over never wipes silently (2026-12-18): with genuinely nothing
       // to reset the press just says so; otherwise the first press arms —
