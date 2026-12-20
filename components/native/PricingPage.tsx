@@ -52,10 +52,16 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
     cta?: Cta;
     ctaClass?: string;
     soon?: boolean;
+    paywallOffer?: string;
   }) {
     const cta = props.cta;
     return (
-      <article className={props.popular ? "plan popular" : "plan"}>
+      <article
+        className={props.popular ? "plan popular" : "plan"}
+        data-shipsite-paywall={props.paywallOffer ? "" : undefined}
+        data-shipsite-moment={props.paywallOffer ? "page" : undefined}
+        data-shipsite-offer={props.paywallOffer}
+      >
         {props.popular ? <span className="plan-flag">{t.planPopular}</span> : null}
         <h3 className="plan-title">
           <span className="plan-name">{props.name}</span>
@@ -73,6 +79,9 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
             className={props.ctaClass ?? "btn-primary"}
             href={cta.href}
             data-shipsite-checkout={cta.product ? "" : undefined}
+            data-shipsite-cta={cta.product ? "" : undefined}
+            data-shipsite-moment={props.paywallOffer ? "page" : undefined}
+            data-shipsite-offer={props.paywallOffer}
             data-product={cta.product}
           >
             {cta.label}
@@ -103,6 +112,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         big="$6"
         popular
         body={itemBody("Pro")}
+        paywallOffer="pro"
         cta={{ label: "Get Pro", href: "/api/pay/checkout?plan=pro", product: "pro" }}
       />
       <PlanCard
@@ -110,6 +120,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         big="$29"
         unit={t.perMonth}
         body={itemBody("Studio")}
+        paywallOffer="studio"
         cta={{ label: "Get Studio", href: "/api/pay/checkout?plan=studio", product: "studio" }}
       />
     </div>
@@ -128,6 +139,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro yearly")}
+        paywallOffer="pro-annual"
         cta={{ label: "Get Pro yearly", href: "/api/pay/checkout?plan=pro-annual", product: "pro-annual" }}
       />
       <PlanCard
@@ -140,6 +152,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Studio yearly")}
+        paywallOffer="studio-annual"
         cta={{ label: "Get Studio yearly", href: "/api/pay/checkout?plan=studio-annual", product: "studio-annual" }}
       />
     </div>

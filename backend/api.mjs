@@ -1,15 +1,13 @@
 // The site's API routes, served by worker.mjs for every /api/* request.
 //
-// The site launches free-first: the free erase tool and metadata report run
-// on the visitor's device and need no account, so the sign-in, checkout and
-// cloud-refine routes from the paid era are removed until the owner connects
-// them. Removing them also removes the last places where this Worker answered
-// with a redirect whose target was computed at request time (the Google
-// sign-in start, the payment provider's checkout and portal URLs) — this
-// site's rule is that a redirect goes to a literal, same-site path, and a
-// possible-open-redirect scan flags the computed form even when it is
-// unreachable. What stays: the contact form and product analytics, both
-// stored in D1 (binding DB). Nothing here talks to ShipSite.
+// The owner confirmed sign-in and payments (2026-12-20, "同意开通登录和收款"),
+// so the auth routes (backend/auth.mjs, whose Google start/callback answers
+// only literal same-site relative redirects and the not-connected 409 while
+// the owner's client is not saved) and the payment routes (backend/pay.mjs,
+// whose checkout answers only the payment provider's own hosted URL through
+// the platform's checkoutHandoff wrapper) are served beside the contact form
+// and product analytics, all stored in D1 (binding DB). Nothing here talks
+// to ShipSite.
 
 import { ensureEventsTable, json, randomHex, rateLimit, visitorKey } from "./util.mjs";
 import { handleAuthRequest } from "./auth.mjs";
@@ -64,15 +62,12 @@ function dbMissing() {
 export async function handleApiRequest(request, env, url) {
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   try {
+    if (path.startsWith("/api/auth/")) return await handleAuthRequest(request, env, path);
+    if (path.startsWith("/api/pay/")) return await handlePayRequest(request, env, path);
     switch (path) {
       case "/api/_site/contact": return await contactRoute(request, env);
       case "/api/_site/events": return await eventsRoute(request, env);
-      default:
-        if (path === "/api/auth/config" || path === "/api/auth/me" || path === "/api/auth/logout" || path.startsWith("/api/auth/google/")) {
-          return await handleAuthRequest(request, env, path);
-        }
-        if (path.startsWith("/api/pay/")) return await handlePayRequest(request, env, path);
-        return failureJson("not-found", { status: 404, error: "not_found", detail: `no route for ${path}` });
+      default: return failureJson("not-found", { status: 404, error: "not_found", detail: `no route for ${path}` });
     }
   } catch (error) {
     console.error(`api_error:${path}: ${error?.stack ?? error}`);

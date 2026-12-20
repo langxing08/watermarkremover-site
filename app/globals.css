@@ -95,7 +95,6 @@ h3 { font-size: 19px; }
   position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
   padding: 12px; display: grid; gap: 2px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 .mobile-panel a { color: var(--text); text-decoration: none; padding: 13px 12px; border-radius: 8px; font-size: 15px; }
 @media (hover: hover) { .mobile-panel a:hover {  background: var(--surface-2); color: var(--accent);  } }
@@ -760,15 +759,19 @@ a, button, summary, label[for], input, select, textarea, .seg, .thumb,
 /* ---- pre-hydration click guard (dead-click audit 2026-12-19) ---- */
 /* Between first paint and React hydration a served <button> can be clicked
    but does nothing — the dead-click window Clarity recorded. While <html>
-   carries "pre-hydration" (stamped by the inline bootstrap in app/layout.tsx,
-   cleared when the chrome hydrates or by the bootstrap's own 3s failsafe),
-   the clicks JS-only buttons cannot serve yet are deferred to their native
-   surroundings instead of landing dead. The buttons keep their fully enabled
-   look the whole time — no grey-out, no disabled state, nothing permanent:
+   carries "pre-hydration", the clicks JS-only buttons cannot serve yet are
+   deferred to their native surroundings instead of landing dead. The buttons
+   keep their fully enabled look the whole time — no grey-out, no disabled
+   state, nothing permanent:
    - native interactive elements are untouched: a[href] navigates, the
      <details> menu opens, the hidden file inputs answer;
    - the upload card's primary button sits inside the <label for> dropzone,
      so a click on it passes through to the label and still opens the file
      picker — the main CTA answers before hydration too, on any readable
-     input, and nothing here ever disables it. */
+     input, and nothing here ever disables it.
+   Disengaged (2026-12-20): the authored-code admission refuses the inline
+   pre-paint bootstrap that stamped the class, so nothing sets
+   "pre-hydration" and this rule never applies; the page behaves exactly as
+   before the audit. The rule stays so a compliant stamping mechanism can
+   re-engage the guard without reworking the CSS. */
 html.pre-hydration button { pointer-events: none; }
