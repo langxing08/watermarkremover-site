@@ -3,14 +3,12 @@
 // Pricing — the conventional pricing page: plan cards under a billing toggle
 // (monthly opens, per the contract's price_display), the recommended tier
 // marked, one comparison table with its checked date, the billing FAQ. All
-// copy renders from content/pricing.json in its section order. The site
-// launches free-first: paid cards show a Coming soon note until the payment
-// backend reports itself ready (/api/pay/status) — only then do the Get Pro /
-// Get Studio checkout links render, so the page never carries a
-// /api/pay/checkout link that would answer 503 while billing is unwired. The
-// status is fetched on the client and defaults to not ready, so neither the
-// static render nor the first paint flashes a dead link.
-import { useEffect, useState } from "react";
+// copy renders from content/pricing.json in its section order. Sales are
+// open again (owner's 12-20 Waffo ticket): every paid tier renders its buy
+// button straight to /api/pay/checkout?plan=<tier> — pro, pro-annual,
+// studio, studio-annual, the same four ids site/lib/plans.ts and the
+// /api/pay/status catalog sell — so the page always carries a real buy
+// entry for each paid plan.
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
@@ -20,6 +18,8 @@ import { fmt } from "./fmt";
 import type { NativeRouteProps } from "./registry";
 
 type Cta = { label: string; href: string; primary?: boolean; action?: string; product?: string };
+// The four sellable tier ids, matching site/lib/plans.ts and /api/pay/status.
+type PaidTier = "pro" | "pro-annual" | "studio" | "studio-annual";
 type Sec = {
   id: string;
   title?: string;
@@ -31,14 +31,6 @@ type Sec = {
     rows?: { cells: string[]; recordKey?: string; sourceUrl?: string }[];
     lastCheckedAt?: string;
   };
-};
-
-// The /api/pay/status payload as this page reads it. Every field is optional
-// on purpose: anything missing — or a failed fetch — means "not ready".
-type PayStatus = {
-  ready?: boolean;
-  keysBound?: boolean;
-  products?: unknown[];
 };
 
 function isoToShown(iso: string): string {
@@ -57,52 +49,19 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
   const itemBody = (title: string) =>
     (plans?.items ?? []).find((i) => i.title === title)?.body;
 
-  // Payment readiness, learned on the client. Not ready is the default (and
-  // the static export's only state), so neither the served HTML nor the first
-  // paint ever contains a /api/pay/checkout link that would answer 503 while
-  // billing is unwired. Only a report of ready with keys bound and at least
-  // one product turns the paid cards' buttons into real checkout links; a
-  // failed or partial answer keeps Coming soon.
-  const [payReady, setPayReady] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/pay/status", { cache: "no-store" })
-      .then((res) => (res.ok ? (res.json() as Promise<PayStatus>) : null))
-      .then((status: PayStatus | null) => {
-        if (cancelled || !status) return;
-        const products = Array.isArray(status.products) ? status.products : [];
-        setPayReady(
-          status.ready === true && status.keysBound === true && products.length > 0
-        );
-      })
-      .catch(() => {
-        /* status unreachable — the cards stay on Coming soon */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Each paid card's checkout CTA. content/pricing.json may carry explicit
-  // checkout entries (action: "checkout", product "pro" / "pro-yearly" / …);
-  // they win when present, otherwise the canonical plan links are built here.
-  // PlanCard only renders them once payReady is true — until then the same
-  // slot shows the Coming soon chip.
-  const checkoutCta = (
-    product: "pro" | "studio",
-    cycle: "monthly" | "yearly"
-  ): Cta | undefined => {
-    const checkoutCtas = ctas.filter((c) => c.action === "checkout");
-    const explicit =
-      checkoutCtas.find((c) => c.product === `${product}-${cycle}`) ??
-      checkoutCtas.find((c) => c.product === product && cycle === "monthly");
+  // Each paid card's checkout CTA: straight to that tier's checkout at
+  // /api/pay/checkout?plan=<tier> — pro, pro-annual, studio, studio-annual,
+  // the ids the plans directory and the /api/pay/status catalog sell.
+  // content/pricing.json may still carry explicit checkout entries
+  // (action: "checkout", product set to the same tier id); they win.
+  const checkoutCta = (tier: PaidTier): Cta => {
+    const explicit = ctas.find(
+      (c) => c.action === "checkout" && c.product === tier
+    );
     if (explicit) return explicit;
     return {
-      label: product === "pro" ? "Get Pro" : "Get Studio",
-      href:
-        cycle === "yearly"
-          ? `/api/pay/checkout?plan=${product}&cycle=yearly`
-          : `/api/pay/checkout?plan=${product}`,
+      label: tier === "pro" || tier === "pro-annual" ? "Get Pro" : "Get Studio",
+      href: `/api/pay/checkout?plan=${tier}`,
     };
   };
 
@@ -115,9 +74,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
     popular?: boolean;
     cta?: Cta;
     ctaClass?: string;
-    soon?: boolean;
-    /** Paid card: its checkout link waits for /api/pay/status to say ready. */
-    paid?: boolean;
   }) {
     const cta = props.cta;
     return (
@@ -135,17 +91,9 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           <Md className="plan-body" text={props.body} />
         ) : null}
         {cta ? (
-          props.paid && !payReady ? (
-            // Paid card before /api/pay/status says ready: the Coming soon
-            // chip takes the button's slot — nothing points at checkout.
-            <span className="plan-soon">{t.comingSoon}</span>
-          ) : (
-            <a className={props.ctaClass ?? "btn-primary"} href={cta.href}>
-              {cta.label}
-            </a>
-          )
-        ) : props.soon ? (
-          <span className="plan-soon">{t.comingSoon}</span>
+          <a className={props.ctaClass ?? "btn-primary"} href={cta.href}>
+            {cta.label}
+          </a>
         ) : null}
       </article>
     );
@@ -167,21 +115,19 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       {freeCard}
       <PlanCard
         name="Pro"
-        big="$6"
+        big="$12"
+        unit={t.perMonth}
         popular
+        sub="$6 first month for new customers"
         body={itemBody("Pro")}
-        cta={checkoutCta("pro", "monthly")}
-        paid
-        soon
+        cta={checkoutCta("pro")}
       />
       <PlanCard
         name="Studio"
         big="$29"
         unit={t.perMonth}
         body={itemBody("Studio")}
-        cta={checkoutCta("studio", "monthly")}
-        paid
-        soon
+        cta={checkoutCta("studio")}
       />
     </div>
   );
@@ -199,13 +145,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro yearly")}
-        cta={checkoutCta("pro", "yearly")}
-        paid
-        soon
+        cta={checkoutCta("pro-annual")}
       />
       <PlanCard
         name="Studio"
-        big="$29"
+        big="$24"
         unit={t.perMonth}
         sub={
           <>
@@ -213,9 +157,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Studio yearly")}
-        cta={checkoutCta("studio", "yearly")}
-        paid
-        soon
+        cta={checkoutCta("studio-annual")}
       />
     </div>
   );
