@@ -31,9 +31,9 @@
 // data-shipsite-cta with the same tags, data-shipsite-checkout and data-product. With `experiment` the card also carries
 // data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
-import { trackCheckoutOpen, trackPaywallShown } from "../lib/analytics";
+import { trackPaywallShown, trackPurchaseClick } from "../lib/analytics";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
@@ -145,19 +145,43 @@ function useMomentSlot(moment: PaywallMoment, experiment: PaywallExperiment | un
   return mine;
 }
 
-// paywall_shown (conversion funnel, step 1 "measure the truth"): once a card
-// has actually mounted — its render passed the one-offer registry and the
-// showability gates — the shared analytics pipeline records one paywall_shown
-// per surface per page view (deduplicated in lib/analytics.ts, so re-renders
-// and a sheet folding back to its inline card never repeat it). The card's
-// moment is the surface ("result", "wait", "limit", …) and the page's own
-// path rides along, so a homepage card reads under path "/" with no extra
-// wiring. Measurement only — no count, review or deadline belongs here.
-function usePaywallShown(renders: boolean, moment: PaywallMoment, offer: PaywallOffer | null | undefined): void {
+// paywall_shown (conversion funnel, step 1 "measure the truth"): recorded by
+// an IntersectionObserver once a mounted card actually enters the viewport —
+// the impression, not just the mount (a card below the fold or inside a
+// still-closed sheet is not one). One paywall_shown per surface per page
+// view (deduplicated in lib/analytics.ts, so re-renders and a sheet folding
+// back to its inline card never repeat it). The card's moment is the surface
+// ("result", "wait", "limit", …) and the page's own path rides along, so a
+// homepage card reads under path "/" with no extra wiring. Where
+// IntersectionObserver is missing, a mounted card still counts as seen.
+// Measurement only — no count, review or deadline belongs here. The returned
+// callback ref goes on the card's root element.
+function usePaywallShown(
+  renders: boolean,
+  moment: PaywallMoment,
+  offer: PaywallOffer | null | undefined,
+): (node: HTMLElement | null) => void {
   const offerId = offer?.id ?? "";
+  const [node, setNode] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    if (renders && offerId) trackPaywallShown(moment, { offer: offerId });
-  }, [renders, moment, offerId]);
+    if (!renders || !offerId || !node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      trackPaywallShown(moment, { offer: offerId });
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          trackPaywallShown(moment, { offer: offerId });
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [renders, moment, offerId, node]);
+  return useCallback((seen: HTMLElement | null) => setNode(seen), []);
 }
 
 // ---- Marks ----
@@ -211,13 +235,15 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 }
 
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
-  // checkout_started (conversion funnel, "open the payment page"): recorded in
-  // the click handler, so the event is sent before the browser navigates to
-  // checkout, carrying this card's moment and the offer's funnel id (the same
-  // values as the button's data-shipsite-moment/data-shipsite-offer marks).
-  // lib/analytics.ts deduplicates per page view, so a double click or a
-  // re-render never repeats it; the anchor's href navigation is untouched.
-  const openCheckout = () => trackCheckoutOpen({ moment, offer: offer.id });
+  // purchase_click (conversion funnel, "click buy"): recorded in the click
+  // handler, so the event is sent before the browser navigates to checkout,
+  // carrying this card's moment and the offer's funnel id (the same values
+  // as the button's data-shipsite-moment/data-shipsite-offer marks). The
+  // checkout_open step belongs to the checkout page's own mount, so the
+  // click never fires it a second time. lib/analytics.ts deduplicates per
+  // page view, so a double click or a re-render never repeats it; the
+  // anchor's href navigation is untouched.
+  const openCheckout = () => trackPurchaseClick({ moment, offer: offer.id });
   return (
     <>
       <a href={offer.href} onClick={openCheckout} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
@@ -245,11 +271,11 @@ export function OfferCard({ moment = "result", offer, title, bullets, workaround
   const mine = useMomentSlot(moment, marks.experiment);
   const titleId = useTitleId();
   const renders = mine && offerIsShowable(offer) && Boolean(title.trim());
-  usePaywallShown(renders, moment, offer);
+  const seenRef = usePaywallShown(renders, moment, offer);
   if (!renders) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
   return (
-    <section aria-labelledby={titleId} {...cardMarks(moment, offer, marks)} style={look.card}>
+    <section ref={seenRef} aria-labelledby={titleId} {...cardMarks(moment, offer, marks)} style={look.card}>
       <Title level={headingLevel} id={titleId}>{title}</Title>
       {shown.length ? <ul style={look.list}>{shown.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       <Checkout moment={moment} offer={offer} marks={marks} />
@@ -297,13 +323,13 @@ export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel,
   const mine = useMomentSlot("wait", marks.experiment);
   const titleId = useTitleId();
   const renders = mine && offerIsShowable(offer) && Boolean(title.trim()) && waitIsComparable(freeSeconds, paidSeconds);
-  usePaywallShown(renders, "wait", offer);
+  const seenRef = usePaywallShown(renders, "wait", offer);
   if (!renders) return null;
   const free = freeSeconds as number;
   const paid = paidSeconds as number;
   const say = formatSeconds ?? ((seconds: number) => formatWait(seconds, lang));
   return (
-    <section aria-labelledby={titleId} {...cardMarks("wait", offer, marks)} style={look.card}>
+    <section ref={seenRef} aria-labelledby={titleId} {...cardMarks("wait", offer, marks)} style={look.card}>
       <Title level={headingLevel} id={titleId}>{title}</Title>
       <dl style={look.facts}>
         <div style={look.fact}>
@@ -369,11 +395,11 @@ export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimited
     Boolean(title.trim()) &&
     allowanceIsComparable(limit) &&
     (limit.paid !== null || Boolean(unlimitedLabel?.trim()));
-  usePaywallShown(renders, "limit", offer);
+  const seenRef = usePaywallShown(renders, "limit", offer);
   if (!renders) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));
   return (
-    <div id={id} role="group" aria-labelledby={titleId} {...cardMarks("limit", offer, marks)} style={look.card}>
+    <div id={id} ref={seenRef} role="group" aria-labelledby={titleId} {...cardMarks("limit", offer, marks)} style={look.card}>
       <p id={titleId} role="alert" style={look.title}>{title}</p>
       <dl style={look.facts}>
         <div style={look.fact}>
