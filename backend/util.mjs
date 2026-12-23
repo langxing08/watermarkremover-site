@@ -259,6 +259,29 @@ export async function applyPurchase(env, userId, planId, { paymentRef, subscript
       new Date(now).toISOString()
     )
     .run();
+  // payment_success (conversion funnel, the "payment went through" step):
+  // one event per fulfilled payment, written here so every fulfillment that
+  // runs applyPurchase — today only the verified Waffo webhook, whose
+  // idempotency guard already keeps replays out — records exactly one. The
+  // props carry the anonymous order reference (the provider payment or
+  // subscription id) and the plan; no email or other personal data.
+  await env.DB.prepare(
+    `INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)`
+  )
+    .bind(
+      `evt_${randomHex(8)}`,
+      "payment_success",
+      "/api/pay/webhook",
+      JSON.stringify({
+        plan: planId,
+        tier: meta.tier,
+        order_ref: paymentRef ?? subscriptionRef ?? null,
+        amount_usd: amountUsd ?? meta.price_usd,
+        ...(test ? { test: true } : {}),
+      }),
+      new Date(now).toISOString()
+    )
+    .run();
   if (paymentRef || subscriptionRef || customerRef) {
     await env.DB.prepare(
       "UPDATE orders SET provider_payment = COALESCE(?2, provider_payment), provider_subscription = COALESCE(?3, provider_subscription), provider_customer = COALESCE(?4, provider_customer), status = 'paid', updated_at = ?5 WHERE user_id = ?1 AND status = 'pending'"
