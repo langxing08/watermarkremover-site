@@ -155,3 +155,31 @@ npx wrangler d1 execute DB --env preview --remote --command 'SELECT * FROM plans
 | 结账 502，日志 `waffo_checkout_rejected` 含 403/KYB | KYB 未过审 | 如实报告「只差 KYB 过审」，不判失败 |
 | 结账 504 | Waffo 不可达 | 稍后重试 |
 | 结账页开了但价格/名称不对 | 商品参数与 §3 P2 表不符 | 在 Waffo 后台改商品参数（勿改 id） |
+
+## 8. 接线核对与部署后验证（task_1c3ca2f59d2c47b887e1 · 基准 commit `b28c70053d31`）
+
+### 8.1 接线审计结论（代码事实，零代码改动）
+- `backend/util.mjs waffoCredentials()`：`SHIPSITE_ENVIRONMENT === "preview"` → 读 `PAYMENT_TEST_MERCHANT_ID` + `PAYMENT_TEST_PRIVATE_KEY`；其余（production）→ 读 `PAYMENT_MERCHANT_ID` + `PAYMENT_PRIVATE_KEY`。两环境的读取名与 wrangler.toml 注释列出的 secret 名逐字一致，无占位符、无交叉误绑。
+- `backend/api.mjs payStatusRoute()`：`keysBound = Boolean(waffoCredentials(env).configured)`——两个 secret 都非空即 `configured=true`，`ready = keysBound && products.length > 0`。该路由只读 env，无 DB、无 provider 调用，密钥绑定后立即返回 keysBound=true。
+- `worker.mjs` 不直接读任何支付密钥，所有 /api/* 经 `handleApiRequest` 进入 api.mjs。`wrangler.toml` 的 `[vars]` 只放非敏感的 `NEXT_PUBLIC_SITE_URL` / `SHIPSITE_ENVIRONMENT`（后者正是 waffoCredentials 的环境开关）；支付密钥按 Workers 约定走 `wrangler secret put`，不写入 toml 明文——secret 不在 toml 里不是漏配。
+- 因此接线本身无缺陷：正式站 keysBound=false 是「live secret 尚未 put 到正式 Worker」的运维缺口（§3 P1），绑定即翻转。本单只把 wrangler.toml 两段注释更新为如实指向本节与 §3 P1 / §4 T1（移除过时的「None is connected yet」声明），不改任何代码与配置值。
+- 未宣称已部署或已验证线上：以下命令由站长/平台在合并部署后执行。
+
+### 8.2 部署后验证命令
+```bash
+# 正式 Worker secret 清单：应出现 PAYMENT_MERCHANT_ID 与 PAYMENT_PRIVATE_KEY
+# （P1.3 后再加 WAFFO_WEBHOOK_PROD_PUBLIC_KEY；GOOGLE_* / REPLICATE_* 与收款链路无关）
+npx wrangler secret list --env production
+
+# 预览 Worker secret 清单：应出现 PAYMENT_TEST_MERCHANT_ID 与 PAYMENT_TEST_PRIVATE_KEY
+npx wrangler secret list --env preview
+
+# /api/pay/status 期望输出（正式，P1 绑定后，逐字）：
+curl -sS https://watermarkrm.com/api/pay/status
+# {"ready":true,"keysBound":true,"products":["pro","pro-annual","studio","studio-annual"]}
+
+# /api/pay/status 期望输出（预览，T1 绑定后，同一期望值）：
+curl -sS https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev/api/pay/status
+```
+
+判定：secret list 出现对应两键且 /api/pay/status 返回上述 JSON，即接线完成。`wrangler secret put` 对已部署 Worker 立即生成新版本生效，无需另行部署。若 secret list 已有两键而 keysBound 仍为 false，才属接线/环境标签问题，回报平台复查。
