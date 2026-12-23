@@ -134,43 +134,71 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "WatermarkRemover plans",
+    "@type": "SoftwareApplication",
+    "name": "WatermarkRemover",
     "description": "Free browser-based watermark removal; paid plans add cloud refining from $6 for the first month.",
-    "brand": {
-      "@type": "Brand",
-      "name": "WatermarkRemover"
-    },
+    "applicationCategory": "SoftwareApplication",
+    "operatingSystem": "Web browser",
+    "image": "https://watermarkrm.com/images/how-inpainting.png",
     "offers": [
       {
         "@type": "Offer",
         "name": "Free",
+        "description": "$0. The erase tool on your own device plus the metadata report, no sign-up.",
         "price": "0",
         "priceCurrency": "USD"
       },
       {
         "@type": "Offer",
         "name": "Pro",
-        "price": "12",
-        "priceCurrency": "USD"
+        "description": "$6 for your first month (new customers only), then $12 per month.",
+        "price": "6",
+        "priceCurrency": "USD",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "12",
+          "priceCurrency": "USD",
+          "unitText": "MONTH"
+        }
       },
       {
         "@type": "Offer",
-        "name": "Pro Annual",
+        "name": "Pro yearly",
+        "description": "$120 billed once a year.",
         "price": "120",
-        "priceCurrency": "USD"
+        "priceCurrency": "USD",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "120",
+          "priceCurrency": "USD",
+          "unitText": "YEAR"
+        }
       },
       {
         "@type": "Offer",
         "name": "Studio",
+        "description": "$29 per month.",
         "price": "29",
-        "priceCurrency": "USD"
+        "priceCurrency": "USD",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "29",
+          "priceCurrency": "USD",
+          "unitText": "MONTH"
+        }
       },
       {
         "@type": "Offer",
-        "name": "Studio Annual",
+        "name": "Studio yearly",
+        "description": "One $290 payment covers the year.",
         "price": "290",
-        "priceCurrency": "USD"
+        "priceCurrency": "USD",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "290",
+          "priceCurrency": "USD",
+          "unitText": "YEAR"
+        }
       }
     ]
   },
