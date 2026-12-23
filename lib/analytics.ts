@@ -109,30 +109,62 @@ export function trackPaywallShown(surface: string, props?: Record<string, unknow
   });
 }
 
-// checkout_started (conversion funnel, the "open the payment page" step): one
-// event per moment/offer entry per page view, fired in the data-shipsite-cta
-// click handler before the browser starts navigating to checkout, so the
-// funnel step pairs with the paywall_shown of the same moment. Reported
+// purchase_click (conversion funnel, the "click buy" step): one event per
+// moment/offer entry per page view, fired in the buy button's click handler
+// (Get Pro / Get Studio — a paywall card's data-shipsite-cta or the pricing
+// page's checkout CTA) before the browser starts navigating to checkout, so
+// the funnel step pairs with the paywall_shown of the same moment. Reported
 // through the same pipeline as page_view (window.__shipsiteEvents + POST
 // /api/_site/events, which stores it in the shared shipsite_events table).
 // The site is a static export — every navigation is a full page load — so
 // this module-level record lives exactly one page view; it keeps a double
 // click, a slow beacon or a re-render from repeating the event. moment names
-// where the trip started (the Paywall.tsx moment: "result", "wait",
-// "limit", …) and offer the pricing contract's offer id.
-const checkoutStartedKeys = new Set<string>();
+// where the trip started ("pricing", or the Paywall.tsx moment: "result",
+// "wait", "limit", …) and offer the pricing contract's offer id.
+const purchaseClickKeys = new Set<string>();
 
-export function trackCheckoutOpen(props: { moment: string; offer: string }): void {
+export function trackPurchaseClick(props: { moment: string; offer: string }): void {
   if (typeof window === "undefined") return;
   const moment = props.moment.trim().toLowerCase().slice(0, 40);
   const offer = props.offer.trim().slice(0, 40);
   const key = `${moment}|${offer}`;
-  if (!moment || !offer || checkoutStartedKeys.has(key)) return;
-  checkoutStartedKeys.add(key);
+  if (!moment || !offer || purchaseClickKeys.has(key)) return;
+  purchaseClickKeys.add(key);
   const base: Record<string, unknown> = { moment, offer };
   const tags = tagProps();
   report({
-    name: "checkout_started",
+    name: "purchase_click",
+    path: typeof location !== "undefined" ? location.pathname : "/",
+    at: new Date().toISOString(),
+    props: tags ? { ...base, ...tags } : base,
+  });
+}
+
+// checkout_open (conversion funnel, the "open the payment page" step): one
+// event per moment/offer entry per page view, fired when the checkout page
+// itself mounts (components/native/CheckoutPage.tsx) — every entry into
+// checkout records it, however the visitor arrived. The two unhappy entries
+// each add one more event carrying a short reason code: reason
+// "open_failed" when the checkout could not be opened, "login_required"
+// when it asked for a sign-in first (CheckoutPage reads the markers off its
+// own URL; a raw error never rides along). Same pipeline and per-page-view
+// dedupe as the other funnel steps; the reason joins the dedupe key, so the
+// reasoned event and the plain one can both fire on one entry.
+const checkoutOpenKeys = new Set<string>();
+
+export function trackCheckoutOpen(props: { moment: string; offer: string; reason?: string }): void {
+  if (typeof window === "undefined") return;
+  const moment = props.moment.trim().toLowerCase().slice(0, 40);
+  const offer = props.offer.trim().slice(0, 40);
+  const reason = props.reason?.trim().toLowerCase().slice(0, 40) ?? "";
+  const key = `${moment}|${offer}|${reason}`;
+  if (!moment || !offer || checkoutOpenKeys.has(key)) return;
+  checkoutOpenKeys.add(key);
+  const base: Record<string, unknown> = { moment, offer };
+  if (reason) base.reason = reason;
+  const tags = tagProps();
+  report({
+    name: "checkout_open",
     path: typeof location !== "undefined" ? location.pathname : "/",
     at: new Date().toISOString(),
     props: tags ? { ...base, ...tags } : base,

@@ -15,6 +15,7 @@ import { Md } from "./md";
 import { BillingToggle } from "./BillingToggle";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { fmt } from "./fmt";
+import { trackPurchaseClick } from "../../lib/analytics";
 import type { NativeRouteProps } from "./registry";
 
 type Cta = { label: string; href: string; primary?: boolean; action?: string; product?: string };
@@ -74,8 +75,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
     popular?: boolean;
     cta?: Cta;
     ctaClass?: string;
+    /** The card's tier when its CTA buys one (absent on the free card). */
+    tier?: PaidTier;
   }) {
     const cta = props.cta;
+    const tier = props.tier;
     return (
       <article className={props.popular ? "plan popular" : "plan"}>
         {props.popular ? <span className="plan-flag">{t.planPopular}</span> : null}
@@ -91,7 +95,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           <Md className="plan-body" text={props.body} />
         ) : null}
         {cta ? (
-          <a className={props.ctaClass ?? "btn-primary"} href={cta.href}>
+          <a
+            className={props.ctaClass ?? "btn-primary"}
+            href={cta.href}
+            onClick={tier ? () => trackPurchaseClick({ moment: "pricing", offer: cta.product ?? tier }) : undefined}
+          >
             {cta.label}
           </a>
         ) : null}
@@ -120,6 +128,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         popular
         sub="$6 first month for new customers"
         body={itemBody("Pro")}
+        tier="pro"
         cta={checkoutCta("pro")}
       />
       <PlanCard
@@ -127,6 +136,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
         big="$29"
         unit={t.perMonth}
         body={itemBody("Studio")}
+        tier="studio"
         cta={checkoutCta("studio")}
       />
     </div>
@@ -145,6 +155,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro yearly")}
+        tier="pro-annual"
         cta={checkoutCta("pro-annual")}
       />
       <PlanCard
@@ -157,6 +168,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Studio yearly")}
+        tier="studio-annual"
         cta={checkoutCta("studio-annual")}
       />
     </div>

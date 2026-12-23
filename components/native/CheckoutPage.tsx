@@ -5,9 +5,12 @@
 // lives on /pricing/, so every price is stated in one place.
 //
 // "use client" because this page owns the checkout funnel's "open the payment
-// page" step: on mount it reports checkout_started through trackCheckoutOpen
-// (lib/analytics.ts, the same pipeline as page_view). Rendering, prices and
-// the flow itself are unchanged.
+// page" step: on mount it reports checkout_open through trackCheckoutOpen
+// (lib/analytics.ts, the same pipeline as page_view), and the two unhappy
+// entries — a checkout that came back with an error marker and one that
+// asked for a sign-in — each add one more checkout_open carrying a short
+// reason code read from this page's own URL. Rendering, prices and the flow
+// itself are unchanged.
 import { useEffect } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
@@ -29,6 +32,29 @@ function featuredPaidPlanId(): string {
   return featured ? featured.id : "unknown";
 }
 
+// The two unhappy checkout entries, read off this page's own URL: a checkout
+// the payment API could not open, and one that asked for a sign-in first,
+// land back on this page carrying a query marker (a login/sign-in/auth
+// flag, or an error/status/reason/checkout flag with a failure value).
+// Short site codes only — a raw error message never becomes a reason. No
+// marker, no branch event: a normal entry is recorded by the plain
+// checkout_open on mount alone.
+function checkoutOpenBranch(): "login_required" | "open_failed" | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  for (const [rawKey, rawValue] of params) {
+    const key = rawKey.toLowerCase();
+    const value = rawValue.toLowerCase();
+    if (/(login|signin|sign-in|auth)/.test(key)) return "login_required";
+    const flagged =
+      /(error|failed|failure)/.test(key) ||
+      ((key === "status" || key === "reason" || key === "checkout") &&
+        /(error|failed|failure|login|signin|auth)/.test(value));
+    if (flagged) return /(login|signin|auth)/.test(value) ? "login_required" : "open_failed";
+  }
+  return null;
+}
+
 export default function CheckoutPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language ?? "en");
   const ctas = (content.ctas ?? []) as Cta[];
@@ -36,13 +62,18 @@ export default function CheckoutPage({ route, content, config }: NativeRouteProp
   const faq = (content.faq ?? []) as unknown as Faq[];
 
   useEffect(() => {
-    // One checkout_started per page load (moment "checkout_load"): the site
+    // One checkout_open per page load (moment "checkout_load"): the site
     // is a static export — every navigation is a full page load — and
-    // trackCheckoutOpen keeps a per-page-view record keyed by moment|offer,
-    // so StrictMode's double effect invocation, a hydration replay or a
-    // re-render cannot send a second event. Direct opens and CTA hops both
-    // mount this page, so both record the funnel step.
-    trackCheckoutOpen({ moment: "checkout_load", offer: featuredPaidPlanId() });
+    // trackCheckoutOpen keeps a per-page-view record keyed by
+    // moment|offer|reason, so StrictMode's double effect invocation, a
+    // hydration replay or a re-render cannot send a second event. Direct
+    // opens and CTA hops both mount this page, so both record the funnel
+    // step; the error and login-required entries add one reasoned event
+    // beside the plain one.
+    const offer = featuredPaidPlanId();
+    trackCheckoutOpen({ moment: "checkout_load", offer });
+    const branch = checkoutOpenBranch();
+    if (branch) trackCheckoutOpen({ moment: "checkout_load", offer, reason: branch });
   }, []);
 
   return (
