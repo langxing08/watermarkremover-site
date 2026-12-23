@@ -398,7 +398,7 @@ export const enUS: UiStrings = {
   homeMetaLink:
     "You can also read and remove a photo's metadata — EXIF, GPS, C2PA →",
 
-  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks. Coming soon.",
+  cloudRefineLine: "Cloud refine — sharper rebuilds on big marks, included with the paid Pro and Studio plans.",
   cloudRefineCta: "Learn about cloud refine",
 
   billingMonthly: "Monthly",
@@ -409,7 +409,7 @@ export const enUS: UiStrings = {
   priceBilledYearly: "billed {0} yearly",
   firstMonthNote: "first month, new customers only",
   saveLine: "save {0}%",
-  comingSoon: "Coming soon",
+  comingSoon: "On sale now",
   tableChecked: "Figures checked {0} against the billing system.",
 
   contactFormTitle: "Write to the owner",
@@ -431,7 +431,7 @@ export const enUS: UiStrings = {
   accountPanelTitle: "Your plan",
   accountLoading: "Checking your session…",
   accountSignedOutTitle: "No account yet",
-  accountSignedOutNote: "The free tool needs no account — your photos never leave your browser. Paid plans are coming soon.",
+  accountSignedOutNote: "The free tool needs no account — your photos never leave your browser. Paid cloud plans are on sale on the pricing page if you ever need one.",
   accountSigninError: "Sign-in did not complete. Try again, or write to us through the contact page.",
   accountEmailLabel: "Signed in as",
   accountPlanLabel: "Plan",
