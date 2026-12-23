@@ -18,7 +18,7 @@
 // form and product analytics, both stored in D1 (binding DB). Nothing here
 // talks to ShipSite.
 
-import { applyPurchase, ensureEventsTable, escapeHtml, htmlPage, json, normalizePlan, planPeriodMeta, randomHex, rateLimit, upsertUser, visitorKey, waffoCredentials } from "./util.mjs";
+import { activeTierOf, applyPurchase, ensureEventsTable, escapeHtml, htmlPage, json, normalizePlan, planPeriodMeta, randomHex, rateLimit, sessionFrom, upsertUser, visitorKey, waffoCredentials } from "./util.mjs";
 // The site's canonical plan config — the same PLANS array the pricing page
 // renders — so the readiness report names exactly the paid tiers the site
 // sells, and a tier added there shows up here without a second edit.
@@ -80,6 +80,7 @@ export async function handleApiRequest(request, env, url) {
       case "/api/_site/contact": return await contactRoute(request, env);
       case "/api/_site/events": return await eventsRoute(request, env);
       case "/api/pay/status": return await payStatusRoute(request, env);
+      case "/api/pay/entitlement": return await payEntitlementRoute(request, env);
       case "/api/pay/checkout": return await payCheckoutRoute(request, env, url);
       case "/api/pay/webhook": return await payWebhookRoute(request, env);
       default: return failureJson("not-found", { status: 404, error: "not_found", detail: `no route for ${path}` });
@@ -122,6 +123,19 @@ async function payStatusRoute(request, env) {
   const keysBound = Boolean(waffoCredentials(env).configured);
   const products = sellableProducts();
   return json({ ready: keysBound && products.length > 0, keysBound, products });
+}
+
+// GET /api/pay/entitlement — the visitor's own plan tier, the paid signal
+// the tool runtime's paid_tool_first_use funnel step consults. The answer
+// derives only from the visitor's own session (sessionFrom → plans →
+// activeTierOf, the paid era's helpers): an anonymous visitor reads as
+// "free", and nothing personal leaves the server — the response is the tier
+// name alone. Strictly observational: no route gates on it, so no
+// free-tier capability decision changes because of it.
+async function payEntitlementRoute(request, env) {
+  if (request.method !== "GET") return failureJson("method-not-allowed", { status: 405, error: "method_not_allowed", detail: "GET required" });
+  const session = await sessionFrom(env, request);
+  return json({ ok: true, tier: activeTierOf(session?.plan ?? null) });
 }
 
 /* ---------- checkout ---------- */
@@ -367,8 +381,9 @@ async function insertPaidOrderReceipt(env, { userId, paymentRef, subscriptionRef
 // verified delivery applies to D1 through the same upsertUser +
 // applyPurchase pair that served the paid era: plans gains the bought
 // tier/billing_period/renews_at (+31 days monthly, +365 yearly), the
-// purchase event is recorded, and orders gains the paid receipt with the
-// provider payment reference — a replayed payment reference fulfills once.
+// purchase and payment_success events are recorded, and orders gains the
+// paid receipt with the provider payment reference — a replayed payment
+// reference fulfills once.
 // Every verified delivery is answered promptly and, on business failures
 // (unknown product, no D1 binding, storage error), answered 2xx with the
 // failure logged: Waffo's retry loop must never be triggered by one of our

@@ -267,6 +267,7 @@ async function attempt(
 // a retry offer beside it.
 export function withFailureRetry(runner: CapabilityRunner): CapabilityRunner {
   return async (values, context) => {
+    if (hasFileInput(values)) notePaidToolUse();
     let first = await attempt(runner, values, context);
     if (first.status === "error" && !first.reason) {
       first = failureResult("unknown", { message: first.message, detail: first.detail });
@@ -282,6 +283,142 @@ export function withFailureRetry(runner: CapabilityRunner): CapabilityRunner {
       retried: true,
     });
   };
+}
+
+// paid_tool_first_use (conversion funnel, the "first tool use after paying"
+// step): the first tool run of a paid visitor reports exactly one event,
+// ever. The paid signal is never guessed in the browser — it comes only
+// from the server's own entitlement answer (GET /api/pay/entitlement, the
+// session-derived tier) — and the once-ever guard is localStorage, so no
+// later page load can repeat the event. Everything here is observational:
+// the probe never gates a run, never changes a result and never touches a
+// free tier's capability decision; a free visitor simply never sets the
+// flag, so nothing is recorded.
+const PAID_ENTITLEMENT_KEY = "wr_paid_entitlement";
+const PAID_FIRST_USE_KEY = "wr_paid_first_use";
+const EVENTS_ENDPOINT = "/api/_site/events";
+
+function localFlag(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null; // storage off (private mode): the once-only guard then lives per page view
+  }
+}
+
+function setLocalFlag(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* storage off — the in-page record below still holds for this view */
+  }
+}
+
+// The visitor's tier as the server last answered it, or "" when unset.
+function paidTier(): string {
+  const raw = localFlag(PAID_ENTITLEMENT_KEY);
+  if (!raw) return "";
+  try {
+    const parsed = JSON.parse(raw) as { tier?: unknown };
+    return typeof parsed.tier === "string" ? parsed.tier : "";
+  } catch {
+    return "";
+  }
+}
+
+// Marks the visitor paid on the server's word alone: the tier is the exact
+// string GET /api/pay/entitlement answered (or that a future equally
+// server-verified caller passes). URL parameters and clicks never count, so
+// the funnel step cannot be fabricated by a visitor who has not paid.
+export function markPaidEntitlement(tier: string): void {
+  if (typeof window === "undefined") return;
+  const known = tier.trim().toLowerCase();
+  if (!known || known === "free") return;
+  if (localFlag(PAID_ENTITLEMENT_KEY)) return;
+  setLocalFlag(PAID_ENTITLEMENT_KEY, JSON.stringify({ tier: known, at: new Date().toISOString() }));
+}
+
+// The in-site event channel, exactly as lib/analytics.ts runs it: push onto
+// window.__shipsiteEvents, then POST /api/_site/events (sendBeacon when it
+// exists, keepalive fetch otherwise) — the same endpoint, payload shape and
+// shipsite_events table every other funnel step uses. Mirrored here rather
+// than imported to keep this module dependency-free; analytics.ts sits
+// outside this task's writable scope.
+function reportFunnelEvent(name: string, props: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+  const path = typeof location !== "undefined" ? location.pathname : "/";
+  const at = new Date().toISOString();
+  const store = window as typeof window & {
+    __shipsiteEvents?: { name: string; path: string; at: string }[];
+    clarity?: ((action: "event" | "set", ...rest: unknown[]) => void) & { q?: unknown[] };
+  };
+  (store.__shipsiteEvents ??= []).push({ name, path, at });
+  store.clarity?.("event", name);
+  store.clarity?.("set", "funnel_step", name);
+  const body = JSON.stringify({ name, path, props });
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon(EVENTS_ENDPOINT, new Blob([body], { type: "application/json" }));
+      return;
+    }
+  } catch {
+    // fall through to fetch
+  }
+  void fetch(EVENTS_ENDPOINT, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => {});
+}
+
+let paidFirstUseRecorded = false;
+
+function recordPaidFirstUse(): void {
+  if (typeof window === "undefined" || paidFirstUseRecorded) return;
+  paidFirstUseRecorded = true;
+  if (!localFlag(PAID_FIRST_USE_KEY)) {
+    setLocalFlag(PAID_FIRST_USE_KEY, JSON.stringify({ at: new Date().toISOString() }));
+    const tier = paidTier();
+    reportFunnelEvent("paid_tool_first_use", tier ? { tier } : {});
+  }
+}
+
+// Set synchronously at the start of the observed run, so a paid entitlement
+// that lands while that same run is still in flight counts as its first use.
+let toolUseObserved = false;
+let entitlementProbe: Promise<void> | null = null;
+
+async function probeEntitlement(): Promise<void> {
+  try {
+    const answer = await fetch("/api/pay/entitlement", { headers: { accept: "application/json" } });
+    if (!answer.ok) return;
+    const body = (await answer.json().catch(() => null)) as { tier?: unknown } | null;
+    if (body && typeof body.tier === "string") markPaidEntitlement(body.tier);
+    if (toolUseObserved && paidTier()) recordPaidFirstUse();
+  } catch {
+    // Telemetry only: a failed or slow answer never touches the run.
+  }
+}
+
+// The paid tool-use checkpoint: withFailureRetry calls this at the start of
+// every file-carrying run. Free visitors cost one entitlement probe per page
+// view, answered from their own session; the answer either arms the
+// once-only paid_tool_first_use event or records nothing at all.
+function notePaidToolUse(): void {
+  if (typeof window === "undefined" || localFlag(PAID_FIRST_USE_KEY)) return;
+  toolUseObserved = true;
+  if (paidTier()) {
+    recordPaidFirstUse();
+    return;
+  }
+  if (!entitlementProbe) entitlementProbe = probeEntitlement();
+}
+
+// A tool run on this site carries a file (the photo tools); text-only
+// capability runs (the contact form) stay out of the paid funnel.
+function hasFileInput(values: Record<string, CapabilityValue>): boolean {
+  return Object.values(values).some((value) => value instanceof File);
 }
 
 export function paramString(params: CapabilityRunContext["params"], key: string, fallback = ""): string {
