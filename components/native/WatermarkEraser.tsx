@@ -125,6 +125,18 @@ const WORKING_PRESS_NOTE =
 
 const S = 512; // model input size
 const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
+// Eraser-quality repair: the painted/detected mask stops at the mark's hard
+// edge, but the mark's anti-aliased fringe and compression ringing live a
+// few pixels further out — a fill that stops at the edge leaves that ring
+// behind as residue. The mask is grown by this many grid pixels before the
+// inpaint sees it, and the composite feather blends inside the grown ring,
+// so the seam always lands on rebuilt pixels.
+const MASK_DILATE_PX = 6;
+// Mild deterministic unsharp (fixed radius, fixed amount, no randomness)
+// applied to the rebuilt grid: the model grid and the upscale back to the
+// crop's native size soften local contrast, which read as smearing across
+// the patched area. The composite clamps values back into 0..255 on write.
+const PATCH_SHARPEN = 0.3;
 
 // Race a promise against a wall-clock deadline (P28: no frozen wait — a
 // hung decode rejects into the file's own error path instead of waiting).
@@ -1215,13 +1227,16 @@ export default function WatermarkEraser({
     ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
     const mp = ctx.getImageData(0, 0, S, S).data;
     const input = new Uint8Array(S * S * 3);
-    const maskBytes = new Uint8Array(S * S);
+    const maskBin = new Uint8Array(S * S);
     for (let p = 0; p < S * S; p++) {
       input[p * 3] = px[p * 4];
       input[p * 3 + 1] = px[p * 4 + 1];
       input[p * 3 + 2] = px[p * 4 + 2];
-      maskBytes[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+      maskBin[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
     }
+    // the fine pass rebuilds the grown mask too, so its answer covers the
+    // same fringe ring the quick composite feathered across
+    const maskBytes = dilateMask(maskBin, S, MASK_DILATE_PX);
     return { input, maskBytes };
   }, []);
 
@@ -1243,13 +1258,17 @@ export default function WatermarkEraser({
     ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
     const mp = ctx.getImageData(0, 0, S, S).data;
     const rgb = new Float32Array(S * S * 3);
-    const mask = new Uint8Array(S * S);
+    const maskBin = new Uint8Array(S * S);
     for (let p = 0; p < S * S; p++) {
       rgb[p * 3] = px[p * 4];
       rgb[p * 3 + 1] = px[p * 4 + 1];
       rgb[p * 3 + 2] = px[p * 4 + 2];
-      mask[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+      maskBin[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
     }
+    // The fallback fills the grown mask too: the returned patch must cover
+    // the fringe ring the composite feather blends across, or the ring shows
+    // through after the seam.
+    const mask = dilateMask(maskBin, S, MASK_DILATE_PX);
     const filled = await diffuseFill(rgb, mask, onStep);
     // diffuseFill works interleaved (p*3+c); the composite reads the engine's
     // planar CHW layout — hand it back the same layout so both paths
@@ -1261,6 +1280,7 @@ export default function WatermarkEraser({
       planar[plane + p] = filled[p * 3 + 1];
       planar[2 * plane + p] = filled[p * 3 + 2];
     }
+    sharpenPlanar(planar, plane, PATCH_SHARPEN);
     return planar;
   }, []);
 
@@ -1487,8 +1507,16 @@ export default function WatermarkEraser({
         ctx.clearRect(0, 0, S, S);
         ctx.drawImage(maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
         const mp = ctx.getImageData(0, 0, S, S).data;
+        // The engine sees the grown mask: the mark's anti-aliased fringe and
+        // compression ringing sit just outside the hard painted edge, and a
+        // fill that stops there leaves the ring behind as residue. The grown
+        // bytes also drive the skip check below and — through the composite
+        // feather — the blend, so every stage agrees on what was rebuilt.
+        const maskBin = new Uint8Array(S * S);
+        for (let p = 0; p < S * S; p++) maskBin[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+        const maskGrown = dilateMask(maskBin, S, MASK_DILATE_PX);
         const maskTensor = new Float32Array(S * S);
-        for (let p = 0; p < S * S; p++) maskTensor[p] = mp[p * 4 + 3] > 127 ? 1 : 0;
+        for (let p = 0; p < S * S; p++) maskTensor[p] = maskGrown[p];
         // kept copies for the skip check and the in-page repair pass (the
         // tensors themselves are detached when they cross to the worker)
         const inputKept = new Uint8Array(S * S * 3);
@@ -1497,7 +1525,7 @@ export default function WatermarkEraser({
           inputKept[p * 3] = px[p * 4];
           inputKept[p * 3 + 1] = px[p * 4 + 1];
           inputKept[p * 3 + 2] = px[p * 4 + 2];
-          maskKept[p] = maskTensor[p] ? 1 : 0;
+          maskKept[p] = maskGrown[p];
         }
 
         // The load runs under the run's own budget: a trickle that keeps the
@@ -1547,6 +1575,7 @@ export default function WatermarkEraser({
           output = null;
         } else if (output) {
           setEngineNote(false);
+          sharpenPlanar(output, S * S, PATCH_SHARPEN);
         }
       } catch (attemptError) {
         console.error("[erase] engine attempt failed; rebuilding the engine and repairing in-page:", attemptError);
@@ -1727,12 +1756,34 @@ export default function WatermarkEraser({
     const featherScale = Math.min(1, featherMax / Math.max(fullW, fullH));
     const fw = Math.max(1, Math.round(fullW * featherScale));
     const fh = Math.max(1, Math.round(fullH * featherScale));
+    // The feather is rebuilt from the grown mask (the region the inpaint
+    // actually rebuilt), not the painted one: the blend band then lies over
+    // pixels the model filled, so the seam never mixes the patch back with
+    // the mark's own fringe — the residue ring the tight-mask feather of
+    // the old composite left behind at the boundary.
+    const mread = document.createElement("canvas");
+    mread.width = S;
+    mread.height = S;
+    const mrctx = mread.getContext("2d", { willReadFrequently: true })!;
+    mrctx.clearRect(0, 0, S, S);
+    mrctx.drawImage(maskSource ?? maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, S, S);
+    const mpx = mrctx.getImageData(0, 0, S, S).data;
+    const mbin = new Uint8Array(S * S);
+    for (let p = 0; p < S * S; p++) mbin[p] = mpx[p * 4 + 3] > 127 ? 1 : 0;
+    const grownMask = dilateMask(mbin, S, MASK_DILATE_PX);
+    const grownCanvas = document.createElement("canvas");
+    grownCanvas.width = S;
+    grownCanvas.height = S;
+    const gctx = grownCanvas.getContext("2d")!;
+    const grown = gctx.createImageData(S, S);
+    for (let p = 0; p < S * S; p++) grown.data[p * 4 + 3] = grownMask[p] ? 255 : 0;
+    gctx.putImageData(grown, 0, 0);
     const feather = document.createElement("canvas");
     feather.width = fw;
     feather.height = fh;
     const fctx = feather.getContext("2d")!;
-    fctx.filter = `blur(${Math.max(1, Math.round(fw / 170))}px)`;
-    fctx.drawImage(maskSource ?? maskRef.current!, crop.x, crop.y, crop.w, crop.h, 0, 0, fw, fh);
+    fctx.filter = `blur(${Math.max(1, Math.round(fw / 160))}px)`;
+    fctx.drawImage(grownCanvas, 0, 0, S, S, 0, 0, fw, fh);
     fctx.filter = "none";
     lctx.globalCompositeOperation = "destination-in";
     lctx.drawImage(feather, 0, 0, fw, fh, 0, 0, fullW, fullH);
@@ -1901,6 +1952,7 @@ export default function WatermarkEraser({
       if (fineRef.current !== fine) throw new Error("refine_cancelled");
       if (skippedWork(output, fine.input, fine.maskBytes)) throw new Error("fine_skipped_work");
       if (!fineOutputMoved(output, fine.input, fine.maskBytes)) throw new Error("fine_no_change");
+      sharpenPlanar(output, plane, PATCH_SHARPEN);
       compositeOutput(output, fine.crop, fine.maskSnap);
       await finishFine(startedAt);
     } catch (error) {
@@ -2548,6 +2600,77 @@ export default function WatermarkEraser({
 // a wedged engine rejects instead of hanging, and an answer whose masked
 // pixels barely moved is treated as skipped work. Both fall through to the
 // in-page repair pass.
+
+// ---- quality post-processing ----------------------------------------------
+// Deterministic helpers shared by every path that produces patched pixels
+// (engine answer, in-page repair fill, fine continuation). Pure functions of
+// their inputs — identical on every engine and every run.
+
+// Two-pass box dilation (horizontal, then vertical) of a binary S×S mask:
+// grows the painted/detected mask by `radius` grid pixels so the inpaint
+// covers the mark's anti-aliased fringe outside the hard painted edge, and
+// so the honesty checks and the composite feather all agree with the model
+// on the region that is actually rebuilt.
+function dilateMask(mask: Uint8Array, size: number, radius: number): Uint8Array {
+  if (radius <= 0) return mask;
+  const tmp = new Uint8Array(mask.length);
+  for (let y = 0; y < size; y++) {
+    const row = y * size;
+    for (let x = 0; x < size; x++) {
+      let v = 0;
+      for (let k = Math.max(0, x - radius); k <= Math.min(size - 1, x + radius); k++) {
+        if (mask[row + k]) {
+          v = 1;
+          break;
+        }
+      }
+      tmp[row + x] = v;
+    }
+  }
+  const out = new Uint8Array(mask.length);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let v = 0;
+      for (let k = Math.max(0, y - radius); k <= Math.min(size - 1, y + radius); k++) {
+        if (tmp[k * size + x]) {
+          v = 1;
+          break;
+        }
+      }
+      out[y * size + x] = v;
+    }
+  }
+  return out;
+}
+
+// Mild unsharp on the planar CHW answer grid (radius-1 box blur, clamped by
+// the composite on write): restores the local contrast the 512 grid and the
+// crop upscale soften, so the patched area reads as sharp as the photo
+// around it instead of smudged. Runs after the honesty checks, on the raw
+// answer's wake.
+function sharpenPlanar(planar: Float32Array, plane: number, amount: number): void {
+  for (let c = 0; c < 3; c++) {
+    const base = c * plane;
+    const blur = new Float32Array(plane);
+    for (let y = 0; y < S; y++) {
+      const row = y * S;
+      for (let x = 0; x < S; x++) {
+        const l = planar[base + row + (x > 0 ? x - 1 : 0)];
+        const r = planar[base + row + (x < S - 1 ? x + 1 : S - 1)];
+        blur[row + x] = (l + planar[base + row + x] + r) / 3;
+      }
+    }
+    for (let y = 0; y < S; y++) {
+      const up = (y > 0 ? y - 1 : 0) * S;
+      const dn = (y < S - 1 ? y + 1 : S - 1) * S;
+      for (let x = 0; x < S; x++) {
+        const b = (blur[up + x] + blur[y * S + x] + blur[dn + x]) / 3;
+        const p = base + y * S + x;
+        planar[p] += amount * (planar[p] - b);
+      }
+    }
+  }
+}
 
 function boundedAttempt<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
