@@ -1,0 +1,53 @@
+{
+  "title": "TikTok's AI Label: Why Videos and Photos Get It, What You Can Do",
+  "description": "TikTok's 'AI-generated' label comes from provenance metadata inside the file and from TikTok's own detection. Learn what you can clean before upload — and what no tool can change.",
+  "h1": "TikTok's AI label on your content",
+  "heroText": "TikTok marks posts it thinks are AI-made with an 'AI-generated' label. That label draws on two kinds of signals: provenance metadata inside the file you upload, and TikTok's own detection at its end. You control the first and not the second. This page separates the two, so you know exactly what cleaning the file can and cannot change.",
+  "ctas": [
+    {
+      "label": "Clean the metadata before you upload",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "How Instagram handles the same label",
+      "href": "/made-with-ai-tag-instagram/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "where-the-label-comes-from",
+      "title": "Where TikTok's AI label comes from",
+      "body": "The label has two sources. The first is file metadata: AI generators and AI-powered editors can write provenance tags into the file they produce — C2PA content credentials, IPTC digital-source markers and generator-specific XMP blocks. TikTok, like other major platforms, has committed to reading industry provenance metadata and disclosing AI-modified content, so a file carrying those tags can be labelled on that evidence alone. The second source is TikTok's own detection: classifiers that decide from the pixels and context whether content was AI-generated, plus any disclosure you select yourself in the posting flow. The metadata half sits in your file; the detection half sits on TikTok's side."
+    },
+    {
+      "id": "what-you-can-clean",
+      "title": "What you can clean before you upload",
+      "body": "The metadata half is yours. If a real photo or video picked up provenance tags because one step in your workflow used AI — a background remover, a generative fill, an AI filter — those tags travel with the file to TikTok. Read the metadata report to see exactly what the file carries, export the clean copy with the provenance tags stripped, and upload that. That removes the documented metadata signal before TikTok ever sees the file — the free tool runs in your browser, on your device, with pixels untouched. If your concern is the same label on a different platform, the [remove the 'made with AI' tag on Instagram](/made-with-ai-tag-instagram/) page covers the identical mechanics on Meta's side."
+    },
+    {
+      "id": "what-no-tool-can-do",
+      "title": "What no tool can do",
+      "body": "No file edit can remove a label TikTok's own detection has applied or will apply: that decision is made from pixels and context on TikTok's servers, not from anything stored in your file. Stripping metadata is not a cloak against detection — a classifier that thinks the content is AI-generated can still label it, and platforms keep improving their detection. If TikTok has already labelled a published post, the label lives on TikTok's side and your options are the disclosure and reporting controls TikTok itself provides, not a file edit. Be wary of any tool promising to remove a platform's AI label itself — it cannot."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I remove TikTok's AI label from a post that is already up?",
+      "answer": "A file edit cannot reach a label TikTok has already applied — that label lives on TikTok's side, not in your file. Cleaning the metadata helps only before upload: it removes one of the signals TikTok reads, so the next upload starts without it. If detection labelled the post, only TikTok's own controls change how that post displays."
+    },
+    {
+      "question": "My photo or video is real. Why did TikTok label it AI?",
+      "answer": "Most often an AI editing step — a filter, a background removal, a generative fill — wrote provenance metadata into the file, and TikTok reads that industry metadata as evidence of AI involvement. Clean the tags and upload the stripped copy. If the label still appears, TikTok's detection decided from the content itself, and no file change affects that."
+    },
+    {
+      "question": "Does your tool remove TikTok's AI label?",
+      "answer": "It removes the file metadata that feeds the label, before you upload. The label itself is TikTok's decision, made after upload — no honest tool can promise to switch that off, and we do not."
+    },
+    {
+      "question": "Does stripping metadata change my image or video?",
+      "answer": "No. The clean export keeps every pixel, frame and resolution exactly as they were — only the metadata blocks (EXIF, XMP, IPTC, C2PA and generator tags) are removed. It runs free in your browser with no sign-up."
+    }
+  ]
+}
