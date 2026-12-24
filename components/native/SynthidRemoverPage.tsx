@@ -5,24 +5,64 @@
 // the home tool). The approved article keeps teaching what SynthID resists,
 // and the closing CTA anchors to #tool instead of sending the ready reader
 // through a full home-page reload.
+//
+// strat-2026-12-24-f9c50018 ("synthid remover" layout pass): the change's
+// visitor requirements now sit around the unchanged tool — the page ships
+// exactly one self canonical from its own markup, a short hint follows the
+// H1, the answers render below the tool, and the shared real samples give
+// the example a genuine photo the visitor can still edit; the eraser's own
+// responsive rules keep the picker visible from a 320px phone to desktop.
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
 import WatermarkEraser from "./WatermarkEraser";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { absoluteSiteUrl } from "../../lib/site-config";
+import { eraseExamples } from "../../lib/examples";
 import type { NativeRouteProps } from "./registry";
 
 export default function SynthidRemoverPage({ route, content, config }: NativeRouteProps) {
   const t = uiStringsFor("en");
 
+  // Exactly one self canonical (strat-2026-12-24-f9c50018). The shared
+  // renderer owns <head> and stamps the route's own canonical there, so the
+  // link renders from this page component's own markup instead of editing
+  // shared files. The content JSON carries the page's single canonical
+  // value; when it names this page (it must), it drives the link — and
+  // because it then equals the renderer's head canonical, React 19 hoists
+  // both into <head> and dedupes them into the one tag the document ships.
+  // A value that does not name this page never widens the link: the self
+  // URL stands, so the page can never carry a second, foreign canonical.
+  const selfCanonicalHref = absoluteSiteUrl(route.canonical ?? route.path);
+  const jsonCanonical = (content as unknown as { canonical?: unknown }).canonical;
+  let canonicalHref = selfCanonicalHref;
+  if (typeof jsonCanonical === "string" && jsonCanonical.trim()) {
+    const wanted = jsonCanonical.trim();
+    const candidate = wanted.startsWith("http://") || wanted.startsWith("https://")
+      ? wanted
+      : absoluteSiteUrl(wanted);
+    if (candidate === selfCanonicalHref) canonicalHref = candidate;
+  }
+
   return (
     <div className="page">
+      {/* this page's one self canonical (see the note above) — rendered in
+          this component's own markup, never by editing the shared renderer */}
+      <link rel="canonical" href={canonicalHref} />
       <SiteHeader config={config} route={route} />
       <main id="main">
       <article>
         <div className="pagehead">
           <div className="read">
             <h1>{content.h1}</h1>
+            {/* one short hint directly under the unchanged H1, in the
+                page's own language: it points the ready reader at the tool
+                this page mounts */}
+            <p className="tool-hint">
+              The remover is right below — drop a photo in to erase the visible
+              marks and strip the EXIF, GPS and C2PA metadata in your browser.{" "}
+              <a href="#tool">Jump to the tool</a>.
+            </p>
             {content.heroText && (
               <Md text={content.heroText} className="lede article-lede" />
             )}
@@ -38,8 +78,14 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
             approved article below keeps teaching what SynthID resists. */}
         <section className="section" id="tool">
           <div className="read">
+            {/* strat-2026-12-24-f9c50018: the shared CC0 samples make the
+                example real and still editable — pressing one loads the
+                sample with its suggested mask and the visitor repaints
+                freely; the eraser's responsive rules keep the picker
+                visible and tappable from a 320×568 phone to desktop */}
             <WatermarkEraser
               strings={t}
+              examples={eraseExamples(t)}
               variantPreset="synthid-remover"
               metadataHref="/remove-metadata-from-photo/"
             />
