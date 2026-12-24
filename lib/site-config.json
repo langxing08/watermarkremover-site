@@ -1214,6 +1214,87 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-11"
+    },
+    {
+      "path": "/remove-date-from-photo/",
+      "contentKey": "remove-date-from-photo",
+      "title": "Remove Date from Photo — Clear Time Stamps Free, In Your Browser",
+      "description": "Remove a date stamp from a photo you own: auto-detect finds the printed time stamp, an on-device model rebuilds the pixels, and the clean copy exports at original resolution — free, no sign-up, in your browser.",
+      "index": true,
+      "canonical": "/remove-date-from-photo/",
+      "navLabel": "Date stamp remover",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-18"
+    },
+    {
+      "path": "/remove-emoji-from-photo/",
+      "contentKey": "remove-emoji-from-photo",
+      "title": "Remove Emoji from Photo — Erase an Emoji Sticker Free, In Your Browser",
+      "description": "Remove an emoji from a photo you own: brush over the emoji or let auto-detect find it, an on-device model rebuilds the pixels, and the clean copy exports at original resolution — free, no sign-up, in your browser.",
+      "index": true,
+      "canonical": "/remove-emoji-from-photo/",
+      "navLabel": "Emoji remover",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-18"
+    },
+    {
+      "path": "/remove-sticker-from-photo/",
+      "contentKey": "remove-sticker-from-photo",
+      "title": "Remove Sticker from Photo — Clean Stickers Off Photos Free, In Your Browser",
+      "description": "Remove a sticker from a photo you own: mask the sticker, an on-device inpainting model rebuilds what was behind it, and the clean copy exports at original resolution — free, no sign-up, in your browser.",
+      "index": true,
+      "canonical": "/remove-sticker-from-photo/",
+      "navLabel": "Sticker remover",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-18"
     }
   ],
   "nav": [
@@ -2533,6 +2614,23 @@
         {
           "label": "ChatGPT metadata",
           "href": "/remove-chatgpt-metadata/"
+        }
+      ]
+    },
+    {
+      "title": "Remove marks from photos",
+      "links": [
+        {
+          "label": "Remove date from photo",
+          "href": "/remove-date-from-photo/"
+        },
+        {
+          "label": "Remove emoji from photo",
+          "href": "/remove-emoji-from-photo/"
+        },
+        {
+          "label": "Remove sticker from photo",
+          "href": "/remove-sticker-from-photo/"
         }
       ]
     }
