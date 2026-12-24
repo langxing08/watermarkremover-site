@@ -4,6 +4,7 @@
 > 执行人：站长。每一步都带「状态」列（⬜ 待执行 / ✅ 完成 / ⚠️ 受阻），执行完打勾。
 > 冻结令 `orq_m1lqsi` 照旧：本单**不改站内代码、不合并、不上线**，以下全部为平台/后台手工操作。
 > 关联：站长 12-20 Waffo 工单（live 密钥、四商品、webhook、结账实测）；恢复销售单 orq_mwozgh（价格页四档按钮已上线实测可见）。
+> 本单（task_de213fa2b00f48149304）：新增 `scripts/waffo-live-ops.mjs`（live 四商品建/发布 + webhook 注册，幂等、密钥走环境变量、intro 不支持时明确回退）与 §9 执行面/人工清单；站内代码零改动，冻结令 `orq_m1lqsi` 照旧。
 
 ## 0. 一页结论（先读这个）
 
@@ -86,10 +87,12 @@ P1.4 期望值（逐字）：
 
 验收：四商品在店内均为 published。以后改价**不要改 id**——站点按 id 找商品，没有映射表可改。
 
-### P3 · webhook 注册与验签 —— 状态：⚠️ 待平台确认接收端后再注册
-- 验签公钥 secret：`WAFFO_WEBHOOK_PROD_PUBLIC_KEY`（P1.3）。
-- 注册 URL：⚠️ **先向平台确认履约接收端**。当前仓库代码没有任何 webhook 接收路由——`backend/api.mjs` 只有 contact / events / pay/status / pay/checkout 四组路由，`/api/pay/webhook` 现在会 404；api.mjs 头注释声明「商品、密钥对、webhook 注册由平台 out-of-band 提供」。平台确认接收端 URL 且能写本站 D1（orders/plans 表）之后，再在 Waffo 后台注册；**平台确认前不要把 webhook 指到站点域名**。若平台确认接收端不在平台侧，按 §5 第 2 条开代码任务（冻结令期间等站长发话）。
-- [ ] P3.1 注册 webhook（URL = 平台确认的接收端），事件订阅至少含「支付成功 / 订阅生效」。
+### P3 · webhook 注册与验签 —— 状态：⬜ 待注册（接收端已在库内）
+- 验签公钥 secret：`WAFFO_WEBHOOK_PROD_PUBLIC_KEY`（P1.3）。未绑定时 `POST /api/pay/webhook` 会如实回 503 `webhook_not_configured`，先绑（P1.3）再注册。
+- 注册 URL：`https://watermarkrm.com/api/pay/webhook` —— 接收端已在仓库内：上一单合并的 `backend/api.mjs` `payWebhookRoute`（验签 → upsertUser + applyPurchase 写 D1）。本节早先「先向平台确认接收端、`/api/pay/webhook` 会 404」的整段警告**作废**；线上 serving 以合并部署为准。
+- 事件订阅：至少含「支付成功 / 订阅生效」；脚本按 `backend/api.mjs` 识别的全集订阅（payment.succeeded / payment.success / payment.paid / payment.completed / charge.succeeded / invoice.paid / checkout.completed / subscription.activated / created / resumed / renewed），多余事件被接收端 2xx 忽略，安全。
+- 注册方式二选一：**首选**跑 `scripts/waffo-live-ops.mjs`（幂等、自动保存注册回执，见 §9.1）；或在 Waffo 后台按 §9.2 手工填同一 URL。
+- [ ] P3.1 注册 webhook（URL = 上行），注册后把回执 JSON 粘贴进 §9.1 的回执位。
 - [ ] P3.2 验收：Waffo 后台发送 test event → 接收端应答 2xx → §6 查询 D1 orders 出现/更新 paid 行。
 
 ### P4 · live 结账实测与验收判定 —— 状态：⬜ 未开始
@@ -116,8 +119,9 @@ P1.4 期望值（逐字）：
 - [ ] T2.1 四商品在 test 店核对/创建并发布。
 - 验收：预览点购买不再 product_not_found（与 T4.1 一并验证）。
 
-### T3 · 测试回调 —— 状态：⬜ 待平台确认
-- wrangler.toml 只给正式列了 `WAFFO_WEBHOOK_PROD_PUBLIC_KEY`，preview 段没有对应密钥名；若 Waffo test 回调也要验签，先向平台要密钥名（形如 `WAFFO_WEBHOOK_TEST_PUBLIC_KEY`）再绑。接收端缺口与 §3 P3 相同。
+### T3 · 测试回调 —— 状态：⬜ 待绑定
+- 接收端缺口已消除：`POST /api/pay/webhook` 已在仓库内（上一单合并）；preview 验签密钥名以 `backend/api.mjs` `webhookKeys()` 为准、逐字为 `WAFFO_WEBHOOK_TEST_PUBLIC_KEY`：`npx wrangler secret put WAFFO_WEBHOOK_TEST_PUBLIC_KEY --env preview`。未绑定时该路由如实回 503，不影响结账本身。
+- test webhook 注册 URL 与 §3 P3 同形、换成 preview host：`https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev/api/pay/webhook`（`scripts/waffo-live-ops.mjs` 只管 live 店，test 店注册在 Waffo 后台按本行 URL 手工填）。
 
 ### T4 · 测试购买全流程 —— 状态：⬜ 未开始
 | 步骤 | 操作 | 判定 | 状态 |
@@ -129,7 +133,7 @@ P1.4 期望值（逐字）：
 ## 5. 代码侧结论（冻结令 orq_m1lqsi 遵守声明）
 1. **本单零代码改动**：keysBound（secret 绑定）、四商品（Waffo 后台）、webhook 注册（平台侧）、结账路由（已在线）都不需要改仓库；审计未发现四商品定义漂移，不存在「必须改代码才能接通」的情形——因此没有做任何补丁，默认分支与线上一致（`7ec56462d25b`）。
 2. 已知遗留（属「支付成功后的履约闭环」，不是「接通结账」，需站长发话后另开代码任务）：
-   - webhook 履约接收端不在仓库内：`POST /api/pay/webhook` 现在会 404；`backend/util.mjs` 的 `applyPurchase` / `upsertUser`（写 plans 授权、orders 回执、purchase 事件）已备好但没有任何路由调用。若平台确认履约接收端不在平台侧，需在 `backend/api.mjs` 增加 `POST /api/pay/webhook`（验签 `WAFFO_WEBHOOK_PROD_PUBLIC_KEY` → 解析 Waffo 事件 → upsertUser + applyPurchase 写 D1）。涉及真实收款履约与 Waffo 事件/验签规范，冻结令期间不动；届时也**只推预览、不合并**。
+   - ~~webhook 履约接收端不在仓库内~~ **已消除（上一单合并）**：`POST /api/pay/webhook` 已落在 `backend/api.mjs`（`payWebhookRoute`：验签 `WAFFO_WEBHOOK_PROD_PUBLIC_KEY` / `WAFFO_WEBHOOK_TEST_PUBLIC_KEY` → upsertUser + applyPurchase 写 D1），本文早先「会 404」的描述作废。本单（task_de213fa2b00f48149304）补的是运维面：新增 `scripts/waffo-live-ops.mjs`（live 建品/发布 + webhook 注册，幂等、密钥走环境变量、不改价），不改任何站内行为。
    - intro 不受支持时的文案回退（§2.2）同样属代码改动，同一冻结约束。
 3. 仓库当前**没有 /orders 页面**（付费时代的账号/订单面已随登录路由一并移除，site-config routes 无此路由）；「/orders 留下站点回执」以 D1 `orders` 表 `status='paid'` 行为准（§6 命令），或按平台如另提供的订单面板查看。
 
@@ -155,3 +159,65 @@ npx wrangler d1 execute DB --env preview --remote --command 'SELECT * FROM plans
 | 结账 502，日志 `waffo_checkout_rejected` 含 403/KYB | KYB 未过审 | 如实报告「只差 KYB 过审」，不判失败 |
 | 结账 504 | Waffo 不可达 | 稍后重试 |
 | 结账页开了但价格/名称不对 | 商品参数与 §3 P2 表不符 | 在 Waffo 后台改商品参数（勿改 id） |
+
+## 8. 接线核对与部署后验证（task_1c3ca2f59d2c47b887e1 · 基准 commit `b28c70053d31`）
+
+### 8.1 接线审计结论（代码事实，零代码改动）
+- `backend/util.mjs waffoCredentials()`：`SHIPSITE_ENVIRONMENT === "preview"` → 读 `PAYMENT_TEST_MERCHANT_ID` + `PAYMENT_TEST_PRIVATE_KEY`；其余（production）→ 读 `PAYMENT_MERCHANT_ID` + `PAYMENT_PRIVATE_KEY`。两环境的读取名与 wrangler.toml 注释列出的 secret 名逐字一致，无占位符、无交叉误绑。
+- `backend/api.mjs payStatusRoute()`：`keysBound = Boolean(waffoCredentials(env).configured)`——两个 secret 都非空即 `configured=true`，`ready = keysBound && products.length > 0`。该路由只读 env，无 DB、无 provider 调用，密钥绑定后立即返回 keysBound=true。
+- `worker.mjs` 不直接读任何支付密钥，所有 /api/* 经 `handleApiRequest` 进入 api.mjs。`wrangler.toml` 的 `[vars]` 只放非敏感的 `NEXT_PUBLIC_SITE_URL` / `SHIPSITE_ENVIRONMENT`（后者正是 waffoCredentials 的环境开关）；支付密钥按 Workers 约定走 `wrangler secret put`，不写入 toml 明文——secret 不在 toml 里不是漏配。
+- 因此接线本身无缺陷：正式站 keysBound=false 是「live secret 尚未 put 到正式 Worker」的运维缺口（§3 P1），绑定即翻转。本单只把 wrangler.toml 两段注释更新为如实指向本节与 §3 P1 / §4 T1（移除过时的「None is connected yet」声明），不改任何代码与配置值。
+- 未宣称已部署或已验证线上：以下命令由站长/平台在合并部署后执行。
+
+### 8.2 部署后验证命令
+```bash
+# 正式 Worker secret 清单：应出现 PAYMENT_MERCHANT_ID 与 PAYMENT_PRIVATE_KEY
+# （P1.3 后再加 WAFFO_WEBHOOK_PROD_PUBLIC_KEY；GOOGLE_* / REPLICATE_* 与收款链路无关）
+npx wrangler secret list --env production
+
+# 预览 Worker secret 清单：应出现 PAYMENT_TEST_MERCHANT_ID 与 PAYMENT_TEST_PRIVATE_KEY
+npx wrangler secret list --env preview
+
+# /api/pay/status 期望输出（正式，P1 绑定后，逐字）：
+curl -sS https://watermarkrm.com/api/pay/status
+# {"ready":true,"keysBound":true,"products":["pro","pro-annual","studio","studio-annual"]}
+
+# /api/pay/status 期望输出（预览，T1 绑定后，同一期望值）：
+curl -sS https://prj-5b5219ab0a0138730e4436e1-wat.shipsite-preview.dev/api/pay/status
+```
+
+判定：secret list 出现对应两键且 /api/pay/status 返回上述 JSON，即接线完成。`wrangler secret put` 对已部署 Worker 立即生成新版本生效，无需另行部署。若 secret list 已有两键而 keysBound 仍为 false，才属接线/环境标签问题，回报平台复查。
+
+## 9. live 四商品建品/发布与 webhook 注册（task_de213fa2b00f48149304 · 基准 commit `d23c63d027e3`）
+
+上一单合并后生产仍未接通：正式站 `/api/pay/status` 报 keysBound=false、平台读 Waffo 库存报 `waffo_site_not_found`、四商品未创建。本节是本单的执行与回执面——绑密钥（§3 P1）、建品、注册 webhook 全是平台/后台操作，**不改任何站内代码**，冻结令 `orq_m1lqsi` 照旧。
+
+### 9.1 首选路径：运行 `scripts/waffo-live-ops.mjs`（幂等，自动保存注册回执）
+- 密钥只从环境变量读（`PAYMENT_MERCHANT_ID` / `PAYMENT_PRIVATE_KEY`，即 §3 P1.1/P1.2 绑定的同名 live 配套），脚本内不落任何密钥值；脚本只写回执文件与终端输出，不改仓库其它文件（回执 JSON 默认写 `docs/shipsite/changes/waffo-live-ops-receipt.json`，`--out` 可改路径）：
+
+```bash
+# 先只读预检（验证密钥/店铺可达、报告四商品现状，不做任何写操作）：
+PAYMENT_MERCHANT_ID=… PAYMENT_PRIVATE_KEY=… node scripts/waffo-live-ops.mjs --dry-run
+# 真跑（建/发布四商品 + 注册 webhook）：
+PAYMENT_MERCHANT_ID=… PAYMENT_PRIVATE_KEY=… node scripts/waffo-live-ops.mjs
+```
+
+- 行为约定：启动时先与 `site/lib/plans.ts` 比对四商品（名称/价格/计费/intro），不一致即拒跑（以 plans.ts 为准）；先查后建，create 回 already-exists、publish 回 already-published 一律按已完成处理——**重复运行不重复建品**；价格不一致只在回执标注、后台改价勿改 id（§7），绝不静默改价。
+- intro 回退：若 Waffo 拒绝首月优惠字段，`pro` 按 $12/月 原价创建发布，终端与回执都写明「Waffo 不支持 intro」（衔接 §2.2 的文案二选一；冻结令期间相关改动只到预览）。
+- 退出码：0 成功 · 1 出错（缺密钥/目录漂移/API 失败）· 2 受阻（`waffo_site_not_found` / 403 Store not approved → 转 §9.2；site not found 先回 §3 P0）。
+- **webhook 注册回执位（站长执行后回填）**——回执 = 收据文件的 `webhook.receipt` 字段，粘贴于此：⬜ 待回填
+
+```json
+（脚本成功注册后，把 docs/shipsite/changes/waffo-live-ops-receipt.json 的 webhook 段粘贴到这里）
+```
+
+### 9.2 人工清单（环境 = live × 商品 × 状态）—— 脚本受阻或站长选后台操作时逐行执行
+| 环境 | product_id（逐字） | 商品名 | 价格 | 计费周期 | 首月 intro | 目标状态 | 当前状态 |
+|---|---|---|---|---|---|---|---|
+| live | `pro` | Pro | 12 USD/月 | month | 6 USD 首月；后台无 intro 字段则不填、按 $12/月 建并在工单注明「Waffo 不支持 intro」 | published | ⬜ |
+| live | `pro-annual` | Pro Annual | 120 USD/年 | year | — | published | ⬜ |
+| live | `studio` | Studio | 29 USD/月 | month | — | published | ⬜ |
+| live | `studio-annual` | Studio Annual | 290 USD/年 | year | — | published | ⬜ |
+| live | webhook 注册 | — | — | — | — | URL = `https://watermarkrm.com/api/pay/webhook`，事件 = 支付成功 + 订阅生效（全集见 §3 P3）；回执贴 §9.1 回执位 | ⬜ |
+
+执行注意（与 §3 一致）：product_id 逐字等于 plan id（含连字符，勿加前后缀）；发布状态必须 publish（草稿不能结账）；读店报 site not found 先做 §3 P0；被 403 Store not approved 挡住属 KYB——其余各项就位后如实标注「只差 KYB 过审」，过审后从 §3 P4.1 重测；改价只改参数、勿改 id（§7）。
