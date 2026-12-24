@@ -9,6 +9,18 @@
 //                                        of this site's own on-device eraser
 //                                        erasing that centre watermark
 //
+// It also synthesizes the two long-tail-page sample marks on top of the desk
+// clean copy and cleans them through the same real end-to-end run:
+//
+//   public/images/derived/remove-emoji-clean.w960.webp    the emoji sample's
+//                                                         clean copy
+//   public/images/derived/remove-sticker-clean.w960.webp  the sticker
+//                                                         sample's clean copy
+//
+// Both marks are drawn programmatically — pure SVG shapes, no fonts, no
+// fetched assets — so every sample this script touches stays CC0-derived and
+// licence-clean.
+//
 // It runs the eraser end to end, exactly as a visitor does: serves the built
 // dist/, opens the home page, presses the desk CC0 sample chip (which loads
 // /samples/desk-stamped.png and paints its suggested mask from
@@ -177,6 +189,230 @@ function stampGeometry(imgW, imgH) {
   return { svg, rects };
 }
 
+// ---- synthesized emoji and sticker overlays (long-tail-page samples) ----
+// Both marks are drawn as pure SVG shapes — circles, rects and one star path
+// — so synthesis needs no fonts and fetches nothing, and each geometry is a
+// pure function of the image size. Each function reports the pixel rects
+// covering its drawing, so the script can derive the mask box it brushes and
+// later verifies.
+
+function emojiGeometry(imgW, imgH) {
+  const r = Math.round(imgW * 0.075);
+  const cx = Math.round(imgW * 0.76);
+  const cy = Math.round(imgH * 0.68);
+  const eyeR = Math.max(3, Math.round(r * 0.13));
+  const eyeDx = Math.round(r * 0.42);
+  const eyeDy = Math.round(r * 0.22);
+  const mouthY = cy + Math.round(r * 0.22);
+  const mouthHalf = Math.round(r * 0.55);
+  const mouth =
+    `M ${cx - mouthHalf} ${mouthY} A ${mouthHalf} ${Math.round(r * 0.42)} 0 0 0 ${cx + mouthHalf} ${mouthY}`;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${imgW}" height="${imgH}" viewBox="0 0 ${imgW} ${imgH}">` +
+    `<circle cx="${cx + Math.round(r * 0.06)}" cy="${cy + Math.round(r * 0.08)}" r="${r}" fill="#141414" opacity="0.35"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffc83d" stroke="#b98900" stroke-width="${Math.max(2, Math.round(r * 0.07))}"/>` +
+    `<circle cx="${cx - eyeDx}" cy="${cy - eyeDy}" r="${eyeR}" fill="#5a3b00"/>` +
+    `<circle cx="${cx + eyeDx}" cy="${cy - eyeDy}" r="${eyeR}" fill="#5a3b00"/>` +
+    `<path d="${mouth}" fill="none" stroke="#5a3b00" stroke-width="${Math.max(3, Math.round(r * 0.12))}" stroke-linecap="round"/>` +
+    `</svg>`;
+  return { svg, rects: [[cx - r, cy - r, 2 * r, 2 * r]] };
+}
+
+function stickerGeometry(imgW, imgH) {
+  const bw = Math.round(imgW * 0.2);
+  const bh = Math.round(bw * 1.25);
+  const border = Math.max(4, Math.round(bw * 0.09));
+  const cx = Math.round(imgW * 0.26);
+  const cy = Math.round(imgH * 0.3);
+  const rot = -7;
+  const rad = (rot * Math.PI) / 180;
+  const R = Math.round(bw * 0.3);
+  const rIn = Math.round(R * 0.45);
+  const star = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? R : rIn;
+    star.push(`${(rr * Math.cos(ang)).toFixed(1)} ${(rr * Math.sin(ang)).toFixed(1)}`);
+  }
+  const badge = (fill, extra) =>
+    `<rect x="${-bw / 2 - extra}" y="${-bh / 2 - extra}" width="${bw + 2 * extra}" height="${bh + 2 * extra}" rx="${Math.round(bw * 0.18)}" fill="${fill}"/>`;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${imgW}" height="${imgH}" viewBox="0 0 ${imgW} ${imgH}">` +
+    `<g transform="translate(6,8)"><g transform="translate(${cx},${cy}) rotate(${rot})">${badge("#141414", border)}</g></g>` +
+    `<g transform="translate(${cx},${cy}) rotate(${rot})">` +
+    badge("#ffffff", border) +
+    `<rect x="${-bw / 2}" y="${-bh / 2}" width="${bw}" height="${bh}" rx="${Math.round(bw * 0.14)}" fill="#e4572e"/>` +
+    `<path d="M ${star.join(" L ")} Z" fill="#ffffff" transform="translate(0,${Math.round(bh * 0.06)})"/>` +
+    `</g>` +
+    `</svg>`;
+  const hw = bw / 2 + border, hh = bh / 2 + border;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [ex, ey] of [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]]) {
+    const x = cx + ex * Math.cos(rad) - ey * Math.sin(rad);
+    const y = cy + ex * Math.sin(rad) + ey * Math.cos(rad);
+    minX = Math.min(minX, x); minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+  }
+  return { svg, rects: [[Math.floor(minX), Math.floor(minY), Math.ceil(maxX - minX), Math.ceil(maxY - minY)]] };
+}
+
+// Captures the tool's own full-resolution PNG export: clicks the PNG download
+// and saves the file; if the download event does not fire, falls back to the
+// exact blob the result figure is showing. Shared by the desk flow and the
+// synthesized-overlay flows.
+async function captureToolExport(page, rawPath) {
+  mkdirSync(dirname(rawPath), { recursive: true });
+  try {
+    const download = page.waitForEvent("download", { timeout: 20000 });
+    await page.click('[data-tool-download="png"]');
+    const d = await download;
+    await d.saveAs(rawPath);
+  } catch {
+    const b64 = await page.evaluate(async () => {
+      const src = document.querySelector('.compare-img[data-side="after"]')?.src
+        ?? document.querySelector(".compare-frame .after-img")?.src;
+      if (!src) return null;
+      const buf = new Uint8Array(await (await fetch(src)).arrayBuffer());
+      let s = "";
+      for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return btoa(s);
+    });
+    if (!b64) await fail("no download event and no result figure to capture");
+    writeFileSync(rawPath, Buffer.from(b64, "base64"));
+    console.log("generate-sample-clean: saved from the result figure blob (download event did not fire)");
+  }
+}
+
+// One synthesized long-tail sample, end to end: draw the mark onto the desk
+// CC0 clean copy, load it through the tool's real upload path, brush a mask
+// over it like a visitor, run the on-device eraser, capture the export, and
+// verify it before writing the 960px-wide WebP the long-tail pages embed.
+async function generateOverlayClean(page, { name, geometry }) {
+  if (!existsSync(OUT)) await fail(`the ${name} sample builds on the committed desk clean copy, but ${OUT} is missing`);
+  const { width: w, height: h } = await sharp(OUT).metadata();
+  if (w < 960) await fail(`the ${name} base is only ${w}px wide — a w960 export would have to upscale`);
+  const geo = geometry(w, h);
+  let bx0 = w, by0 = h, bx1 = 0, by1 = 0;
+  for (const [rx, ry, rw2, rh2] of geo.rects) {
+    bx0 = Math.min(bx0, rx); by0 = Math.min(by0, ry);
+    bx1 = Math.max(bx1, rx + rw2); by1 = Math.max(by1, ry + rh2);
+  }
+  const box = { x: bx0 / w, y: by0 / h, w: (bx1 - bx0) / w, h: (by1 - by0) / h };
+
+  // synthesize the "before" sample: the desk clean copy plus the drawn mark.
+  // Only the cleaned WebPs are committed; the stamped intermediate stays in
+  // .cache/.
+  const beforePath = join(ROOT, `.cache/${name}-stamped.png`);
+  mkdirSync(dirname(beforePath), { recursive: true });
+  const basePx = await sharp(OUT).removeAlpha().raw().toBuffer();
+  const beforeBuf = await sharp(basePx, { raw: { width: w, height: h, channels: 3 } })
+    .composite([{ input: Buffer.from(geo.svg), left: 0, top: 0 }])
+    .png()
+    .toBuffer();
+  writeFileSync(beforePath, beforeBuf);
+  const strokes = await strokePixels(beforePath, box);
+  if (strokes < 600) await fail(`the synthesized ${name} overlay barely shows in the sample — drawing failed`);
+  console.log(`generate-sample-clean: ${name} overlay drawn — ${strokes} stroke pixels in its box`);
+
+  // the tool's real upload path, then a brush mask over the mark — the same
+  // load-and-paint a visitor makes
+  await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle", timeout: 60000 });
+  let fileInput = page.locator('.toolcard input[type="file"]').first();
+  if (!(await fileInput.count())) fileInput = page.locator('input[type="file"]').first();
+  if (!(await fileInput.count())) await fail("no file input in the tool to load the synthesized sample through");
+  await fileInput.setInputFiles(beforePath);
+  try {
+    await page.waitForSelector('.toolcard[data-state="editing"]', { timeout: 30000 });
+  } catch {
+    await fail(`${name}: the tool did not enter its editing state after the upload — the upload path changed`);
+  }
+  await page.waitForSelector(".toolcard canvas", { timeout: 30000 });
+  await page.waitForTimeout(300); // let the photo settle into the canvas before painting
+  let cb = await page.locator(".toolcard canvas.tool-canvas").first().boundingBox().catch(() => null);
+  if (!cb) cb = await page.locator(".toolcard canvas").first().boundingBox().catch(() => null);
+  if (!cb) await fail(`could not locate the editing canvas to brush the ${name} mask`);
+  const px = (fx) => cb.x + fx * cb.width;
+  const py = (fy) => cb.y + fy * cb.height;
+  const inset = Math.max(box.w, box.h) * 0.15;
+  for (const fy of [0.2, 0.4, 0.6, 0.8]) {
+    await page.mouse.move(px(box.x + inset), py(box.y + fy * box.h));
+    await page.mouse.down();
+    await page.mouse.move(px(box.x + box.w - inset), py(box.y + fy * box.h), { steps: 12 });
+    await page.mouse.up();
+  }
+  for (const fx of [0.2, 0.4, 0.6, 0.8]) {
+    await page.mouse.move(px(box.x + fx * box.w), py(box.y + inset));
+    await page.mouse.down();
+    await page.mouse.move(px(box.x + fx * box.w), py(box.y + box.h - inset), { steps: 12 });
+    await page.mouse.up();
+  }
+  await page.click('.toolcard [data-tool-primary]');
+  console.log(`generate-sample-clean: ${name} erase running (on-device model)…`);
+  await page.waitForSelector('.toolcard[data-state="success"]', { timeout: 300000 });
+
+  const rawPath = join(ROOT, `.cache/${name}-clean-raw.png`);
+  await captureToolExport(page, rawPath);
+
+  // verify the export on full-resolution bytes: the tool's output must differ
+  // strongly inside the brushed mask, leave the rest of the photo as it was,
+  // and the mark's strokes must be gone — the same local-contrast measure the
+  // desk flow decides "the stamp is there / gone" with.
+  const a = await sharp(beforePath).removeAlpha().raw().toBuffer();
+  const b = await sharp(rawPath).removeAlpha().raw().toBuffer();
+  const metaA = await sharp(beforePath).metadata();
+  const metaB = await sharp(rawPath).metadata();
+  if (metaA.width !== metaB.width || metaA.height !== metaB.height || a.length !== b.length) {
+    await fail(`${name}: size mismatch — before ${metaA.width}x${metaA.height}, after ${metaB.width}x${metaB.height}`);
+  }
+  // brush strokes can spill past the mark's bounding box, so the change
+  // statistics run on a slightly inflated box; anything strongly changed
+  // beyond it (plus a 72px feather margin) is damage outside the mask.
+  const INF = 0.04;
+  const vBox = { x: Math.max(0, box.x - INF), y: Math.max(0, box.y - INF), w: 0, h: 0 };
+  vBox.w = Math.min(1 - vBox.x, box.w + 2 * INF);
+  vBox.h = Math.min(1 - vBox.y, box.h + 2 * INF);
+  const x0 = Math.round(vBox.x * w), x1 = Math.round(Math.min(1, vBox.x + vBox.w) * w);
+  const y0 = Math.round(vBox.y * h), y1 = Math.round(Math.min(1, vBox.y + vBox.h) * h);
+  const PAD = 72;
+  let inChanged = 0, inTotal = 0, outChanged = 0, outTotal = 0, strongOut = 0, strongIn = 0;
+  for (let y = 0; y < h; y++) {
+    const insideY = y >= y0 && y < y1;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 3;
+      const diff = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+      if (insideY && x >= x0 && x < x1) {
+        inTotal++;
+        if (diff > 10) inChanged++;
+        if (diff > 25) strongIn++;
+      } else {
+        outTotal++;
+        if (diff > 10) outChanged++;
+        if (diff > 25 && !(x >= x0 - PAD && x < x1 + PAD && y >= y0 - PAD && y < y1 + PAD)) strongOut++;
+      }
+    }
+  }
+  const inFrac = inChanged / Math.max(1, inTotal);
+  const outFrac = outChanged / Math.max(1, outTotal);
+  console.log(`generate-sample-clean: ${name} — changed pixels inside mask ${(inFrac * 100).toFixed(1)}%, outside ${(outFrac * 100).toFixed(2)}%`);
+  if (inFrac < 0.05) await fail(`${name}: masked region barely changed — the brush mask missed the mark`);
+  if (outFrac > 0.005) await fail(`${name}: too much changed outside the mask — not a clean masked erase`);
+  if (strongOut > 0) await fail(`${name}: ${strongOut} strongly changed pixels outside the mask region — damage outside the brushed area`);
+  if (strongIn < inTotal * 0.01) await fail(`${name}: masked region changed only faintly — the fill is not visible proof the mark was erased`);
+  const strokesAfter = await strokePixels(rawPath, box);
+  console.log(`generate-sample-clean: ${name} — stroke pixels ${strokes} before, ${strokesAfter} after (fail above ${(0.4 * strokes).toFixed(0)})`);
+  if (strokesAfter > 0.4 * strokes) await fail(`the ${name} mark is still readable in the cleaned copy`);
+
+  const outFile = join(ROOT, "public/images/derived", `remove-${name}-clean.w960.webp`);
+  mkdirSync(dirname(outFile), { recursive: true });
+  await sharp(rawPath).resize({ width: 960 }).webp({ quality: 90 }).toFile(outFile);
+  const outMeta = await sharp(outFile).metadata();
+  if (outMeta.format !== "webp" || outMeta.width !== 960) {
+    await fail(`${name}: derived file came out ${outMeta.format} ${outMeta.width}px wide, expected webp at 960px`);
+  }
+  const bytes = await readFile(outFile);
+  console.log(`generate-sample-clean: committed ${outFile} ${(bytes.length / 1024).toFixed(0)} KiB, sha256 ${createHash("sha256").update(bytes).digest("hex")}`);
+}
+
 // Strong local-contrast pixels (|pixel − blur| ≥ 40 in greyscale) inside a
 // normalised box — the same measure the watermark-gone check uses, so "the
 // stamp is there" and "the stamp is gone" are decided by one definition.
@@ -261,32 +497,8 @@ try {
   console.log("generate-sample-clean: erase finished");
 
   // 3. capture the tool's own full-resolution PNG export
-  let saved = false;
   const RAW = join(ROOT, ".cache/sample-desk-clean-raw.png");
-  mkdirSync(dirname(RAW), { recursive: true });
-  try {
-    const download = page.waitForEvent("download", { timeout: 20000 });
-    await page.click('[data-tool-download="png"]');
-    const d = await download;
-    await d.saveAs(RAW);
-    saved = true;
-  } catch {
-    // fallback: take the exact blob the result figure is showing
-    const b64 = await page.evaluate(async () => {
-      const src = document.querySelector('.compare-img[data-side="after"]')?.src
-        ?? document.querySelector(".compare-frame .after-img")?.src;
-      if (!src) return null;
-      const buf = new Uint8Array(await (await fetch(src)).arrayBuffer());
-      let s = "";
-      for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-      return btoa(s);
-    });
-    if (!b64) await fail("no download event and no result figure to capture");
-    writeFileSync(RAW, Buffer.from(b64, "base64"));
-    console.log("generate-sample-clean: saved from the result figure blob (download event did not fire)");
-    saved = true;
-  }
-  if (!saved) await fail("could not capture the tool's output");
+  await captureToolExport(page, RAW);
 
   // The committed files are those bytes re-encoded at JPEG quality 95
   // (progressive, 4:4:4) under the same .png names — the site's byte
@@ -494,9 +706,16 @@ try {
 
   const sha = createHash("sha256").update(committed).digest("hex");
   console.log(`generate-sample-clean: committed ${OUT} ${(committed.length / 1024).toFixed(0)} KiB, sha256 ${sha}`);
+
+  // 5. the two long-tail-page samples, through the same real end-to-end run:
+  //    synthesized mark on the desk clean copy, brushed mask, on-device erase,
+  //    verified export
+  await generateOverlayClean(page, { name: "emoji", geometry: emojiGeometry });
+  await generateOverlayClean(page, { name: "sticker", geometry: stickerGeometry });
 } finally {
   await browser.close();
   server.close();
 }
 console.log(`generate-sample-clean: wrote ${OUT} — the site's own eraser output at full resolution, JPEG q95 (4:4:4)`);
 console.log("generate-sample-clean: the clean copy's AVIF/WebP derivatives and lib/image-manifest.json are rebuilt from these bytes by the next prebuild (scripts/optimize-images.mjs)");
+console.log("generate-sample-clean: wrote public/images/derived/remove-emoji-clean.w960.webp and public/images/derived/remove-sticker-clean.w960.webp — the synthesized emoji and sticker samples, cleaned by the same on-device eraser");
