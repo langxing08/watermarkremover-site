@@ -208,6 +208,12 @@ export type SiteConfig = {
   contactEmail?: string | null;
 };
 
+// Route registration lives entirely in site-config.json — this module is its
+// typed mirror and needs no per-page code. The long-tail pages
+// /remove-date-from-photo/, /remove-emoji-from-photo/ and
+// /remove-sticker-from-photo/ are registered there and flow through
+// siteConfig into the renderer, the sitemap (app/sitemap.ts) and the footer
+// (footerGroups), exactly like every other route.
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;
 
 // The generation pipeline resolves contentRevised (lib/freshness.ts: newest
