@@ -100,3 +100,40 @@ a machine or a human made it. Kept in step with the machine-readable records in
   the migration run, otherwise by glyph-contrast retention — patch sharpness
   consistent with the surrounding photo, no striped/ghosted banding in the
   patch, and the file re-decoded by a second, independent JPEG decoder).
+
+## Long-tail-page sample clean copies (`public/images/derived/`)
+
+Both files are the verified exports of this site's own on-device eraser on
+synthesized samples, produced end to end by
+`scripts/generate-sample-clean.mjs` in the same run as the desk pair above.
+Unlike the desk pair's responsive variants, nothing larger sits behind them:
+the script's verified export is the source, written directly as a 960px-wide
+WebP (quality 90). The stamped intermediates stay in `.cache/` and are not
+committed. Regenerate: `npm run build && node scripts/generate-sample-clean.mjs`.
+
+### `/images/derived/remove-emoji-clean.w960.webp`
+
+- **Base photo:** this site's own CC0 desk photograph, via its committed
+  clean copy `/images/sample-desk-clean.png` — so no date stamp sits under
+  the synthesized mark.
+- **The mark:** an emoji drawn entirely programmatically — a smiley face of
+  plain SVG circles plus one stroked arc, no fonts, no fetched assets — by
+  `emojiGeometry` in `scripts/generate-sample-clean.mjs`.
+- **How the clean copy is made:** the script loads the synthesized sample
+  through the tool's real upload path, brushes a mask over the emoji like a
+  visitor, runs the on-device repair pass, downloads the export, and only
+  then writes the file — after checking the change stays inside the brushed
+  mask, the emoji's strokes are gone by the same local-contrast measure the
+  desk flow uses, and the rest of the photo is untouched. The script fails
+  loudly instead of shipping a fake clean copy.
+- **Licence:** base photograph CC0/public domain; the synthesized emoji and
+  this clean copy are the site's own original work — no attribution required.
+
+### `/images/derived/remove-sticker-clean.w960.webp`
+
+- Same pipeline, base photo and licence as the emoji clean copy above; the
+  mark is a sticker drawn entirely programmatically — a white-bordered
+  rounded badge with a five-point star, plain SVG shapes, no fonts, no
+  fetched assets — by `stickerGeometry` in
+  `scripts/generate-sample-clean.mjs`, cleaned by the same verified
+  on-device run.
