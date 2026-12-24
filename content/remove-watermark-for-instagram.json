@@ -34,7 +34,7 @@
         },
         {
           "title": "Erase the visible mark",
-          "body": "Auto-detect finds most corner badges and stamps; the brush and rectangle tools let you mask an awkward one precisely. An inpainting model running on your own device rebuilds the masked area from the surrounding pixels, at the photo's full original resolution — you see the result on screen in seconds, without signing in."
+          "body": "Auto-detect finds most corner badges and stamps; the brush and rectangle tools let you mask an awkward one precisely. An inpainting model running on your own device rebuilds the masked area from the surrounding pixels, at the photo's full original resolution — you see the result on screen in seconds, without signing in. For the whole job from the top, [how to remove a watermark from a photo](/how-to-remove-watermark-from-photo/) is the step-by-step guide."
         },
         {
           "title": "Export the clean copy and post it",
@@ -45,7 +45,7 @@
     {
       "id": "what-changes-on-instagram",
       "title": "What a cleaned upload can and cannot change on Instagram",
-      "body": "A cleaned file removes the metadata signal Instagram reads at upload, so a real photo that picked up the AI label from one AI editing step has one fewer input feeding that decision. The classifier half is not yours: if Instagram's detection decides from the pixels alone, no file edit changes that — [our AI watermark removal guide](/ai-watermark-removal/) walks through all three traces together. And a label on a post that is already up cannot be reached by any file edit; Instagram's own post-options menu is the control for that. If your photo carries Google's woven-in SynthID pixel layer, our [SynthID guide](/synthid-remover/) explains what a browser tool can honestly do about it — remove the visible marks and metadata, and say so plainly."
+      "body": "A cleaned file removes the metadata signal Instagram reads at upload, so a real photo that picked up the AI label from one AI editing step has one fewer input feeding that decision. The classifier half is not yours: if Instagram's detection decides from the pixels alone, no file edit changes that — [our AI watermark removal guide](/ai-watermark-removal/) walks through all three traces together. And a label on a post that is already up cannot be reached by any file edit; Instagram's own post-options menu is the control for that. If your photo carries Google's woven-in SynthID pixel layer, our [SynthID guide](/synthid-remover/) explains what a browser tool can honestly do about it — remove the visible marks and metadata, and say so plainly. Coming from TikTok instead? [Remove a TikTok watermark from a photo](/remove-tiktok-watermark-from-photo/) applies the same on-device tool to the static badge on a downloaded photo."
     },
     {
       "id": "rights",
