@@ -22,17 +22,17 @@
     {
       "id": "quick-answer",
       "title": "1. The quick answer: load, detect, brush, export",
-      "body": "You came for the method, so here it is without a detour. To remove a watermark from a photo: open the eraser on this page and drop the image in — PNG, JPEG, WebP, BMP or HEIC. Press **Auto-detect** and the tool outlines the mark it finds, usually a date stamp or corner badge. Brush over anything it missed, or skip detection entirely and paint the mask yourself. Press the erase button: an inpainting model running in your browser rebuilds the masked pixels from the surrounding image. Export the clean copy — the download keeps the photo's original pixel dimensions, because the repair is composited back onto the untouched full-size copy before anything is saved.\n\nThat is the whole job, and it is how to remove watermark from photo files in one browser session. Everything runs on your own device: no upload, no account, no export cap, and the pixels never leave the tab. The rest of this guide makes the method dependable — a real sample run you can reproduce with one press, the honest boundary between what auto-detect finds and what needs a hand-painted mask, the four failures people hit on their first attempt and how to fix each one, and the rights question that decides whether a mark should come off at all."
+      "body": "You came for the method, so here it is without a detour. To remove a watermark from a photo: open the [eraser on this page](/#tool) and drop the image in — PNG, JPEG, WebP, BMP or HEIC. Press **Auto-detect** and the tool outlines the mark it finds, usually a date stamp or corner badge. Brush over anything it missed, or skip detection entirely and paint the mask yourself. Press the erase button: an inpainting model running in your browser rebuilds the masked pixels from the surrounding image. Export the clean copy — the download keeps the photo's original pixel dimensions, because the repair is composited back onto the untouched full-size copy before anything is saved.\n\nThat is the whole job, and it is how to remove watermark from photo files in one browser session. Everything runs on your own device: no upload, no account, no export cap, and the pixels never leave the tab. The rest of this guide makes the method dependable — a real sample run you can reproduce with one press, the honest boundary between what auto-detect finds and what needs a hand-painted mask, the four failures people hit on their first attempt and how to fix each one, and the rights question that decides whether a mark should come off at all."
     },
     {
       "id": "date-stamp-walkthrough",
       "title": "2. A real example: a CC0 date stamp, before and after",
-      "body": "The clearest way to show the method is a real file. The samples under the tool include a CC0 desk photo stamped with an orange `06 12 '24` date mark in the corner — a watermark exactly like the ones cameras and editors bake in. You can run the entire pass on it without choosing a file of your own.\n\n1. Load the sample: press its thumbnail under the tool. The photo loads into the editor and a tuned mask preset paints over the stamp automatically, so you start from a working suggestion instead of a blank canvas.\n2. Check the mask: the highlighted rectangle should cover the whole text line, including the leading digits, with a few pixels of margin. If it clips a character, widen it with the rectangle tool or brush.\n3. Press the erase button. The marked area is rebuilt from the surrounding desk texture — wood grain, shadows and all — while every pixel outside the mask is copied through untouched. On a typical laptop the run finishes in well under a minute, and the progress panel names each stage as it goes.\n4. Compare before and after: the result card shows a before/after slider. Drag it across the corner and the stamp is gone; drag it anywhere else and the photo is identical to the original, which is the point — the repair is local to the mask.\n5. Export: the download button writes the clean copy at the photo's original resolution. Nothing about the rest of the image has moved.\n\nRead the before and after side by side and the difference is one thing only: the date line. That is the whole promise of the mask-and-rebuild approach — it changes the marked pixels and nothing else, and the same five steps work on your own stamped photos."
+      "body": "The clearest way to show the method is a real file. The samples under the tool include a CC0 desk photo stamped with an orange `06 12 '24` date mark in the corner — a watermark exactly like the ones cameras and editors bake in. You can run the entire pass on it without choosing a file of your own — [open the eraser](/#tool) and follow along while you read.\n\n1. Load the sample: [open the eraser](/#tool) and press its thumbnail under the tool. The photo loads into the editor and a tuned mask preset paints over the stamp automatically, so you start from a working suggestion instead of a blank canvas.\n2. Check the mask: the highlighted rectangle should cover the whole text line, including the leading digits, with a few pixels of margin. If it clips a character, widen it with the rectangle tool or brush.\n3. Press the erase button. The marked area is rebuilt from the surrounding desk texture — wood grain, shadows and all — while every pixel outside the mask is copied through untouched. On a typical laptop the run finishes in well under a minute, and the progress panel names each stage as it goes.\n4. Compare before and after: the result card shows a before/after slider. Drag it across the corner and the stamp is gone; drag it anywhere else and the photo is identical to the original, which is the point — the repair is local to the mask.\n5. Export: the download button writes the clean copy at the photo's original resolution — [run the export in the eraser](/#tool). Nothing about the rest of the image has moved.\n\nRead the before and after side by side and the difference is one thing only: the date line. That is the whole promise of the mask-and-rebuild approach — it changes the marked pixels and nothing else, and the same five steps work on your own stamped photos."
     },
     {
       "id": "detect-vs-brush",
       "title": "3. What auto-detect finds, and what you must brush yourself",
-      "body": "Auto-detect is a heuristic, not magic, and knowing its shape saves time. It is calibrated on small, sharp, low-saturation text blocks that out-contrast their surroundings and sit near the photo's border — date stamps, camera badges, editor corner marks. Those it finds on its own: press Auto-detect, and it paints a suggested rectangle covering the whole text line.\n\nWhat it does **not** reliably find, you brush:\n\n- **Semi-transparent logos** laid over mid-tone texture. Their edges do not out-contrast the scene the way a stamp does, so the detector's score stays under its threshold. Paint them with the brush at a comfortable size, or box them with the rectangle tool.\n- **Large or diagonal marks** that span a big share of the frame. The detector deliberately refuses regions wider than half the photo, because a hit that big is usually a scene feature, not a mark. Mask large marks in sections.\n- **Marks over busy detail** — foliage, water, fabric. Detection can miss them, and even when it fires, tighten the mask by hand so the rebuild borrows from the right texture.\n- **Woven-in invisible marks** such as SynthID, which survive crops and re-encoding by design. [What SynthID is](/what-is-synthid/) explains why no honest browser tool erases those — the eraser here is for visible marks only.\n\nWhen detection misses, nothing is lost: brush the mark yourself and run the erase exactly the same way. The mask is the input that matters; how it got there is up to you."
+      "body": "Auto-detect is a heuristic, not magic, and knowing its shape saves time. It is calibrated on small, sharp, low-saturation text blocks that out-contrast their surroundings and sit near the photo's border — date stamps, camera badges, editor corner marks. Those it finds on its own: press Auto-detect, and it paints a suggested rectangle covering the whole text line.\n\nWhat it does **not** reliably find, you brush:\n\n- **Semi-transparent logos** laid over mid-tone texture. Their edges do not out-contrast the scene the way a stamp does, so the detector's score stays under its threshold. Paint them with the brush at a comfortable size, or box them with the rectangle tool.\n- **Large or diagonal marks** that span a big share of the frame. The detector deliberately refuses regions wider than half the photo, because a hit that big is usually a scene feature, not a mark. Mask large marks in sections.\n- **Marks over busy detail** — foliage, water, fabric. Detection can miss them, and even when it fires, tighten the mask by hand so the rebuild borrows from the right texture.\n- **Woven-in invisible marks** such as SynthID, which survive crops and re-encoding by design. [What SynthID is](/what-is-synthid/) explains why no honest browser tool erases those — the eraser here is for visible marks only.\n\nWhen detection misses, nothing is lost: brush the mark yourself and run the erase exactly the same way. The mask is the input that matters; how it got there is up to you. One boundary stays fixed no matter how it got painted: an invisible, woven-in provenance layer such as SynthID is built to survive exactly this edit and no honest browser tool removes it, and a mark across a face or fine text leaves traces the model cannot invent back — brush tightly, inspect at full zoom, and judge the preview before you export."
     },
     {
       "id": "troubleshooting",
@@ -70,6 +70,18 @@
     {
       "question": "What if auto-detect misses the watermark?",
       "answer": "Brush over the mark yourself and run the erase exactly the same way. The detector is calibrated on stamp-style marks and passes on faint logos or large overlays; the mask is the input that matters, however you paint it."
+    },
+    {
+      "question": "Can I remove a watermark from a photo without Photoshop?",
+      "answer": "Yes. The eraser on this page does the whole job in your browser: auto-detect or brush masking, an on-device inpainting rebuild, and a full-resolution export — no install, no account, and the photo never uploads."
+    },
+    {
+      "question": "Does this work on a phone?",
+      "answer": "Yes. The tool runs in a mobile browser and the erase happens on the device. Fine masking is easier on a larger screen or with a stylus, but the workflow — load, detect or brush, erase, export — is identical."
+    },
+    {
+      "question": "Which watermarks cannot be removed?",
+      "answer": "An invisible, woven-in provenance layer such as SynthID is built to survive exactly this kind of edit, and no honest browser tool removes it while keeping the picture intact. Very large marks over fine detail can also leave traces; brush tightly and judge the preview before you export."
     }
   ],
   "schema": {
@@ -131,6 +143,30 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Brush over the mark yourself and run the erase exactly the same way. The detector is calibrated on stamp-style marks and passes on faint logos or large overlays; the mask is the input that matters, however you paint it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I remove a watermark from a photo without Photoshop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The eraser on this page does the whole job in your browser: auto-detect or brush masking, an on-device inpainting rebuild, and a full-resolution export — no install, no account, and the photo never uploads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this work on a phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The tool runs in a mobile browser and the erase happens on the device; the workflow — load, detect or brush, erase, export — is identical."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which watermarks cannot be removed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An invisible, woven-in provenance layer such as SynthID is built to survive exactly this kind of edit, and no honest browser tool removes it while keeping the picture intact. Very large marks over fine detail can also leave traces; brush tightly and judge the preview before you export."
             }
           }
         ]
