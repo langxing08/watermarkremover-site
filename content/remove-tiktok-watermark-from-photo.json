@@ -1,0 +1,164 @@
+{
+  "slug": "/remove-tiktok-watermark-from-photo/",
+  "canonical": "https://watermarkrm.com/remove-tiktok-watermark-from-photo/",
+  "title": "Remove TikTok Watermark from Photo — Free, In Your Browser",
+  "description": "Remove a TikTok watermark from a downloaded photo you own: brush out the static badge in your browser, strip the metadata, and export at original resolution. Free, no sign-up — and honest about what a photo tool cannot do.",
+  "h1": "How to remove a TikTok watermark from a downloaded photo",
+  "heroText": "A photo saved from TikTok usually carries a static badge — the platform's mark and the creator's @username — burned into the pixels of the picture. If the photo is yours, or you have the right to edit it, the free tool at the top of this page removes that badge the same way it removes any corner stamp: auto-detect or the brush masks it, an inpainting model rebuilds the area on your device, and the clean copy exports at the photo's original resolution. What this page cannot do is stated just as plainly: a photo tool cannot remove the moving watermark on a TikTok video, and it should never touch anyone else's work.",
+  "updatedAt": "2026-12-19",
+  "ctas": [
+    {
+      "label": "Clean a TikTok photo now",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "The general watermark removal guide",
+      "href": "/how-to-remove-watermark-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-mark-is",
+      "title": "What the TikTok watermark on a photo actually is",
+      "body": "On photo posts the mark is static: a small badge in a corner of the image showing the platform's name and the creator's @username, burned into the pixels when the file is downloaded. It does not move, it does not change size, and it sits in the same place in every copy of that picture — which makes it exactly the kind of mark an inpainting brush handles well. A screenshot of the post carries the same badge, and it cleans the same way."
+    },
+    {
+      "id": "rights",
+      "title": "Only remove it from photos you own or have the right to edit",
+      "body": "This is a creator-first tool, and the rule is simple: clean the badge off your own exports, or off images you are licensed to edit. The badge carries the creator's @username, and stripping it from someone else's photo erases their attribution — reposting another creator's work with the mark scrubbed off is misappropriation, and removing rights-owner marks you have no authority over can be unlawful (in the US, 17 U.S.C. § 1202 covers removing copyright management information). If the picture is yours and the badge is a leftover from your own download, cleaning it before reusing it elsewhere is straightforward housekeeping."
+    },
+    {
+      "id": "how-to",
+      "title": "How to remove the badge from a photo you own",
+      "steps": [
+        {
+          "title": "Open the tool and drop the photo in",
+          "body": "The eraser at the top of this page loads your image entirely in your browser — nothing uploads and there is no sign-up. Drop the downloaded file or a screenshot of the post; both work the same way."
+        },
+        {
+          "title": "Mask the badge",
+          "body": "Auto-detect suggests most corner marks the moment the photo lands; accept the suggestion, or paint over the badge yourself with the brush or rectangle. Keep the mask tight around the mark and the @username text so the rebuild keeps the surrounding detail."
+        },
+        {
+          "title": "Run the erase and compare the result",
+          "body": "An inpainting model running on your own device rebuilds the masked pixels from the surrounding image. When the run finishes, a before/after slider shows the cleaned copy against the original straight from your own run — drag the divider to check the patch before you download."
+        },
+        {
+          "title": "Export the clean copy",
+          "body": "The download keeps the photo's original resolution, and the export drops the EXIF, GPS and provenance records stored beside the pixels — see the field-by-field walkthrough on [how to remove metadata from a photo](/remove-metadata-from-photo/)."
+        }
+      ]
+    },
+    {
+      "id": "save-clean-first",
+      "title": "Before you erase anything: try saving a clean copy first",
+      "body": "The cheapest watermark removal is the one you never have to do. If the post is yours, check what TikTok's own options give you first: saving your own content can deliver the photo without the badge, and that copy beats any inpainted result. Use the eraser on this page when no clean source exists — an old download, a photo whose original you no longer have, or a screenshot that was all you kept."
+    },
+    {
+      "id": "screenshots",
+      "title": "A screenshot works too",
+      "body": "If the download button is gone or the post is only reachable as a screen capture, take the screenshot and treat it like any watermarked photo: the badge is static pixels, so auto-detect or one brush pass masks it and the same on-device run cleans it. The screenshot's resolution is the ceiling — the export keeps exactly the pixels the capture had, no more."
+    },
+    {
+      "id": "honest-limits",
+      "title": "What this page honestly cannot do",
+      "body": "Three boundaries, stated plainly. First, video: the watermark on a TikTok video moves and bounces between corners frame by frame, and a still-photo inpainting tool cannot follow it — that work is out of scope here. Second, other people's content: the @username in the badge is the creator's attribution, and no tool should erase it from work that is not yours to edit. Third, invisible traces: if a photo also carries a hidden provenance layer, a browser tool removes the visible badge and the stored metadata and says so — our [AI watermark removal guide](/ai-watermark-removal/) covers what the hidden layers resist. Cleaning a photo for another platform? The same tool and the same rules apply on [remove watermark for Instagram](/remove-watermark-for-instagram/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I remove a TikTok watermark from a photo?",
+      "answer": "Drop the downloaded photo or a screenshot into the tool at the top of this page, mask the badge (auto-detect usually finds corner marks on its own), and run the erase. The rebuild happens on your device and the clean copy exports at the photo's original resolution — free, no sign-up."
+    },
+    {
+      "question": "Can this remove the TikTok watermark from a video?",
+      "answer": "No. The video watermark moves between corners as the clip plays, so it needs frame-by-frame treatment a still-photo tool cannot follow. This page handles the static badge on photo posts and screenshots only, and says so rather than pretending otherwise."
+    },
+    {
+      "question": "Is it legal to remove a TikTok watermark?",
+      "answer": "It depends on whose photo it is. Removing the badge from your own export, or from an image you are licensed to edit, is ordinary housekeeping. Removing the mark — the creator's @username included — from someone else's work to repost it unattributed is misappropriation, and stripping rights-owner marks without authority is unlawful in the US under 17 U.S.C. § 1202."
+    },
+    {
+      "question": "Why does a saved TikTok photo have a watermark at all?",
+      "answer": "The badge is burned into downloads so the creator's @username travels with the picture wherever it is reposted. That is exactly why the right move on someone else's photo is to leave the mark in place — and why cleaning your own export before reusing it is fine."
+    },
+    {
+      "question": "Will erasing the badge lower the photo's quality?",
+      "answer": "Only inside the masked area: the inpainting pass rewrites the pixels the badge covered and leaves the rest untouched, and the export keeps the photo's full original resolution with its metadata stripped. The badge is gone; everything around it is the photo you downloaded."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to remove a TikTok watermark from a downloaded photo",
+        "description": "A creator-first guide to removing the static TikTok badge from a downloaded photo you own: erase it in your browser with an on-device inpainting tool, try the platform's own clean save first, and read honestly why video watermarks are out of scope.",
+        "datePublished": "2026-12-19",
+        "dateModified": "2026-12-19",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I remove a TikTok watermark from a photo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drop the downloaded photo or a screenshot into the tool at the top of this page, mask the badge (auto-detect usually finds corner marks on its own), and run the erase. The rebuild happens on your device and the clean copy exports at the photo's original resolution — free, no sign-up."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can this remove the TikTok watermark from a video?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The video watermark moves between corners as the clip plays, so it needs frame-by-frame treatment a still-photo tool cannot follow. This page handles the static badge on photo posts and screenshots only."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it legal to remove a TikTok watermark?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It depends on whose photo it is. Removing the badge from your own export or an image you are licensed to edit is ordinary housekeeping. Removing it from someone else's work to repost it unattributed is misappropriation, and stripping rights-owner marks without authority is unlawful in the US under 17 U.S.C. § 1202."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does a saved TikTok photo have a watermark at all?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The badge is burned into downloads so the creator's @username travels with the picture wherever it is reposted. That is why the right move on someone else's photo is to leave the mark in place, and why cleaning your own export before reusing it is fine."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will erasing the badge lower the photo's quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only inside the masked area: the inpainting pass rewrites the pixels the badge covered and leaves the rest untouched, and the export keeps the photo's full original resolution with its metadata stripped."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Got the downloaded photo in front of you? Drop it into the tool at the top of this page — the badge comes off on your device, the clean copy keeps its original resolution, and nothing uploads.",
+    "cta": {
+      "label": "Clean a TikTok photo now",
+      "href": "#tool"
+    }
+  }
+}
