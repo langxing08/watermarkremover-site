@@ -1,0 +1,165 @@
+{
+  "slug": "/remove-date-from-photo/",
+  "canonical": "https://watermarkrm.com/remove-date-from-photo/",
+  "title": "Remove Date from Photo — Free, In Your Browser, No Sign-Up",
+  "description": "Remove a date stamp or time stamp from a photo in your browser: auto-detect or brush the mark, rebuild the pixels on your device, and export at original resolution. Free, no sign-up — with an honest account of what works and what does not.",
+  "h1": "Remove date from photo",
+  "heroText": "A date stamp baked into the corner of a photo is one of the easiest marks to remove well: it is small, sharp, low-colour text that sits near the edge — exactly the shape the eraser on this page is calibrated to find. Drop the photo in, let auto-detect outline the date or time stamp, brush over anything it misses, and an inpainting model running on your own device rebuilds the masked pixels from the surrounding image. The clean copy exports at the photo's full original resolution, free, with no sign-up, and nothing uploads at any step. This page also covers the case people ask about most — old scanned prints — and the honest limits: when a date comes out clean in one pass, and when the surrounding texture makes the result worth inspecting at full zoom.",
+  "updatedAt": "2026-12-22",
+  "ctas": [
+    {
+      "label": "Remove the date stamp now",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "Read the full watermark removal guide",
+      "href": "/how-to-remove-watermark-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-to",
+      "title": "How to remove a date from a photo in four steps",
+      "body": "The working tool sits at the top of this page, and the whole job is four steps on a photo you own.\n\nTo remove a time stamp from photo files the same way, follow the identical steps — the detector treats a `14:32` clock line exactly like a calendar date.",
+      "steps": [
+        {
+          "title": "Drop the photo into the tool above",
+          "body": "The image loads in your browser and never leaves your device — no account, no upload. Auto-detect runs first on its own and suggests a rectangle over the date stamp the moment the photo lands, because edge-hugging low-colour text is the mark shape it is tuned for."
+        },
+        {
+          "title": "Check the suggested mask, tighten it if needed",
+          "body": "The suggestion should cover the whole date line — every digit and the small quote mark camera firmware loves — plus a few pixels of margin. If it clips a character, widen it with the rectangle tool; if detection found nothing, brush the line yourself. The mask is the input that matters, however it got there."
+        },
+        {
+          "title": "Run the erase",
+          "body": "An inpainting model running on your own device rebuilds the masked pixels from the surrounding image — sky, wood grain, fabric, whatever borders the stamp. Every pixel outside the mask is copied through untouched, so the rest of the photo cannot shift."
+        },
+        {
+          "title": "Compare and export at original resolution",
+          "body": "The result card shows a before/after slider you can drag across the corner to confirm the date is gone and nothing else changed. The download writes the clean copy at the photo's full original resolution — the repair is composited back onto the untouched full-size file before it saves."
+        }
+      ]
+    },
+    {
+      "id": "old-scans",
+      "title": "Old photo scans: the case that needs the most patience",
+      "body": "Prints from the film era carry dates in two forms, and they behave differently. Orange one-liner stamps on the print's border — the kind minilab machines pressed into the emulsion — scan as raised, saturated text that usually survives as a sharp mark, and the tool treats them like any other stamp: detect, mask, rebuild. Dates written into the picture area itself, or handwritten dates and darkened film-edge markings that came through the scan, are harder: decades of fade, grain and scanner noise soften the edges that make automatic detection confident.\n\nFor those, skip auto-detect expectations and go straight to the brush. Keep the mask tight around the writing, run the erase, and inspect the result at full zoom before you keep it. On badly degraded scans the rebuild can come back soft, because the model has to invent detail from grainy surroundings — a small crop that removes the border entirely, or accepting the faint texture that remains, is sometimes the more honest outcome than a polished patch on a family archive. The erase is free and local, so running it twice with two different masks costs nothing but a minute."
+    },
+    {
+      "id": "before-and-after",
+      "title": "See it on the desk sample: before and after",
+      "body": "You do not need a photo of your own to watch this work. Under the tool sits a CC0 desk photo stamped with an orange date mark — the same sample the home page uses — with its clean copy already produced by a real run of this eraser on-device. Press the sample's thumbnail, and the tuned mask preset paints over the stamp; press erase, and the result card's before/after slider shows the rebuilt corner against the original, the same comparison pair as the published clean copy.\n\nDrag the divider across the corner and the date line disappears; drag it anywhere else and the photo is identical to the original. That locality is the whole promise of the mask-and-rebuild method — the marked pixels change, and nothing else does.",
+      "image": {
+        "src": "/images/sample-desk-clean.png",
+        "alt": "The CC0 sample desk photo with its orange date stamp erased",
+        "caption": "The desk sample's date stamp, erased by a real run of the tool on this page — load the stamped original from the thumbnails under the tool and the result slider reproduces this comparison."
+      }
+    },
+    {
+      "id": "honest-boundaries",
+      "title": "What this can honestly fix — and what it cannot",
+      "body": "Dates in the shapes described above — small, sharp, low-saturation text near a photo's border — are the detector's home ground, and most come out clean in one pass. The honest boundaries sit just outside it.\n\nA date laid over busy detail like foliage, water or fabric can defeat detection, and even a hand-painted mask may rebuild with slightly wrong texture there — run it and judge at full zoom. A date that spans a large share of the frame will not be auto-detected at all, by design: the detector refuses regions wider than half the photo because at that size a hit is usually a scene feature. Erasing a date does not touch the file's hidden half — the EXIF timestamp fields that record when the photo was actually taken survive a pixel edit, and if you want those gone too, run the clean copy through the [metadata remover](/remove-metadata-from-photo/). And no pixel edit undoes a date that a viewer simply knows — removing the stamp changes the image, not the history behind it.\n\nOne more boundary worth naming: if the tool's detection finds nothing and you are unsure where the mark is, the tool says so rather than painting a guess. A low-confidence result should look like nothing found, not like a wrong patch."
+    },
+    {
+      "id": "rights",
+      "title": "Only remove dates from photos you may edit",
+      "body": "A date stamp on your own shot, your own scan, or a client file you are licensed to clean is ordinary maintenance, and this page is built for it. A date mark on someone else's work you do not have the right to alter is different: removing a rights statement you have no authority over is unlawful in the US (17 U.S.C. § 1202) regardless of how small the mark is. The practical test is the same one the [full watermark removal guide](/how-to-remove-watermark-from-photo/) applies — could you show the unmarked original or a licence for the edit? If yes, proceed."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removing the date stamp reduce the photo's quality?",
+      "answer": "No. Only the pixels inside the masked date area are rebuilt; the rest of the image is copied untouched, and the download keeps the photo's full original resolution."
+    },
+    {
+      "question": "Will this also remove the date stored in the photo's metadata?",
+      "answer": "No — those are two different things. The eraser rebuilds the visible pixels of the stamp, while the EXIF fields recording when the photo was taken live beside the pixels and survive the edit. Run the clean copy through the metadata remover if you want the hidden timestamps gone too."
+    },
+    {
+      "question": "Can I remove a date from an old scanned photo?",
+      "answer": "Often, yes. Lab-printed border stamps scan sharp and usually erase cleanly. Handwritten or faded dates inside the picture area need a hand-painted brush mask, and on degraded scans the rebuild can come back soft — inspect at full zoom and consider a crop if the result is not good enough."
+    },
+    {
+      "question": "What if auto-detect does not find the date stamp?",
+      "answer": "The detector is calibrated on small, sharp, low-colour text near a photo's edge and passes on faded, oversized or busy-background marks. Brush the line yourself and run the erase the same way — the mask is the input that matters, however you painted it."
+    },
+    {
+      "question": "Is removing a date from a photo free here?",
+      "answer": "Yes. Detection, erasing and the export all run in your own browser with no sign-up and no export cap — the photo never leaves your device."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove Date from Photo — Free, In Your Browser, No Sign-Up",
+        "description": "How to remove a date stamp or time stamp from a photo in your browser: auto-detect or brush the mark, rebuild the pixels on-device, and export at original resolution — with the honest limits of scan cleanup.",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does removing the date stamp reduce the photo's quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Only the pixels inside the masked date area are rebuilt; the rest of the image is copied untouched, and the download keeps the photo's full original resolution."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will this also remove the date stored in the photo's metadata?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The eraser rebuilds the visible stamp pixels, while EXIF timestamps live beside the pixels and survive the edit; run the clean copy through the metadata remover to strip those too."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I remove a date from an old scanned photo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Often, yes. Border stamps usually erase cleanly; handwritten or faded dates need a hand-painted mask, and degraded scans may rebuild soft — inspect at full zoom."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if auto-detect does not find the date stamp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Brush the line yourself and run the erase the same way. The detector is calibrated on small, sharp, low-colour text near a photo's edge; the mask is the input that matters."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is removing a date from a photo free here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Detection, erasing and export run in your own browser with no sign-up and no export cap — the photo never leaves your device."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Got a stamped photo ready? Drop it into the tool at the top of this page — auto-detect suggests the date line, one press erases it, and the clean copy downloads at original resolution.",
+    "cta": {
+      "label": "Remove the date stamp now",
+      "href": "#tool"
+    }
+  }
+}
