@@ -1,0 +1,58 @@
+{
+  "title": "ComfyUI Prompt Metadata Remover — Strip PNG Info, Free",
+  "description": "Remove ComfyUI and Automatic1111 prompt and workflow metadata from generated PNGs in your browser — free, no sign-up, pixels untouched.",
+  "h1": "ComfyUI prompt metadata remover",
+  "heroText": "Every image ComfyUI or Automatic1111 saves carries its full recipe inside the file: the prompt, the negative prompt, the sampler, steps, seed, model checkpoint and — for ComfyUI — the entire node workflow as JSON, written into the PNG's tEXt and iTXt chunks. This page reads that metadata and exports a clean copy with it stripped, in your browser, free, with the pixels untouched. Drop the generated image in, read the report, download the clean file.",
+  "updatedAt": "2026-12-18",
+  "ctas": [
+    {
+      "label": "Clean the PNG now",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "How the metadata report works",
+      "href": "/remove-metadata-from-photo/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-comfyui-writes",
+      "title": "What ComfyUI and A1111 write into the file",
+      "body": "Stable Diffusion UIs do not draw metadata into the picture — they store it beside the pixels, as structured chunks inside the container.\n\nAutomatic1111 saves PNGs with a `prompt` tEXt chunk holding the whole parameter block: the prompt and negative prompt, the model hash, sampler name, steps, CFG scale, seed, denoising strength, clip skip, LoRA hashes and the 'Version: f2.0' line. Its JPEG and WebP saves carry the same block in EXIF.\n\nComfyUI writes two JSON blobs: a `prompt` chunk with the resolved node graph's inputs, and a `workflow` chunk (in older builds a `workflow` iTXt) with the full editor graph — node positions, links, model names, everything needed to rebuild the generation. Load the file in ComfyUI and the whole setup comes back; anyone with the file sees it too.\n\nBoth write plain, unencrypted text — that is the point: the format is designed for sharing prompts. The [metadata report](/remove-metadata-from-photo/) behind this page reads the same chunks and names the generator traces it finds, such as 'Stable Diffusion / ComfyUI', before anything is removed."
+    },
+    {
+      "id": "how-to-remove-it",
+      "title": "How to strip it here",
+      "body": "No mask, no settings — this is a metadata job, not an edit.\n\n1. Drop the generated image in — PNG, JPEG, WebP, BMP or HEIC, straight from the output folder.\n2. Read the report: format, size, any EXIF camera rows, GPS presence, content credentials and the generator traces found — the report lists what the file actually carries before you decide.\n3. Export the clean copy: for a PNG the export keeps only the structural chunks (IHDR, PLTE, IDAT, tRNS, IEND), which removes every tEXt, iTXt and zTXt block — the `prompt`, `workflow` and A1111 parameter chunks included — while the pixel data stays bit-exact, at original resolution, with no recompression.\n4. Check the before/after sizes on the report: the export writes no new tags on the way out.\n\nEverything runs on your device in the browser — the file never leaves it, there is no sign-up and no export cap."
+    },
+    {
+      "id": "limits",
+      "title": "What this can and cannot do",
+      "body": "What it does: removes the text-chunk metadata you control — prompt, negative prompt, parameters, workflow JSON, EXIF and XMP — and hands you the same picture without them. Loading the cleaned PNG in ComfyUI or A1111 will not restore the setup, and prompt-inspecting tools have nothing left to read.\n\nWhat it cannot do, said plainly: a clean file does not make a platform treat the image differently. Sites label uploads from their own detection and from signals beyond your file's metadata — [how the 'Made with AI' label works](/made-with-ai-label/) covers that side. And a mark woven into the pixels, like an invisible watermark, is not metadata: stripping chunks cannot touch it, and we make no claims about defeating such marks. If you also need a visible mark erased, that is a pixel edit — the [watermark removal guide](/ai-watermark-removal/) explains both jobs and which tool does which."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does removing the metadata change the image quality?",
+      "answer": "No. The clean export copies the picture's pixel data exactly — same resolution, no recompression. Only the text and metadata chunks are removed; JPEG exports are rebuilt without their APP metadata segments with the compressed data untouched."
+    },
+    {
+      "question": "Can I still open the cleaned PNG in ComfyUI or A1111?",
+      "answer": "You can open and use it as an image, but the workflow is gone: ComfyUI reads the `workflow` chunk to restore the graph, and A1111's PNG Info tab reads the `prompt` chunk. After cleaning, neither finds anything — that is the point of the export. If you want to keep the recipe, save a copy of the report or the original before stripping."
+    },
+    {
+      "question": "Does this also work on A1111 JPEG and WebP saves?",
+      "answer": "Yes. Automatic1111 writes the parameter block into EXIF for JPEG and WebP outputs; the report reads those segments and the clean export strips them the same way."
+    },
+    {
+      "question": "Will removing the prompt metadata remove an 'AI' label a platform added?",
+      "answer": "Not by itself. Metadata is one documented signal platforms can read, but they may also label from their own detection of the pixels. Cleaning the file removes the signal you control — the prompt and workflow inside the PNG — not a label a platform has already applied. What platforms do is covered on the label page, honestly."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The report and the clean export run entirely on your own device, free, with no sign-up and no cap. Only the optional paid cloud refine on other pages is billed — this page never sends your file anywhere."
+    }
+  ]
+}
