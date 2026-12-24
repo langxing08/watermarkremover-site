@@ -1214,6 +1214,33 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-11"
+    },
+    {
+      "path": "/remove-tiktok-watermark-from-photo/",
+      "contentKey": "remove-tiktok-watermark-from-photo",
+      "title": "Remove TikTok Watermark from Photo — Free, In Your Browser",
+      "description": "Remove a TikTok watermark from a downloaded photo you own: brush out the static badge in your browser, strip the metadata, and export at original resolution. Free, no sign-up — and honest about what a photo tool cannot do.",
+      "index": true,
+      "canonical": "/remove-tiktok-watermark-from-photo/",
+      "navLabel": "TikTok watermark",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-19"
     }
   ],
   "nav": [
