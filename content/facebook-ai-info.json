@@ -1,0 +1,49 @@
+{
+  "title": "Facebook 'AI info' Labels — What Meta Reads and What You Can Change",
+  "description": "Why Facebook shows an 'AI info' label: Meta reads IPTC and C2PA provenance metadata from your file, and runs its own detection. What you can clean, and what no tool can change.",
+  "h1": "The 'AI info' label on Facebook",
+  "heroText": "Facebook labels a photo 'AI info' — the name Meta gave its AI label in 2024, after calling it 'Made with AI' — from two kinds of signals: provenance metadata inside the file you upload, and Meta's own detection. You control the first signal and not the second. This page separates the two, so you know exactly what cleaning the file can and cannot change.",
+  "ctas": [
+    {
+      "label": "Strip the metadata before you upload",
+      "href": "/remove-metadata-from-photo/",
+      "primary": true
+    },
+    {
+      "label": "What C2PA credentials are",
+      "href": "/what-is-c2pa/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-meta-reads",
+      "title": "Part 1: the metadata Meta reads — what you can change",
+      "body": "When you upload an image, Meta's systems read the industry provenance metadata the file carries: IPTC digital-source-type tags, which photo and editing software write to mark how an image was created, and C2PA content credentials, the signed manifest attached by tools like Firefly and DALL·E ([how a manifest works](/what-is-c2pa/)). When those tags indicate AI generation or heavy AI editing, the post gets the label. This half lives inside your file, so it is the half you can change: read the metadata report, export a clean copy with the provenance tags stripped, and upload that file instead — the pixels are untouched, only the tags are gone ([what gets stripped](/c2pa-remover/)). A common case is a real photograph that picked up the label because one editing step used AI and signed the file; cleaning the metadata removes that documented signal before it reaches Meta."
+    },
+    {
+      "id": "what-meta-decides",
+      "title": "Part 2: Meta's own detection — what you cannot change",
+      "body": "The second signal is Meta's. Its classifiers can decide from the pixels alone that an image is AI-generated or AI-edited, and once a post is labelled, the label lives on Facebook's side — in Meta's systems, not in your file. No file edit can reach it: re-uploading a metadata-clean copy removes the provenance signal, but if the classifier still flags the pixels, the label stays. There is also no honest way to promise otherwise. Any tool claiming to remove an 'AI info' label that Meta has already applied, or to make AI images undetectable to Meta, is promising something it does not control. The same two-signal split holds on Instagram ([the Instagram version of this label](/made-with-ai-tag-instagram/))."
+    },
+    {
+      "id": "rename",
+      "title": "Why the label says 'AI info' now",
+      "body": "Until July 2024 the label read 'Made with AI'. Meta renamed it 'AI info' after photographers showed real photos being labelled because a single AI editing step had written provenance tags into the file — the label described one edit, not the picture. The rename did not change how the signals work: metadata in the file and Meta's own detection still feed the same label, and this page's split — the file half you can clean, the platform half you cannot — applies to both names."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I remove an 'AI info' label from a post that is already up?",
+      "answer": "Not by editing the file. A label Facebook has already applied lives on Meta's side; no metadata change reaches back to it. Facebook offers the poster a label control in the post's options menu that changes how the label is shown on that post — that is the mechanism for an existing post. For the next upload, a clean export removes the metadata signal before Meta ever sees the file."
+    },
+    {
+      "question": "My photo is real. Why did Facebook label it?",
+      "answer": "Most often an AI editing step — a filter, a background removal, a generative fill — wrote IPTC or C2PA provenance tags into the file, and Meta reads that industry metadata and labels on its strength. Check the report, strip the tags, and upload the clean copy. If the label persists, Meta's classifier decided from the pixels, and no file edit changes that."
+    },
+    {
+      "question": "Does your tool remove the AI info label?",
+      "answer": "It removes the provenance metadata that can feed the label — IPTC digital-source-type tags and C2PA content credentials — from your file before you upload, free, in your browser. The label itself is Meta's decision, made after upload from signals that include its own detection; no honest tool can promise to switch that off, and this site does not."
+    }
+  ]
+}
