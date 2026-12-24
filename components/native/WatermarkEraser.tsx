@@ -2817,19 +2817,39 @@ function applyBoundaryGrain(level: FillLevel): void {
 // A stamp-style mark reads as a small, sharp, low-saturation text block that
 // out-contrasts its surrounding ring and sits near the photo's border. The
 // detector downsamples to a 640px probe, builds integral images of gradient,
-// stroke (edge) and colour-outlier pixels, and scores every square window on
-// contrast ratio against its ring, stroke share, colour-outlier share and
-// border bias. The winning window must clear a threshold calibrated on this
-// site's own samples: the desk photo's date stamp scores ~2.6, a busy photo
-// without a mark stays below ~2.35, and anything under the threshold reports
-// "nothing marked" honestly instead of painting the subject. The window is
-// then grown over the connected stroke pixels (re-collecting in the box
-// dilated 60% each pass until the percentile box is stable), so the mask
-// covers the whole text line — the desk sample's best window spans only the
-// "'24" tail, and two growth passes bring "06 12" inside without leaking
-// into the scene.
+// stroke (edge), colour-outlier and neutral-ink (low-saturation stroke)
+// pixels, and scores every square window on contrast ratio against its ring,
+// stroke share, colour channel and border bias. Acceptance runs a greedy NMS
+// over the collected windows and applies two bars:
+//
+//   1. the calibrated hard evidence bar (DETECT_SCORE_MIN, unchanged — the
+//      desk photo's date stamp scores ~2.6, a busy photo without a mark
+//      stays below ~2.35, and interior windows keep the exact size set, gates
+//      and colour term they were calibrated with);
+//   2. the corner priority channel for date stamps and small corner
+//      low-colour text: windows on the frame band (border distance ≤ 0.3)
+//      score their colour from neutral ink instead of the sat-outlier term
+//      that would penalise white/gray text, tiny stamp-scale windows get a
+//      relaxed stroke-share gate (small text cannot fill a window the way a
+//      large stamp can), and the accept bar is weighted by distance to the
+//      frame (DETECT_SOFT_MIN at the frame, rising by 1.1 per unit of border
+//      distance, capped just under the hard bar). A candidate needs
+//      dominantly low-saturation strokes, ring contrast ratio ≥ 2.0 and a
+//      stamp-scale window; corner proximity re-ranks the qualifying few.
+//
+// When nothing clears either bar the detector returns null and logs the best
+// score — the caller reports "nothing marked" honestly and paints nothing.
+// The winning window is then grown over the connected stroke pixels
+// (re-collecting in the box dilated 60% each pass until the percentile box
+// is stable), so the mask covers the whole text line — the desk sample's
+// best window spans only the "'24" tail, and two growth passes bring
+// "06 12" inside without leaking into the scene.
 
 const DETECT_SCORE_MIN = 2.42;
+// Corner priority channel floor: strictly below the hard bar, so the channel
+// is an extra chance for corner date/print stamps — never a second, looser
+// gate for the interior.
+const DETECT_SOFT_MIN = 2.15;
 
 function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region | null {
   const W = 640;
@@ -2869,38 +2889,66 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
   const stroke = new Uint8Array(n);
   const satHi = new Uint8Array(n);
   let satHiCount = 0;
+  // Neutral-ink channel (the corner priority channel's evidence): date stamps
+  // and print-shop marks are white/gray/black text — stroke-gradient pixels
+  // with low saturation. The bound adapts to the photo's own palette, so a
+  // colour photo keeps the neutral band tight and an already-gray photo does
+  // not let it swallow every stroke.
+  const neutralTh = Math.min(56, Math.max(22, medSat * 0.8));
+  const mono = new Uint8Array(n);
+  let monoCount = 0;
   for (let i = 0; i < n; i++) {
     if (grad[i] > stTh) stroke[i] = 1;
     if (sat[i] > satHiTh) { satHi[i] = 1; satHiCount++; }
+    if (stroke[i] && sat[i] < neutralTh) { mono[i] = 1; monoCount++; }
   }
   const iw = W + 1;
   const iGrad = new Float64Array(iw * (H + 1));
   const iStr = new Float64Array(iw * (H + 1));
   const iSHi = new Float64Array(iw * (H + 1));
+  const iMono = new Float64Array(iw * (H + 1));
   for (let y = 0; y < H; y++) {
-    let rg = 0, rs = 0, rh = 0;
+    let rg = 0, rs = 0, rh = 0, rm = 0;
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
-      rg += grad[i]; rs += stroke[i]; rh += satHi[i];
+      rg += grad[i]; rs += stroke[i]; rh += satHi[i]; rm += mono[i];
       iGrad[(y + 1) * iw + x + 1] = iGrad[y * iw + x + 1] + rg;
       iStr[(y + 1) * iw + x + 1] = iStr[y * iw + x + 1] + rs;
       iSHi[(y + 1) * iw + x + 1] = iSHi[y * iw + x + 1] + rh;
+      iMono[(y + 1) * iw + x + 1] = iMono[y * iw + x + 1] + rm;
     }
   }
   const rect = (ii: Float64Array, x0: number, y0: number, x1: number, y1: number) =>
     ii[(y1 + 1) * iw + (x1 + 1)] - ii[y0 * iw + (x1 + 1)] - ii[(y1 + 1) * iw + x0] + ii[y0 * iw + x0];
   const gSatShare = satHiCount / n;
+  const gMonoShare = monoCount / n;
   const minDim = Math.min(W, H);
-  let best: { score: number; x: number; y: number; size: number } | null = null;
-  for (const size0 of [44, 64, 92, 132, 188]) {
-    const s = Math.min(Math.max(size0, 28), minDim);
-    const step = Math.max(4, Math.round(s / 4));
+  // Collect every window above the evidence floor, greedy-NMS the peaks
+  // (highest score first, heavy overlaps suppressed), then apply the accept
+  // bars. A window that clears neither bar is dropped — the detector returns
+  // null and the caller reports "nothing marked" honestly, painting nothing.
+  type Candidate = {
+    score: number;
+    x: number;
+    y: number;
+    size: number;
+    bd: number;
+    corner: number;
+    relaxed: boolean;
+    cornerHit: boolean;
+  };
+  const candidates: Candidate[] = [];
+  const collectFloor = DETECT_SOFT_MIN - 0.35;
+  for (const size0 of [24, 32, 44, 64, 92, 132, 188]) {
+    const s = Math.min(Math.max(size0, 24), minDim);
+    const step = Math.max(3, Math.round(s / 4));
     for (let y = 0; y + s <= H; y += step) {
       for (let x = 0; x + s <= W; x += step) {
         const x1 = x + s - 1, y1 = y + s - 1, area = s * s;
         const inGrad = rect(iGrad, x, y, x1, y1) / area;
         const inStroke = rect(iStr, x, y, x1, y1) / area;
         const inSatHi = rect(iSHi, x, y, x1, y1) / area;
+        const inMono = rect(iMono, x, y, x1, y1) / area;
         const pad = Math.round(s * 0.35);
         const rx0 = Math.max(0, x - pad), ry0 = Math.max(0, y - pad);
         const rx1 = Math.min(W - 1, x1 + pad), ry1 = Math.min(H - 1, y1 + pad);
@@ -2909,19 +2957,90 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
         const ringGrad = (rect(iGrad, rx0, ry0, rx1, ry1) - inGrad * area) / ringArea;
         const ringStroke = (rect(iStr, rx0, ry0, rx1, ry1) - inStroke * area) / ringArea;
         const ratio = inGrad / Math.max(4, ringGrad);
-        if (ratio < 1.3 || inStroke < 0.15) continue;
+        const cx = x + s / 2, cy = y + s / 2;
+        // Border distance in 0..1 (0 = on the frame, 1 = dead centre) and the
+        // corner-proximity weight (1 at a corner, fading to 0 away from it):
+        // date stamps and print-shop marks live on the frame, so placement is
+        // distance-weighted evidence.
+        const bd = Math.min(cx, W - 1 - cx, cy, H - 1 - cy) / (minDim / 2);
+        const corner = Math.max(
+          0,
+          1 - Math.min(1, Math.hypot(Math.min(cx, W - 1 - cx), Math.min(cy, H - 1 - cy)) / (minDim / 2)),
+        );
+        const nearFrame = bd <= 0.3;
+        // Tiny corner text cannot fill a window the way a large stamp can: a
+        // small window on the frame accepts a lower stroke share. A relaxed
+        // window never enters through the calibrated hard bar — only through
+        // the corner priority channel.
+        const relaxed = s <= 44 && nearFrame;
+        if (ratio < 1.3 || inStroke < (relaxed ? 0.09 : 0.15)) continue;
         if (ringStroke > inStroke * 0.75) continue;
         const band = inStroke <= 0.5 ? 1 : Math.max(0.25, 1 - (inStroke - 0.5));
-        const colorRatio = (inSatHi + 0.02) / (gSatShare + 0.02);
-        const colorTerm = Math.min(1.4, Math.log(colorRatio));
-        const cx = x + s / 2, cy = y + s / 2;
-        const bd = Math.min(cx, W - 1 - cx, cy, H - 1 - cy) / (minDim / 2);
+        // Colour channel: a stamp is either a colour outlier (a bright logo)
+        // or low-saturation ink (a white/gray/black date or print stamp). On
+        // the frame band, where those stamps live, a dominantly neutral
+        // window scores its colour from the neutral-ink channel — the
+        // sat-outlier term would penalise exactly the ink the mark is made
+        // of. Interior windows keep the calibrated term, so their scores and
+        // the hard bar calibrated on them do not move.
+        const monoShare = inStroke > 0 ? inMono / inStroke : 0;
+        const neutralText = nearFrame && s <= 92 && monoShare >= 0.6 && inSatHi <= inStroke * 0.5;
+        const colorTerm = neutralText
+          ? Math.max(-0.2, Math.min(0.9, Math.log((inMono + 0.01) / (gMonoShare + 0.01))))
+          : Math.min(1.4, Math.log((inSatHi + 0.02) / (gSatShare + 0.02)));
         const score = Math.log(ratio) + colorTerm + (band - 1) * 0.7 + (1 - bd) * 1.0 + (1 - s / 250) * 0.5;
-        if (!best || score > best.score) best = { score, x, y, size: s };
+        if (score < collectFloor) continue;
+        // The priority channel's style gate: dominantly low-saturation
+        // strokes, strong ring contrast, stamp-scale window, on the frame.
+        const cornerHit = neutralText && bd <= 0.28 && ratio >= 2.0;
+        candidates.push({ score, x, y, size: s, bd, corner, relaxed, cornerHit });
       }
     }
   }
-  if (!best || best.score < DETECT_SCORE_MIN) return null;
+  if (!candidates.length) {
+    console.info("[erase][detect] no window cleared the evidence floor; no watermark suggested");
+    return null;
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  const kept: Candidate[] = [];
+  for (const cand of candidates) {
+    if (kept.length >= 6) break;
+    let suppressed = false;
+    for (const k of kept) {
+      const ix = Math.max(0, Math.min(k.x + k.size, cand.x + cand.size) - Math.max(k.x, cand.x));
+      const iy = Math.max(0, Math.min(k.y + k.size, cand.y + cand.size) - Math.max(k.y, cand.y));
+      const inter = ix * iy;
+      const union = k.size * k.size + cand.size * cand.size - inter;
+      if (inter / union > 0.45) {
+        suppressed = true;
+        break;
+      }
+    }
+    if (!suppressed) kept.push(cand);
+  }
+  // Accept, honest by construction. Hard first: the top-scored window after
+  // NMS wins when it clears the calibrated hard bar under the strict stroke
+  // gate — the same acceptance as the old argmax, so nothing that used to be
+  // detected changes (the desk sample keeps its verified cover). Only when
+  // nothing clears it does the corner priority channel admit a candidate:
+  // near-edge low-saturation text at a distance-weighted softer bar
+  // (DETECT_SOFT_MIN at the frame, rising by 1.1 per unit of border
+  // distance, capped just under the hard bar), with corner proximity
+  // re-ranking the qualifying few.
+  const hard = kept.find((c) => c.score >= DETECT_SCORE_MIN && !c.relaxed);
+  let winner: Candidate | null = hard ?? null;
+  if (!winner) {
+    const soft = kept
+      .filter((c) => c.cornerHit && c.score >= Math.min(DETECT_SCORE_MIN - 0.02, DETECT_SOFT_MIN + c.bd * 1.1))
+      .sort((a, b) => b.score + b.corner * 0.6 - (a.score + a.corner * 0.6));
+    winner = soft[0] ?? null;
+  }
+  if (!winner) {
+    console.info(
+      `[erase][detect] best score ${candidates[0].score.toFixed(2)} below both bars (hard ${DETECT_SCORE_MIN.toFixed(2)}, corner priority channel) — no watermark suggested`,
+    );
+    return null;
+  }
 
   // Grow the window into the whole mark: collect the stroke pixels inside the
   // search zone, take their 5–95 percentile box, then widen the zone by 60% of
@@ -2929,10 +3048,15 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
   // means the zone leaked into busy scene texture — keep the last trusted box.
   const pick = (arr: number[], q: number) =>
     arr[Math.min(arr.length - 1, Math.max(0, Math.round((arr.length - 1) * q)))];
-  let zx0 = best.x, zy0 = best.y, zx1 = best.x + best.size - 1, zy1 = best.y + best.size - 1;
+  let zx0 = winner.x, zy0 = winner.y, zx1 = winner.x + winner.size - 1, zy1 = winner.y + winner.size - 1;
   let box: [number, number, number, number] | null = null;
   let prevCount = 0;
-  const winArea = best.size * best.size;
+  const winArea = winner.size * winner.size;
+  // Floor on the growth caps: a tiny corner seed window (24–44 px) must still
+  // grow into a real stamp line (a 60×12 probe-px text line plus padding),
+  // while a leak into scene texture still trips the cap and is dropped for
+  // the last trusted box.
+  const growCap = Math.max(10_000, winArea * 8);
   let lastGood: [number, number, number, number] | null = null;
   for (let iter = 0; iter < 8; iter++) {
     const xs: number[] = [], ys: number[] = [];
@@ -2955,7 +3079,7 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
       Math.abs(nx0 - box[0]) <= 1 && Math.abs(ny0 - box[1]) <= 1 &&
       Math.abs(nx1 - box[2]) <= 1 && Math.abs(ny1 - box[3]) <= 1;
     box = [nx0, ny0, nx1, ny1];
-    if ((nx1 - nx0 + 1) * (ny1 - ny0 + 1) <= winArea * 8) lastGood = box;
+    if ((nx1 - nx0 + 1) * (ny1 - ny0 + 1) <= growCap) lastGood = box;
     if (stable) break;
     const dw = Math.max(4, Math.round((nx1 - nx0 + 1) * 0.6));
     const dh = Math.max(3, Math.round((ny1 - ny0 + 1) * 0.4));
@@ -2987,7 +3111,7 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
         xs2[Math.min(xs2.length - 1, Math.max(0, Math.round((xs2.length - 1) * q)))];
       const x0b = Math.max(0, px(0.02) - 4);
       const x1b = Math.min(W - 1, px(0.98) + 4);
-      if ((x1b - x0b + 1) * (box[3] - box[1] + 1) <= winArea * 12) box = [x0b, box[1], x1b, box[3]];
+      if ((x1b - x0b + 1) * (box[3] - box[1] + 1) <= Math.max(12_000, winArea * 12)) box = [x0b, box[1], x1b, box[3]];
     }
   }
   if (!box) return null;
@@ -3003,7 +3127,7 @@ function detectMark(base: HTMLCanvasElement, imgW: number, imgH: number): Region
   const w = Math.min(imgW - x, Math.round(bw * sx) + fullPad * 2);
   const h = Math.min(imgH - y, Math.round(bh * sy) + fullPad * 2);
   console.info(
-    `[erase][detect] score=${best.score.toFixed(2)} box=${JSON.stringify(box)} strokes=${prevCount} region=${JSON.stringify({ x, y, w, h })}`,
+    `[erase][detect] score=${winner.score.toFixed(2)} box=${JSON.stringify(box)} strokes=${prevCount} region=${JSON.stringify({ x, y, w, h })}`,
   );
   return { x, y, w, h };
 }
