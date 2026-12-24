@@ -1214,6 +1214,87 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-11"
+    },
+    {
+      "path": "/tiktok-ai-label/",
+      "contentKey": "tiktok-ai-label",
+      "title": "TikTok's AI Label: Why Videos and Photos Get It, What You Can Do",
+      "description": "TikTok's 'AI-generated' label comes from provenance metadata inside the file and from TikTok's own detection. Learn what you can clean before upload — and what no tool can change.",
+      "index": true,
+      "canonical": "/tiktok-ai-label/",
+      "navLabel": "TikTok label",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/facebook-ai-info/",
+      "contentKey": "facebook-ai-info",
+      "title": "Facebook 'AI info' Labels — What Meta Reads and What You Can Change",
+      "description": "Why Facebook shows an 'AI info' label: Meta reads IPTC and C2PA provenance metadata from your file, and runs its own detection. What you can clean, and what no tool can change.",
+      "index": true,
+      "canonical": "/facebook-ai-info/",
+      "navLabel": "Facebook AI info",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-24"
+    },
+    {
+      "path": "/comfyui-prompt-metadata-remover/",
+      "contentKey": "comfyui-prompt-metadata-remover",
+      "title": "ComfyUI Prompt Metadata Remover — Strip PNG Info, Free",
+      "description": "Remove ComfyUI and Automatic1111 prompt and workflow metadata from generated PNGs in your browser — free, no sign-up, pixels untouched.",
+      "index": true,
+      "canonical": "/comfyui-prompt-metadata-remover/",
+      "navLabel": "ComfyUI metadata",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-18"
     }
   ],
   "nav": [
@@ -1693,6 +1774,60 @@
           }
         ]
       }
+    },
+    "/comfyui-prompt-metadata-remover/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "what a generated file's hidden prompt recipe is, stated plainly",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "tool",
+                "variant": "the site's real metadata report embedded, with this page's example and any clean copy handed over from the eraser",
+                "span": 7,
+                "capability": "metadata-report"
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "sticky": true,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-comfyui-writes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "variant": "how to strip a generated file's metadata, plain numbered steps",
+            "source": "how-to-remove-it"
+          },
+          {
+            "type": "prose",
+            "source": "limits",
+            "emphasis": "quiet"
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
     }
   },
   "capabilities": [
@@ -1853,7 +1988,8 @@
     {
       "id": "metadata-report",
       "routes": [
-        "/remove-metadata-from-photo/"
+        "/remove-metadata-from-photo/",
+        "/comfyui-prompt-metadata-remover/"
       ],
       "title": "Photo metadata reader and cleaner",
       "jtbd": "Read a photo's EXIF, GPS and C2PA metadata in the visitor's browser and show a full report, then export a clean copy with all metadata removed and pixels untouched, with no upload.",
@@ -2478,6 +2614,14 @@
           "href": "/pinterest-ai-modified/"
         },
         {
+          "label": "TikTok AI label",
+          "href": "/tiktok-ai-label/"
+        },
+        {
+          "label": "Facebook AI info",
+          "href": "/facebook-ai-info/"
+        },
+        {
           "label": "C2PA remover",
           "href": "/c2pa-remover/"
         },
@@ -2533,6 +2677,10 @@
         {
           "label": "ChatGPT metadata",
           "href": "/remove-chatgpt-metadata/"
+        },
+        {
+          "label": "ComfyUI metadata",
+          "href": "/comfyui-prompt-metadata-remover/"
         }
       ]
     }
