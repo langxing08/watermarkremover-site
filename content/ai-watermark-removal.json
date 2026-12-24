@@ -1,9 +1,9 @@
 {
-  "title": "AI Watermark Removal — Free, In Your Browser",
-  "description": "AI watermark removal explained: the three kinds of marks an AI tool leaves, which two come off and which one stays, a three-step cleanup you can run free in your browser, and the rights rules.",
+  "title": "AI Watermark Removal & SynthID Remover — Free, In Your Browser",
+  "description": "AI watermark removal explained: the three kinds of marks an AI tool leaves, what a synthid remover can honestly do, which two come off and which one stays, a three-step cleanup you can run free in your browser, and the rights rules.",
   "h1": "AI watermark removal",
   "heroText": "AI watermark removal means cleaning the traces an AI tool leaves on a picture. Those traces come in three kinds — a visible badge stamped on the pixels, an invisible pattern woven through them, and metadata travelling beside them — and the honest headline is that two of the three come off while the third does not. This guide sorts the three kinds out, walks through a three-step cleanup you can run free in your browser, and covers the rules about who may edit a picture in the first place. Everything happens on your own device; nothing uploads.",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-24",
   "ctas": [
     {
       "label": "Remove a watermark now",
@@ -25,32 +25,26 @@
     {
       "id": "three-kinds",
       "title": "2. The three kinds of watermarks",
-      "body": "Every trace an AI tool leaves on an image falls into one of three kinds, and knowing which one you are fighting decides the whole job.
-
-A visible watermark sits on the pixels where you can see it: a corner emblem, a logo, a date stamp, a diagonal banner. It is part of the picture, which also means it is an ordinary pixel problem — whatever covers it can rebuild it.
-
-An invisible watermark is the opposite: a pattern woven into pixel values across the whole image at the moment of generation, too faint to see and built to survive crops, filters and compression. Google's SynthID, which every Gemini image carries, is the best-known example.
-
-A metadata tag is not pixels at all: it is information travelling in the file beside the image — EXIF and XMP fields, and signed provenance manifests like C2PA content credentials that record how the picture was made."
+      "body": "Every trace an AI tool leaves on an image falls into one of three kinds, and knowing which one you are fighting decides the whole job.\n\nA visible watermark sits on the pixels where you can see it: a corner emblem, a logo, a date stamp, a diagonal banner. It is part of the picture, which also means it is an ordinary pixel problem — whatever covers it can rebuild it.\n\nAn invisible watermark is the opposite: a pattern woven into pixel values across the whole image at the moment of generation, too faint to see and built to survive crops, filters and compression. Google's SynthID, which every Gemini image carries, is the best-known example.\n\nA metadata tag is not pixels at all: it is information travelling in the file beside the image — EXIF and XMP fields, and signed provenance manifests like C2PA content credentials that record how the picture was made."
+    },
+    {
+      "id": "synthid-remover",
+      "title": "3. What a SynthID remover can and cannot remove",
+      "body": "Most searches for a synthid remover are really asking one question: can software take Google's invisible watermark off a picture? SynthID is the pattern Google weaves into the pixel values of every image its models generate — invisible to the eye, absent from the file's metadata, and built to survive crops, filters and compression. Because it lives in the pixels themselves rather than in a readable tag, a synthid remover that works by masking and rebuilding one area, or by stripping metadata, does not clear it, and no tool we know of credibly claims otherwise — treat any service promising a dependable SynthID strip with skepticism. What an honest remover does do is the two jobs around it: erase the visible marks stamped on the pixels and strip the metadata travelling beside them, both of which this page's three-step cleanup covers. Checking whether the hidden pattern is still present is a different job again, and only Google's own readers do it: [what SynthID is](/what-is-synthid/) explains the watermark itself, and [how SynthID detection works](/synthid-detection-checker/) walks through the check."
     },
     {
       "id": "what-comes-off",
-      "title": "3. Two of the three come off — and one does not",
-      "body": "Here is the honest boundary. Visible watermarks come off: masking the mark and rebuilding those pixels from the surrounding image removes it cleanly, at full resolution, and that is exactly what the eraser here does — detection, masking and rebuilding all run on your device. Metadata tags come off too: because they live in the file rather than the image, an export that writes no EXIF, GPS or C2PA data leaves the copy without them; [how to remove metadata from a photo](/remove-metadata-from-photo/) is that pass step by step.
-
-What does not come off is the invisible kind. SynthID is spread through pixel values across the whole image and designed to survive edits, so an inpainting pass that rebuilds one masked area does not clear it, and no tool we know of credibly claims otherwise — treat any tool promising a dependable invisible-watermark strip with skepticism. For the full story on that one kind — what it is, how it is embedded, how to check for it — read [what SynthID is](/what-is-synthid/); that page is the whole explanation of the invisible watermark, and this page stays honest about the other two."
+      "title": "4. Two of the three come off — and one does not",
+      "body": "Here is the honest boundary. Visible watermarks come off: masking the mark and rebuilding those pixels from the surrounding image removes it cleanly, at full resolution, and that is exactly what the eraser here does — detection, masking and rebuilding all run on your device. Metadata tags come off too: because they live in the file rather than the image, an export that writes no EXIF, GPS or C2PA data leaves the copy without them; [how to remove metadata from a photo](/remove-metadata-from-photo/) is that pass step by step.\n\nWhat does not come off is the invisible kind. SynthID is spread through pixel values across the whole image and designed to survive edits, so an inpainting pass that rebuilds one masked area does not clear it, and no tool we know of credibly claims otherwise — treat any tool promising a dependable invisible-watermark strip with skepticism. For the full story on that one kind — what it is, how it is embedded, how to check for it — read [what SynthID is](/what-is-synthid/); that page is the whole explanation of the invisible watermark, and this page stays honest about the other two."
     },
     {
       "id": "how-to",
-      "title": "4. The three-step cleanup",
-      "body": "1. Open the [free eraser on the home page](/) and drop your image in — PNG, JPEG, WebP, BMP or HEIC. It runs in your browser; the file never uploads. Let auto-detect outline the visible mark, or brush over it yourself if the mark is faint or sits on detailed texture.
-2. Erase: a model running on your device rebuilds the masked area from the surrounding pixels at the original resolution. Check the result and re-mask any edges the first pass missed.
-3. Export the clean copy, then tick the option to strip metadata so the exported file carries no EXIF, GPS or C2PA tags. The picture keeps its full resolution, and only the masked pixels changed.
-\nThat is the whole pass: free, with no sign-up, every step on your own device, and the visible mark and the metadata both gone in one sitting. What remains afterwards is only the invisible kind — and [what SynthID is](/what-is-synthid/) explains why that one stays."
+      "title": "5. The three-step cleanup",
+      "body": "1. Open the [free eraser on the home page](/) and drop your image in — PNG, JPEG, WebP, BMP or HEIC. It runs in your browser; the file never uploads. Let auto-detect outline the visible mark, or brush over it yourself if the mark is faint or sits on detailed texture.\n2. Erase: a model running on your device rebuilds the masked area from the surrounding pixels at the original resolution. Check the result and re-mask any edges the first pass missed.\n3. Export the clean copy, then tick the option to strip metadata so the exported file carries no EXIF, GPS or C2PA tags. The picture keeps its full resolution, and only the masked pixels changed.\n\nThat is the whole pass: free, with no sign-up, every step on your own device, and the visible mark and the metadata both gone in one sitting. What remains afterwards is only the invisible kind — and [what SynthID is](/what-is-synthid/) explains why that one stays."
     },
     {
       "id": "rights",
-      "title": "5. Only remove watermarks from images you own or are licensed to edit",
+      "title": "6. Only remove watermarks from images you own or are licensed to edit",
       "body": "Only edit images you own or have permission to change. Removing a watermark from someone else's protected work — a stock preview, another creator's image — is not a technical question but a rights one: in the US, removing copyright management information without the owner's authority is unlawful under 17 U.S.C. § 1202, and hidden marks such as SynthID and C2PA exist partly to meet transparency duties like the EU AI Act's Article 50. Keeping the original alongside your cleaned copy is good practice for exactly that reason: a client deliverable, a press use or a compliance archive may need the provenance the clean export removes from the copy."
     }
   ],
@@ -66,6 +60,10 @@ What does not come off is the invisible kind. SynthID is spread through pixel va
     {
       "question": "Does removing a visible AI watermark also remove SynthID?",
       "answer": "No. The eraser rebuilds the masked pixels only, and SynthID is spread through pixel values across the whole image. See [what SynthID is](/what-is-synthid/) for why it survives edits by design."
+    },
+    {
+      "question": "Is there a synthid remover that works?",
+      "answer": "Not for the invisible pattern itself. SynthID is woven into pixel values across the whole image and built to survive edits, so no dependable remover for it exists. A tool can honestly remove the marks around it — the visible badge on the pixels and the metadata beside them — which is exactly what the three-step cleanup on this page does, free and in your browser."
     },
     {
       "question": "Does removing an AI watermark reduce image quality?",
@@ -89,10 +87,10 @@ What does not come off is the invisible kind. SynthID is spread through pixel va
     "@graph": [
       {
         "@type": "Article",
-        "headline": "AI Watermark Removal — Free, In Your Browser",
-        "description": "AI watermark removal explained: the three kinds of marks an AI tool leaves, which two come off and which one stays, a three-step cleanup, and the rights rules.",
+        "headline": "AI Watermark Removal & SynthID Remover — Free, In Your Browser",
+        "description": "AI watermark removal explained: the three kinds of marks an AI tool leaves, what a synthid remover can honestly do, which two come off and which one stays, a three-step cleanup, and the rights rules.",
         "datePublished": "2026-12-03",
-        "dateModified": "2026-12-17",
+        "dateModified": "2026-12-24",
         "author": {
           "@type": "Organization",
           "name": "WatermarkRemover"
@@ -130,8 +128,16 @@ What does not come off is the invisible kind. SynthID is spread through pixel va
             }
           },
           {
-            "@type": "Question",
-            "name": "Does removing an AI watermark reduce image quality?",
+          "@type": "Question",
+          "name": "Is there a synthid remover that works?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not for the invisible pattern itself. SynthID is woven into pixel values across the whole image and built to survive edits, so no dependable remover for it exists. A tool can honestly remove the marks around it — the visible badge on the pixels and the metadata beside them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does removing an AI watermark reduce image quality?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "No. The export keeps the original resolution; only the pixels inside the masked area are rebuilt."
