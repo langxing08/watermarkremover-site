@@ -123,6 +123,15 @@ const START_OVER_NOTHING_NOTE = "Nothing to start over yet — no photo or edits
 const WORKING_PRESS_NOTE =
   "Already working on your photo — one run at a time; the progress panel tracks every stage.";
 
+// Reading-window chrome (2026-12-24 patrol): a chosen photo decodes for a
+// moment before the editor canvas fills in (the editor mounts first, so the
+// primary exists at once). Every control answers a press inside that window
+// with this line — never silence, never a dead click; the primary goes one
+// step further and finishes the job it was pressed for the moment the photo
+// lands.
+const READING_NOTE =
+  "Reading your photo — the removal starts the moment it's on screen.";
+
 const S = 512; // model input size
 const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
 
@@ -397,6 +406,11 @@ export default function WatermarkEraser({
   // the file a change/drop just delivered, held until applyImage lands so a
   // press that arrives while decoding still completes the job (one primary)
   const pendingFileRef = useRef<File | null>(null);
+  // that read (decode) while it is in flight: a primary press landing inside
+  // the decode window awaits this promise and still runs the job — the
+  // 2026-12-24 patrol's dead click was exactly this press dying in run's
+  // not-ready guard while the photo was still decoding
+  const readInFlightRef = useRef<Promise<boolean> | null>(null);
   // the finished run's clean copy as a real File, ready for the "Check it →"
   // hand-off; rebuilt by every finishing path below
   const cleanFileRef = useRef<File | null>(null);
@@ -555,14 +569,16 @@ export default function WatermarkEraser({
     };
   }, []);
 
-  // The engine loads on demand: the first press that needs it (a marked or
-  // detected area) starts the download and awaits it under the run's own
-  // budget (LOAD_BUDGET_MS, watchdog-armed; the size is stated by modelNote
-  // and by the loading stage). No mount-time fetch — a fresh visit used to
-  // download the whole model before any action, dead weight for every
-  // sample and report visit, and on a loaded box the model bytes plus the
-  // wasm session wedged the renderer mid-probe (the flaky DOM.describeNode
-  // sample timeout). A press arriving mid-load awaits the same load.
+  // The engine loads before the first press needs it: the idle-time pre-init
+  // effect below starts this same load once the page is idle, so a visitor's
+  // first removal no longer waits out the whole download mid-flow (the
+  // 2026-12-24 patrol). Still never a mount-time fetch on purpose — idle
+  // timing keeps the fresh-visit render and the QA probe unaffected (a
+  // mount-time load once wedged loaded boxes mid-probe) — and no probe pass
+  // is queued: the device is still measured by its first real piece of work.
+  // A press arriving mid-load awaits the same load; a failed or stalled
+  // pre-init cleans itself up through the stall watch, so a later press
+  // still loads on demand.
   const loadModel = useCallback(async () => {
     if (providerRef.current) return;
     if (!loadingRef.current) {
@@ -579,7 +595,23 @@ export default function WatermarkEraser({
     await loadingRef.current;
   }, [ensureWorker, armLoadWatch]);
 
-
+  // Engine pre-init at idle (2026-12-24 patrol, the P0 direction-1 fix):
+  // once the page is idle — never at mount, never blocking first paint —
+  // the model load starts on its own, so the visitor's first press meets a
+  // warm engine instead of a download. The work is all inside the worker
+  // (fetch, cache, session create), loadModel coalesces with a run's own
+  // load, and the run budget still bounds any wait a cold press can meet.
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(
+        () => { void loadModel().catch(() => {}); },
+        { timeout: 8000 },
+      );
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(() => { void loadModel().catch(() => {}); }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [loadModel]);
 
   // ---- view drawing -----------------------------------------------------
 
@@ -761,6 +793,13 @@ export default function WatermarkEraser({
 
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
     if (phase !== "editing") return;
+    // the decode window: no pixels on the canvas yet — the press answers
+    // with the reading note instead of stroking into nothing
+    if (!imgRef.current.w) {
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      return;
+    }
     event.preventDefault();
     (event.target as HTMLCanvasElement).setPointerCapture(event.pointerId);
     const { x, y } = toImage(event);
@@ -911,62 +950,80 @@ export default function WatermarkEraser({
     requestAnimationFrame(drawView);
   }, [ensureScratch, drawView]);
 
-  const loadFile = useCallback(async (file: File): Promise<boolean> => {
-    pendingFileRef.current = file;
-    setStatus(null);
-    setStatusBad(false);
-    // GIF and SVG read as "image/*" but are not formats this tool repairs:
-    // accept only what the export side writes
-    const okType = /^image\/(png|jpeg|webp|bmp)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name);
-    if (!okType) {
-      endRunFailure("unsupported-format", { canRetry: false });
-      pendingFileRef.current = null;
-      return false;
-    }
-    // enter the editing phase before the async decode so the editor and its
-    // primary button exist the moment a file is chosen
-    setPhase("editing");
-    try {
-      const decodeStart = performance.now();
-      // Decode with a deadline (P28: nothing in the loop may hang with
-      // nothing to show). A photo above the hold budget is brought down
-      // once, at decode, so the run still finishes and delivers a clean
-      // copy — the export caption states the size actually delivered —
-      // instead of refusing the file the visitor chose.
-      let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
-      if (image.width * image.height > MAX_PIXELS) {
-        image.close();
-        endRunFailure("too-large", { canRetry: false });
+  const loadFile = useCallback((file: File): Promise<boolean> => {
+    // The read runs as its own promise, held in readInFlightRef while in
+    // flight: a primary press landing inside the decode window awaits it
+    // and still runs the job (one primary), instead of dying in run's
+    // not-ready guard — the 2026-12-24 patrol's dead click.
+    const read = (async (): Promise<boolean> => {
+      pendingFileRef.current = file;
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      // GIF and SVG read as "image/*" but are not formats this tool repairs:
+      // accept only what the export side writes
+      const okType = /^image\/(png|jpeg|webp|bmp)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name);
+      if (!okType) {
+        endRunFailure("unsupported-format", { canRetry: false });
+        pendingFileRef.current = null;
+        return false;
+      }
+      // enter the editing phase before the async decode so the editor and its
+      // primary button exist the moment a file is chosen
+      setPhase("editing");
+      try {
+        const decodeStart = performance.now();
+        // Decode with a deadline (P28: nothing in the loop may hang with
+        // nothing to show). A photo above the hold budget is brought down
+        // once, at decode, so the run still finishes and delivers a clean
+        // copy — the export caption states the size actually delivered —
+        // instead of refusing the file the visitor chose.
+        let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
+        // superseded mid-decode (another pick, a sample, Start over): the
+        // newer flow owns the surface now — abandon this read without
+        // speaking over it
+        if (pendingFileRef.current !== file) {
+          image.close();
+          return false;
+        }
+        if (image.width * image.height > MAX_PIXELS) {
+          image.close();
+          endRunFailure("too-large", { canRetry: false });
+          setPhase("empty");
+          pendingFileRef.current = null;
+          return false;
+        }
+        if (image.width * image.height > HOLD_PIXELS) {
+          const shrink = Math.sqrt(HOLD_PIXELS / (image.width * image.height));
+          const smaller = await createImageBitmap(image, {
+            resizeWidth: Math.max(1, Math.round(image.width * shrink)),
+            resizeHeight: Math.max(1, Math.round(image.height * shrink)),
+            resizeQuality: "medium",
+          });
+          image.close();
+          image = smaller;
+        }
+        console.info(
+          `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
+        );
+        applyImage(image, file.name, file.size);
+        // suggest the mark right away; the visitor can paint over it or clear it
+        const base = baseRef.current;
+        const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
+        if (rect) commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+        pendingFileRef.current = null;
+        return true;
+      } catch {
+        endRunFailure("unsupported-format", { canRetry: false });
         setPhase("empty");
         pendingFileRef.current = null;
         return false;
       }
-      if (image.width * image.height > HOLD_PIXELS) {
-        const shrink = Math.sqrt(HOLD_PIXELS / (image.width * image.height));
-        const smaller = await createImageBitmap(image, {
-          resizeWidth: Math.max(1, Math.round(image.width * shrink)),
-          resizeHeight: Math.max(1, Math.round(image.height * shrink)),
-          resizeQuality: "medium",
-        });
-        image.close();
-        image = smaller;
-      }
-      console.info(
-        `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
-      );
-      applyImage(image, file.name, file.size);
-      // suggest the mark right away; the visitor can paint over it or clear it
-      const base = baseRef.current;
-      const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
-      if (rect) commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
-      pendingFileRef.current = null;
-      return true;
-    } catch {
-      endRunFailure("unsupported-format", { canRetry: false });
-      setPhase("empty");
-      pendingFileRef.current = null;
-      return false;
-    }
+    })();
+    readInFlightRef.current = read;
+    void read.then(() => {
+      if (readInFlightRef.current === read) readInFlightRef.current = null;
+    });
+    return read;
   }, [applyImage, commitOp, endRunFailure]);
 
   // Bounds of the painted mask — one bounded pass over the mask canvas.
@@ -1079,7 +1136,14 @@ export default function WatermarkEraser({
 
   const autoDetect = useCallback(() => {
     const base = baseRef.current;
-    if (!base || phase !== "editing") return;
+    if (phase !== "editing") return;
+    // the decode window: the photo is still being read — answer the press
+    // instead of dying silently; the load's own suggestion lands with it
+    if (!base) {
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      return;
+    }
     setAutoDetecting(true);
     setStatus(null);
     setStatusBad(false);
@@ -1265,7 +1329,18 @@ export default function WatermarkEraser({
   }, []);
 
   const run = useCallback(async (opts: { manualRetry?: boolean; autoRetry?: boolean } = {}): Promise<void> => {
-    if (!baseRef.current || !imgRef.current.w) return;
+    if (!baseRef.current || !imgRef.current.w) {
+      // A press inside the decode window (the editor mounts before the async
+      // decode lands) used to die right here — the 2026-12-24 patrol's dead
+      // click. The chosen photo's read is still in flight: answer the press,
+      // wait that same read out, and finish the job the press asked for.
+      const read = pendingFileRef.current ? readInFlightRef.current : null;
+      if (!read) return;
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      const loaded = await read;
+      if (!loaded || !baseRef.current || !imgRef.current.w) return;
+    }
     // An automatic retry continues the same logical run: no second start
     // event, so the funnel reads one outcome per tool start.
     if (!opts.autoRetry) trackTask("erase-watermark", "start");
