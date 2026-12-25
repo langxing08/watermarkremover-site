@@ -1,8 +1,8 @@
 {
-  "title": "SynthID Detection Checker — Is SynthID Detectable?",
-  "description": "SynthID detection explained: who can actually check an image for Google's AI watermark, how to run a check for free, and why a browser tool cannot see it.",
-  "h1": "SynthID detection: check whether an image carries it",
-  "heroText": "Is SynthID detectable? Yes — but only by Google's own readers. SynthID is not stored as a readable tag, so a metadata viewer cannot see it; detection runs through Gemini or Google's SynthID Detector portal. This page explains who can detect it, how to check a photo for free, and what a check can and cannot tell you.",
+  "title": "SynthID Detector — What SynthID Detection Can and Cannot See",
+  "description": "SynthID detector explained: how Google's detection works, what a check can tell you about an image, and why a browser tool can only read the metadata beside the pixels.",
+  "h1": "SynthID detector: what detection can and cannot see",
+  "heroText": "Is SynthID detectable? Yes — but only through a SynthID detector run by Google itself. SynthID is not stored as a readable tag, so a metadata viewer cannot see it; detection runs through Gemini or Google's SynthID Detector portal. This page explains how the SynthID detector works, who can run a check for free, and what a check can and cannot tell you.",
   "ctas": [
     {
       "label": "Clean visible marks in your browser",
@@ -18,7 +18,7 @@
   "sections": [
     {
       "id": "who-can-detect",
-      "title": "Who can actually detect SynthID",
+      "title": "Who can actually run a SynthID detector",
       "body": "The detectors are Google's. Gemini, Search and Chrome can check an upload for a SynthID mark, and Google runs the SynthID Detector portal for verification across images, audio, text and video ([DeepMind's SynthID page](https://deepmind.google/technologies/synthid/)). If you are new to the topic, [what is SynthID](/what-is-synthid/) covers the watermark itself. Detection and removal are separate problems: a checker only reads the mark — what a tool can honestly do about it is the [SynthID remover guide](/synthid-remover/)."
     },
     {
@@ -28,7 +28,7 @@
     },
     {
       "id": "what-a-checker-cannot",
-      "title": "What a SynthID checker cannot tell you",
+      "title": "What a SynthID detector cannot tell you",
       "body": "A general metadata viewer — including ours — cannot detect SynthID, because the watermark is woven into pixel values rather than stored as a tag. Detection can also miss a mark that heavy re-encoding or a screenshot has degraded. And detection says nothing about removal: if you have cleaned a file's visible marks and metadata, the hidden pattern may still read as present — [what can be removed and what cannot](/remove-synthid-watermark/) covers that split."
     }
   ],
@@ -43,11 +43,19 @@
     },
     {
       "question": "Does WatermarkRemover detect SynthID?",
-      "answer": "No — and we say so rather than guess. Our tool reads a file's EXIF, GPS and C2PA metadata, which answers what travels beside the image, not what is woven into its pixels. Checking for SynthID needs Google's own readers."
+      "answer": "No — and we say so rather than guess. The checker on this page is a local, read-only inspection of a file's EXIF, GPS and C2PA metadata, run in your browser: it answers what travels beside the image, not what is woven into its pixels. It does not crack, read or interfere with the invisible SynthID watermark, and we promise no way around it — checking for SynthID needs Google's own detector."
     },
     {
       "question": "Can a checker tell whether SynthID was removed?",
       "answer": "It can tell you whether the mark still reads as present. If it does, that confirms what the honest removal guides say: the hidden pixel pattern survives ordinary edits, and only the visible marks and metadata were stripped."
+    },
+    {
+      "question": "How does SynthID detection work?",
+      "answer": "A SynthID detector does not look for a tag in the file — it reads the statistical pattern Google wove into the pixel values at the moment the image was generated. Because the pattern lives in the pixels rather than in EXIF, XMP or C2PA metadata, only a detector with Google's own models can read it: Gemini, Search, Chrome and the SynthID Detector portal. A positive result confirms the mark; a miss does not prove a file is original, since heavy re-encoding or a screenshot can degrade the pattern enough to slip past a detector."
+    },
+    {
+      "question": "What can a SynthID detector detect — and what can it not?",
+      "answer": "Google's detector can find the hidden pixel watermark across images, audio, text and video. What no detector on this site does is touch that watermark: the checker on this page performs a local, read-only look at a file's EXIF, GPS and C2PA metadata and nothing more. It shows you exactly which provenance tags travel beside the image, but it cannot crack, strip or interfere with the invisible SynthID watermark itself, and we make no promise of doing so — [what can be removed and what cannot](/remove-synthid-watermark/) covers that split, and [what SynthID is](/what-is-synthid/) covers the watermark."
     }
   ]
 }
