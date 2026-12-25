@@ -58,7 +58,7 @@
     },
     {
       "question": "Does stripping metadata remove SynthID?",
-      "answer": "No. SynthID lives in the pixel values, not in the file's metadata, so an export that strips EXIF, GPS and C2PA leaves the watermark pattern untouched."
+      "answer": "No. SynthID lives in the pixel values, not in the file's metadata, so an export that strips EXIF, GPS and C2PA leaves the watermark pattern untouched. If you then want to know whether the hidden pattern still reads as present, the [SynthID detector tool](/synthid-detection-checker/) walks through that check."
     },
     {
       "question": "Is it free — does my photo leave my device?",

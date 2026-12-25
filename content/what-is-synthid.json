@@ -29,7 +29,7 @@
     {
       "id": "how-to-check",
       "title": "How to check an image for SynthID",
-      "body": "Detection is Google's, not ours. Two ways to check a file:",
+      "body": "Detection is Google's, not ours. Two ways to check a file — and before you [check SynthID detection](/synthid-detection-checker/), it helps to know what a yes or no answer actually proves:",
       "steps": [
         {
           "title": "Ask Gemini",
