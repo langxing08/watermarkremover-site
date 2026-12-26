@@ -191,6 +191,11 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 .examples .thumb { background: none; border: 0; padding: 0; cursor: pointer; display: block; border-radius: 6px; overflow: hidden; line-height: 0; }
 .examples .thumb img { display: block; width: 132px; height: 96px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--line); }
 .examples button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the sample thumbs answer hover and press (2026-12-24 patrol): the img
+   carries the border, so the affordance lights the img's border — a tap
+   that loads a sample must show it registered on touch too */
+@media (hover: hover) { .examples .thumb:hover img { border-color: var(--accent); } }
+.examples .thumb:active img { border-color: var(--accent); filter: brightness(1.1); }
 
 /* ---- content sections ---- */
 .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; list-style: none; padding: 0; margin: 24px 0 0; }
@@ -227,6 +232,11 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 /* ---- eraser editor states ---- */
 .dropzone.dragover {  background: var(--surface-2);  }
 @media (hover: hover) { .dropzone:hover {  background: var(--surface-2);  } }
+/* the pressed box answers the tap itself: touch has no hover, so this tint
+   is the only press feedback the dashed upload box gives while the picker
+   opens — a press never lands looking dead (upload dead-click patrol
+   2026-12-24) */
+.dropzone:active { background: var(--surface-2); }
 .dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* the eraser's empty state is one bounded card: photo glyph → primary button
    → "Drop a photo here" → format note → privacy line, all inside the dashed
@@ -271,6 +281,10 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 @media (hover: hover) { .linklike:hover {  color: var(--accent);  } }
 .linklike:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .linklike[aria-pressed="true"] { color: var(--accent); }
+/* press feedback for the quiet controls (Change photo, Auto-detect, the
+   compare toggle): hover never fires on a touch tap, so :active carries the
+   same answer (2026-12-24 patrol) */
+.linklike:active { color: var(--accent); }
 .seg {
   background: transparent; border: 1.5px solid var(--line); border-radius: var(--radius);
   color: var(--text); min-height: 40px; padding: 8px 14px; font-size: 14px; cursor: pointer;
@@ -278,6 +292,13 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
 @media (hover: hover) { .seg:hover {  border-color: var(--text);  } }
 .seg:active { transform: translateY(1px); }
 .seg.on { background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
+/* Disabled visuals are the "truly unavailable" look and nothing else — a
+   corrupted file or an unsupported format — and they always ship beside the
+   failure card's reason copy (WatermarkEraser). "Not ready yet" states never
+   grey the upload controls or the primary out: those keep the full enabled
+   look and answer the press with a status line instead (the 2026-12
+   dead-click patrols), so no mute style can sit on the upload surface
+   without an explanation on screen. */
 .seg:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .btn-primary:disabled, .btn-primary[aria-disabled="true"], .btn-quiet:disabled { opacity: 0.55; cursor: not-allowed; }
 .status { font-size: 13.5px; color: var(--text-quiet); margin-top: 10px; min-height: 1.2em; }
@@ -463,6 +484,7 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
   transition: border-color 0.15s, background 0.15s;
 }
 @media (hover: hover) { .btn-outline:hover {  border-color: var(--text); background: rgba(255, 255, 255, 0.04);  } }
+.btn-outline:not(:disabled):not([aria-disabled="true"]):active { border-color: var(--text); background: rgba(255, 255, 255, 0.06); }
 
 @media (max-width: 900px) {
   .cases { padding-inline: 0; }
@@ -647,6 +669,7 @@ p, li, dd { max-width: var(--measure-text); }
 .toolcard .dropzone { background: transparent; border: 1.5px dashed var(--line); border-radius: var(--radius); }
 .toolcard .dropzone.dragover {  background: var(--surface-2); border-color: var(--accent);  }
 @media (hover: hover) { .toolcard .dropzone:hover {  background: var(--surface-2); border-color: var(--accent);  } }
+.toolcard .dropzone:active { background: var(--surface-2); border-color: var(--accent); }
 .checkout-row { background: transparent; padding: 12px 0; border-radius: 0; }
 .plan-title { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .plan-name { font-size: 17px; font-weight: 650; color: var(--text); }

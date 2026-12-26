@@ -12,7 +12,7 @@
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md, renderCopy } from "./md";
 import { Prose } from "./GuidePage";
-import WatermarkEraser, { type ToolExample } from "./WatermarkEraser";
+import WatermarkEraser, { EnginePrewarm, type ToolExample } from "./WatermarkEraser";
 import MetadataReport from "./MetadataReport";
 import { eraseExamples } from "../../lib/examples";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -112,7 +112,18 @@ function VariantToolArticle({
             data-nano-preset={nanoPreset ? "auto-detect" : undefined}
           >
             {tool === "erase" ? (
-              <WatermarkEraser strings={t} variantPreset={route.path} examples={examples} />
+              <>
+                {/* Engine pre-init trigger (dead-click change): the erase
+                    variant pages arm the shared idle engine warm-up
+                    (lib/capability-runtime) on mount — idempotent with the
+                    eraser's own mount call, so every entry coalesces into one
+                    warm-up and the first press meets a warm engine. The
+                    metadata pages stay out of it: they cannot run the erase
+                    engine, and the shared runtime only pulls the model for
+                    pages that can. */}
+                <EnginePrewarm />
+                <WatermarkEraser strings={t} variantPreset={route.path} examples={examples} />
+              </>
             ) : (
               <MetadataReport strings={t} />
             )}

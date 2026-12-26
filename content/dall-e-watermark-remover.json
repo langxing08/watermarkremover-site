@@ -29,7 +29,7 @@
   {
    "id": "limits",
    "title": "What this can and cannot do",
-   "body": "Metadata removal is per-file and writes nothing back; mark removal rebuilds pixels and can soften intricate texture where the mark sat. Neither changes copies already in circulation."
+   "body": "Metadata removal is per-file and writes nothing back; mark removal rebuilds pixels and can soften intricate texture where the mark sat. Neither changes copies already in circulation. If your file came out of Microsoft Copilot rather than DALL·E directly, the [copilot watermark remover](/copilot-watermark-remover/) covers what those downloads carry."
   }
  ],
  "faq": [

@@ -52,10 +52,13 @@ binding = "DB"
 database_name = "watermark-db-staging"
 database_id = "a453257a-06ba-4dbf-9ca1-1be73f2bd9d7"
 
-# Secrets (wrangler secret put --name <preview worker>): GOOGLE_CLIENT_ID,
+# Secrets (wrangler secret put <NAME> --env preview): GOOGLE_CLIENT_ID,
 # GOOGLE_CLIENT_SECRET, PAYMENT_TEST_MERCHANT_ID, PAYMENT_TEST_PRIVATE_KEY,
-# REPLICATE_API_TOKEN. None is connected yet: sign-in, checkout and cloud
-# refine answer their honest not-connected states.
+# REPLICATE_API_TOKEN. Checkout reads the TEST pair (waffoCredentials in
+# backend/util.mjs when SHIPSITE_ENVIRONMENT is "preview"), and /api/pay/status
+# reports keysBound=true once both TEST secrets are bound. Binding state is
+# verified per the runbook (§4 T1 / §8: wrangler secret list --env preview +
+# the expected /api/pay/status JSON), never assumed here.
 
 [env.production]
 name = "shipsite-site-prj-5b5219ab0a0138730e4436e1-wat"
@@ -88,8 +91,12 @@ SHIPSITE_ENVIRONMENT = "production"
 # `npx wrangler d1 create watermarkremover-production` + d1 migrations apply
 # with --env production. Secrets for production: GOOGLE_CLIENT_ID,
 # GOOGLE_CLIENT_SECRET, PAYMENT_MERCHANT_ID, PAYMENT_PRIVATE_KEY,
-# REPLICATE_API_TOKEN (+ WAFFO_WEBHOOK_PROD_PUBLIC_KEY when the owner
-# connects Waffo).
+# REPLICATE_API_TOKEN. The live checkout pair is PAYMENT_MERCHANT_ID +
+# PAYMENT_PRIVATE_KEY (waffoCredentials, any non-preview environment):
+# bound with `wrangler secret put <NAME> --env production`, this flips
+# /api/pay/status to keysBound=true with no redeploy. WAFFO_WEBHOOK_PROD_PUBLIC_KEY
+# is the verification key of the POST /api/pay/webhook route (backend/api.mjs).
+# Verify binding per the runbook (§3 P1 / §8), never assume it here.
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "watermark-db-production"

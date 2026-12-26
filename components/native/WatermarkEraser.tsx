@@ -18,11 +18,16 @@ import type { UiStrings } from "../../lib/ui-strings";
 import { downloadBlob } from "../../lib/safe-download";
 import { stashMetadataHandoff } from "../../lib/handoff";
 import { trackTask, trackToolOutcome } from "../../lib/analytics";
+import { precheckAccept, type AcceptPrecheck } from "../../lib/accept";
 import {
   FAILURE_COPY,
   TRANSIENT_FAILURE_REASONS,
   asFailureReason,
   classifyFailure,
+  prewarmEnginesOnIdle,
+  enginePrewarmState,
+  engineWorkers,
+  whenEnginePrewarmReady,
   type CapabilityFailureReason,
 } from "../../lib/capability-runtime";
 import CompareSlider from "./CompareSlider";
@@ -122,6 +127,20 @@ const START_OVER_NOTHING_NOTE = "Nothing to start over yet — no photo or edits
 // the status line says the run is live and where to watch it.
 const WORKING_PRESS_NOTE =
   "Already working on your photo — one run at a time; the progress panel tracks every stage.";
+
+// Reading-window chrome (2026-12-24 patrol): a chosen photo decodes for a
+// moment before the editor canvas fills in (the editor mounts first, so the
+// primary exists at once). Every control answers a press inside that window
+// with this line — never silence, never a dead click; the primary goes one
+// step further and finishes the job it was pressed for the moment the photo
+// lands.
+const READING_NOTE =
+  "Reading your photo — the removal starts the moment it's on screen.";
+// Busy-wait chrome (dead-click change, engine prewarm): a press landing
+// while the shared warm-up runs is kept and queued — the progress panel
+// names the warm-up instead of pretending the engine is already live.
+const WARMING_NOTE =
+  "Warming up the on-device engine — your run starts the moment it's ready.";
 
 const S = 512; // model input size
 const MAX_PIXELS = 80_000_000; // refusal bound (the dropzone states 80 MP)
@@ -228,6 +247,19 @@ const STAGE_STEP: Record<RunStage, number> = {
   done: 4,
 };
 
+// The page-level pre-init trigger (dead-click change): SynthidRemoverPage
+// and the erase variant pages render this so the page mount itself arms the
+// shared idle engine warm-up (lib/capability-runtime). It renders nothing,
+// and prewarmEnginesOnIdle is idempotent and page-wide, so this coalesces
+// with this component's own mount call into one schedule, one worker and
+// one model download — never a second fetch.
+export function EnginePrewarm() {
+  useEffect(() => {
+    prewarmEnginesOnIdle();
+  }, []);
+  return null;
+}
+
 export default function WatermarkEraser({
   strings,
   examples = [],
@@ -291,6 +323,11 @@ export default function WatermarkEraser({
   // a lapse or leaving the done phase disarms it (see the arm effect below).
   const [startOverArmed, setStartOverArmed] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
+  // the decode window's visible busy state (dead-click change): true from
+  // the moment a file is chosen until its photo lands (or is refused), so
+  // the editor shows the spinner chip instead of a silent canvas while the
+  // primary and every control stay clickable
+  const [reading, setReading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [statusBad, setStatusBad] = useState(false);
   // The failed run's in-place exit: the named reason and the one-click retry
@@ -389,6 +426,16 @@ export default function WatermarkEraser({
   const readyRef = useRef<{ resolve: () => void; reject: (e: unknown) => void } | null>(null);
   const providerRef = useRef<string | null>(null);
   const loadingRef = useRef<Promise<void> | null>(null);
+  // the adopted shared-prewarm engine (dead-click change): once a run rides
+  // the warmed worker, later loadModel calls short-circuit on this flag —
+  // the shared warm attempt consumed the worker's "ready" message, so
+  // providerRef stays unset and the quiet status line carries no provider
+  // word on that path
+  const adoptedPrewarmRef = useRef(false);
+  // a join parked on the shared warm-up: resetEngine clears it so a warm
+  // attempt landing after a mid-wait reset can never re-arm a terminated
+  // worker
+  const joinInFlightRef = useRef(false);
   const loadWatchRef = useRef<number | null>(null);
   const runMapRef = useRef(
     new Map<number, { resolve: (out: Float32Array) => void; reject: (e: unknown) => void; timer: number }>()
@@ -397,6 +444,11 @@ export default function WatermarkEraser({
   // the file a change/drop just delivered, held until applyImage lands so a
   // press that arrives while decoding still completes the job (one primary)
   const pendingFileRef = useRef<File | null>(null);
+  // that read (decode) while it is in flight: a primary press landing inside
+  // the decode window awaits this promise and still runs the job — the
+  // 2026-12-24 patrol's dead click was exactly this press dying in run's
+  // not-ready guard while the photo was still decoding
+  const readInFlightRef = useRef<Promise<boolean> | null>(null);
   // the finished run's clean copy as a real File, ready for the "Check it →"
   // hand-off; rebuilt by every finishing path below
   const cleanFileRef = useRef<File | null>(null);
@@ -438,9 +490,10 @@ export default function WatermarkEraser({
     }, LOAD_STALL_MS);
   }, []);
 
-  const ensureWorker = useCallback((): Worker => {
-    if (workerRef.current) return workerRef.current;
-    const worker = new Worker("/workers/inpaint.worker.mjs", { type: "module" });
+  // One wiring for both origins of an inpaint worker: a fresh one from
+  // ensureWorker, or the shared runtime's already-warm instance being
+  // adopted (dead-click change) — identical handlers either way.
+  const wireInpaintWorker = useCallback((worker: Worker) => {
     worker.onmessage = (event: MessageEvent) => {
       const msg = event.data;
       if (msg.type === "load-progress") {
@@ -542,10 +595,19 @@ export default function WatermarkEraser({
       readyRef.current = null;
       loadingRef.current = null;
       workerRef.current = null;
+      // the adopted shared-prewarm engine died with it: the next load must
+      // rebuild instead of short-circuiting on the adoption flag
+      adoptedPrewarmRef.current = false;
     };
+  }, [t, armLoadWatch, clearLoadWatch]);
+
+  const ensureWorker = useCallback((): Worker => {
+    if (workerRef.current) return workerRef.current;
+    const worker = new Worker("/workers/inpaint.worker.mjs", { type: "module" });
+    wireInpaintWorker(worker);
     workerRef.current = worker;
     return worker;
-  }, [t, armLoadWatch, clearLoadWatch]);
+  }, [wireInpaintWorker]);
 
   useEffect(() => {
     return () => {
@@ -555,31 +617,79 @@ export default function WatermarkEraser({
     };
   }, []);
 
-  // The engine loads on demand: the first press that needs it (a marked or
-  // detected area) starts the download and awaits it under the run's own
-  // budget (LOAD_BUDGET_MS, watchdog-armed; the size is stated by modelNote
-  // and by the loading stage). No mount-time fetch — a fresh visit used to
-  // download the whole model before any action, dead weight for every
-  // sample and report visit, and on a loaded box the model bytes plus the
-  // wasm session wedged the renderer mid-probe (the flaky DOM.describeNode
-  // sample timeout). A press arriving mid-load awaits the same load.
+  // The engine load a press needs (2026-12-24 patrol; dead-click change):
+  // a cold first run and a warm-up still in flight resolve through the same
+  // promise. The shared idle prewarm — armed at mount by the effect below,
+  // and by the SynthID and variant pages themselves — is joined mid-flight
+  // and its warmed worker adopted for the run, so a first press never
+  // starts a second download; anything else loads here on demand. Never a
+  // mount-time fetch, and no probe pass is queued: the device is still
+  // measured by its first real piece of work. A failed or stalled load
+  // cleans itself up through the stall watch, so a later press still loads
+  // on demand.
   const loadModel = useCallback(async () => {
-    if (providerRef.current) return;
+    if (providerRef.current || adoptedPrewarmRef.current) return;
     if (!loadingRef.current) {
-      const worker = ensureWorker();
       loadingRef.current = new Promise<void>((resolve, reject) => {
-        readyRef.current = { resolve, reject };
+        void (async () => {
+          try {
+            // A press arriving while the shared warm-up is scheduled or
+            // running joins that same warm attempt — one download, one
+            // worker, the press kept and queued (the owner's rule: busy is
+            // feedback, never a lock). The panel's bar goes indeterminate
+            // on the warm line while the shared load owns the worker's
+            // messages; a warm-up that failed or stalled hands straight
+            // back to this component's own on-demand load, the exact path
+            // runs already take.
+            const warm = enginePrewarmState();
+            if (warm === "scheduled" || warm === "warming") {
+              joinInFlightRef.current = true;
+              setProgress((current) =>
+                current
+                  ? { ...current, label: WARMING_NOTE, percent: null, stage: "load" }
+                  : current,
+              );
+              const warmed = await whenEnginePrewarmReady();
+              const prewarmed = warmed ? engineWorkers().inpaint : null;
+              if (joinInFlightRef.current && prewarmed) {
+                wireInpaintWorker(prewarmed);
+                workerRef.current = prewarmed;
+                adoptedPrewarmRef.current = true;
+                joinInFlightRef.current = false;
+                resolve();
+                return;
+              }
+              joinInFlightRef.current = false;
+            }
+            const worker = ensureWorker();
+            readyRef.current = { resolve, reject };
+            // The page knows whether cross-origin isolation is live; the hint
+            // lets the worker pick its thread count deterministically (it may
+            // ignore it and choose on its own).
+            worker.postMessage({ type: "load", threads: self.crossOriginIsolated === true });
+            armLoadWatch();
+          } catch (error) {
+            reject(error);
+          }
+        })();
       });
-      // The page knows whether cross-origin isolation is live; the hint
-      // lets the worker pick its thread count deterministically (it may
-      // ignore it and choose on its own).
-      worker.postMessage({ type: "load", threads: self.crossOriginIsolated === true });
-      armLoadWatch();
     }
     await loadingRef.current;
-  }, [ensureWorker, armLoadWatch]);
+  }, [ensureWorker, armLoadWatch, wireInpaintWorker]);
 
-
+  // Engine pre-init at idle (2026-12-24 patrol, the P0 direction-1 fix,
+  // now carried by the shared runtime primitive): mounting the tool arms
+  // the idle warm-up — never a mount-time fetch, never blocking first
+  // paint — so the visitor's first press meets a warm engine instead of a
+  // download. The work stays inside the worker (fetch, cache, session
+  // create); the SynthID and variant pages trigger the same shared warm-up,
+  // and every entry coalesces into one schedule, one worker and one model
+  // download. A press arriving mid-warm joins that same load through
+  // loadModel above; a failed or stalled warm-up blocks nothing — the
+  // on-demand load, the exact path a run already takes, stays the fallback.
+  useEffect(() => {
+    prewarmEnginesOnIdle();
+  }, []);
 
   // ---- view drawing -----------------------------------------------------
 
@@ -761,6 +871,13 @@ export default function WatermarkEraser({
 
   const onPointerDown = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
     if (phase !== "editing") return;
+    // the decode window: no pixels on the canvas yet — the press answers
+    // with the reading note instead of stroking into nothing
+    if (!imgRef.current.w) {
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      return;
+    }
     event.preventDefault();
     (event.target as HTMLCanvasElement).setPointerCapture(event.pointerId);
     const { x, y } = toImage(event);
@@ -907,66 +1024,115 @@ export default function WatermarkEraser({
     setStatusBad(false);
     setEngineNote(false);
     setFailure(null);
+    setReading(false);
     console.info(`[erase][timing] apply working=${w}x${h} full=${naturalW}x${naturalH}`);
     requestAnimationFrame(drawView);
   }, [ensureScratch, drawView]);
 
-  const loadFile = useCallback(async (file: File): Promise<boolean> => {
-    pendingFileRef.current = file;
-    setStatus(null);
-    setStatusBad(false);
-    // GIF and SVG read as "image/*" but are not formats this tool repairs:
-    // accept only what the export side writes
-    const okType = /^image\/(png|jpeg|webp|bmp)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name);
-    if (!okType) {
-      endRunFailure("unsupported-format", { canRetry: false });
-      pendingFileRef.current = null;
-      return false;
-    }
-    // enter the editing phase before the async decode so the editor and its
-    // primary button exist the moment a file is chosen
-    setPhase("editing");
-    try {
-      const decodeStart = performance.now();
-      // Decode with a deadline (P28: nothing in the loop may hang with
-      // nothing to show). A photo above the hold budget is brought down
-      // once, at decode, so the run still finishes and delivers a clean
-      // copy — the export caption states the size actually delivered —
-      // instead of refusing the file the visitor chose.
-      let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
-      if (image.width * image.height > MAX_PIXELS) {
-        image.close();
-        endRunFailure("too-large", { canRetry: false });
+  const loadFile = useCallback((file: File): Promise<boolean> => {
+    // The read runs as its own promise, held in readInFlightRef while in
+    // flight: a primary press landing inside the decode window awaits it
+    // and still runs the job (one primary), instead of dying in run's
+    // not-ready guard — the 2026-12-24 patrol's dead click.
+    const read = (async (): Promise<boolean> => {
+      pendingFileRef.current = file;
+      setReading(true);
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      // The accept-side pre-check (dead-click change, lib/accept.ts) runs
+      // before the decode: an empty or provably non-photo file lands in the
+      // failure card at once — the only hard refusals — while every
+      // merely-uncertain case (engine still warming, a large photo, HEIC at
+      // the browser decoder's mercy) comes back as a hint the status line
+      // carries into the read. Nothing here disables or blocks: the flow
+      // stays the visitor's decision, per the site owner's rule.
+      let precheck: AcceptPrecheck | null = null;
+      try {
+        precheck = await precheckAccept(file);
+      } catch {
+        precheck = null; // the guard itself failed — the decoder keeps the final word
+      }
+      if (pendingFileRef.current !== file) {
+        return false; // superseded mid-precheck: the newer flow owns the surface
+      }
+      if (precheck?.verdict === "reject") {
+        endRunFailure("unsupported-format", { canRetry: false });
+        setReading(false);
+        pendingFileRef.current = null;
+        return false;
+      }
+      // GIF and SVG read as "image/*" but are not formats this tool repairs:
+      // accept only what the export side writes
+      const okType = /^image\/(png|jpeg|webp|bmp)$/i.test(file.type) || /\.(png|jpe?g|webp|bmp|heic|heif)$/i.test(file.name);
+      if (!okType) {
+        endRunFailure("unsupported-format", { canRetry: false });
+        setReading(false);
+        pendingFileRef.current = null;
+        return false;
+      }
+      // a stale failure card from an earlier run must not sit beside the
+      // fresh read
+      setFailure(null);
+      // enter the editing phase before the async decode so the editor and its
+      // primary button exist the moment a file is chosen
+      setPhase("editing");
+      setStatus(precheck?.hint ? `${precheck.hint} ${READING_NOTE}` : READING_NOTE);
+      try {
+        const decodeStart = performance.now();
+        // Decode with a deadline (P28: nothing in the loop may hang with
+        // nothing to show). A photo above the hold budget is brought down
+        // once, at decode, so the run still finishes and delivers a clean
+        // copy — the export caption states the size actually delivered —
+        // instead of refusing the file the visitor chose.
+        let image = await withDeadline(createImageBitmap(file), DECODE_BOUND_MS);
+        // superseded mid-decode (another pick, a sample, Start over): the
+        // newer flow owns the surface now — abandon this read without
+        // speaking over it
+        if (pendingFileRef.current !== file) {
+          image.close();
+          return false;
+        }
+        if (image.width * image.height > MAX_PIXELS) {
+          image.close();
+          endRunFailure("too-large", { canRetry: false });
+          setReading(false);
+          setPhase("empty");
+          pendingFileRef.current = null;
+          return false;
+        }
+        if (image.width * image.height > HOLD_PIXELS) {
+          const shrink = Math.sqrt(HOLD_PIXELS / (image.width * image.height));
+          const smaller = await createImageBitmap(image, {
+            resizeWidth: Math.max(1, Math.round(image.width * shrink)),
+            resizeHeight: Math.max(1, Math.round(image.height * shrink)),
+            resizeQuality: "medium",
+          });
+          image.close();
+          image = smaller;
+        }
+        console.info(
+          `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
+        );
+        applyImage(image, file.name, file.size);
+        // suggest the mark right away; the visitor can paint over it or clear it
+        const base = baseRef.current;
+        const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
+        if (rect) commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
+        pendingFileRef.current = null;
+        return true;
+      } catch {
+        endRunFailure("unsupported-format", { canRetry: false });
+        setReading(false);
         setPhase("empty");
         pendingFileRef.current = null;
         return false;
       }
-      if (image.width * image.height > HOLD_PIXELS) {
-        const shrink = Math.sqrt(HOLD_PIXELS / (image.width * image.height));
-        const smaller = await createImageBitmap(image, {
-          resizeWidth: Math.max(1, Math.round(image.width * shrink)),
-          resizeHeight: Math.max(1, Math.round(image.height * shrink)),
-          resizeQuality: "medium",
-        });
-        image.close();
-        image = smaller;
-      }
-      console.info(
-        `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
-      );
-      applyImage(image, file.name, file.size);
-      // suggest the mark right away; the visitor can paint over it or clear it
-      const base = baseRef.current;
-      const rect = base ? detectMark(base, imgRef.current.w, imgRef.current.h) : null;
-      if (rect) commitOp({ kind: "rect", x0: rect.x, y0: rect.y, x1: rect.x + rect.w, y1: rect.y + rect.h });
-      pendingFileRef.current = null;
-      return true;
-    } catch {
-      endRunFailure("unsupported-format", { canRetry: false });
-      setPhase("empty");
-      pendingFileRef.current = null;
-      return false;
-    }
+    })();
+    readInFlightRef.current = read;
+    void read.then(() => {
+      if (readInFlightRef.current === read) readInFlightRef.current = null;
+    });
+    return read;
   }, [applyImage, commitOp, endRunFailure]);
 
   // Bounds of the painted mask — one bounded pass over the mask canvas.
@@ -1079,7 +1245,14 @@ export default function WatermarkEraser({
 
   const autoDetect = useCallback(() => {
     const base = baseRef.current;
-    if (!base || phase !== "editing") return;
+    if (phase !== "editing") return;
+    // the decode window: the photo is still being read — answer the press
+    // instead of dying silently; the load's own suggestion lands with it
+    if (!base) {
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      return;
+    }
     setAutoDetecting(true);
     setStatus(null);
     setStatusBad(false);
@@ -1191,6 +1364,10 @@ export default function WatermarkEraser({
     // unhandled rejection in the visitor's console
     loadingRef.current?.catch(() => {});
     loadingRef.current = null;
+    // a join parked on the shared warm-up must never adopt the engine this
+    // reset just terminated; the next load rebuilds
+    joinInFlightRef.current = false;
+    adoptedPrewarmRef.current = false;
     rateRef.current = null;
     providerRef.current = null;
     setProvider(null);
@@ -1268,7 +1445,18 @@ export default function WatermarkEraser({
   }, []);
 
   const run = useCallback(async (opts: { manualRetry?: boolean; autoRetry?: boolean } = {}): Promise<void> => {
-    if (!baseRef.current || !imgRef.current.w) return;
+    if (!baseRef.current || !imgRef.current.w) {
+      // A press inside the decode window (the editor mounts before the async
+      // decode lands) used to die right here — the 2026-12-24 patrol's dead
+      // click. The chosen photo's read is still in flight: answer the press,
+      // wait that same read out, and finish the job the press asked for.
+      const read = pendingFileRef.current ? readInFlightRef.current : null;
+      if (!read) return;
+      setStatus(READING_NOTE);
+      setStatusBad(false);
+      const loaded = await read;
+      if (!loaded || !baseRef.current || !imgRef.current.w) return;
+    }
     // An automatic retry continues the same logical run: no second start
     // event, so the funnel reads one outcome per tool start.
     if (!opts.autoRetry) trackTask("erase-watermark", "start");
@@ -2034,6 +2222,7 @@ export default function WatermarkEraser({
     setFailure(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     pendingFileRef.current = null;
+    setReading(false);
     // hosted: the host owns the shared file, so Start over empties the other
     // mode's pane and brings the shared dropzone back
     lastFileRef.current = null;
@@ -2250,6 +2439,15 @@ export default function WatermarkEraser({
               {primaryLabel}
             </button>
           </div>
+          {/* the decode window's busy chip (dead-click change): a spinner and
+              the reading note directly under the primary, so the wait reads
+              as moving work — the canvas and every control stay live */}
+          {reading && (
+            <p className="busy-note" role="status" aria-live="polite" translate="no">
+              <span className="busy-dot" aria-hidden="true" />
+              {READING_NOTE}
+            </p>
+          )}
           {failureCard}
           {/* editing keeps the mask canvas; working hides it — the progress
               panel takes its place directly under the start button, inside

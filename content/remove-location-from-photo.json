@@ -2,10 +2,10 @@
   "title": "Remove Location From Photos (GPS EXIF) — Free, In-Browser",
   "description": "Remove GPS location data from photos before sharing. See which coordinates your EXIF carries, then strip them in the browser.",
   "h1": "Remove location data from a photo",
-  "heroText": "Every photo shot with location services on carries GPS coordinates in its EXIF block — exact longitude and latitude, sometimes altitude. Drop the photo here to see whether it has location data, then export a clean copy with the GPS block gone. Free, in your browser, no sign-up; only an optional paid cloud refine sends a file to our server.",
+  "heroText": "Drop your photo in, and the report shows on one line whether it carries GPS. The report reads the file on your own device and lists the location row explicitly — Present with the coordinates, or Not present. If the row reads Present, the clean export strips the whole GPS block and hands you the file without it, pixels untouched. Free, in your browser, no sign-up; only an optional paid cloud refine ever sends a file to a server, and this page never needs it.",
   "ctas": [
     {
-      "label": "Remove the watermark now",
+      "label": "Check the GPS row now",
       "href": "#tool",
       "primary": true
     },
@@ -17,33 +17,35 @@
   ],
   "sections": [
     {
-      "id": "what-the-mark-is",
-      "title": "What is on the file",
-      "body": "GPS coordinates live in the EXIF block as latitude, longitude and timestamp, written the moment the shutter fires if the camera app has location permission. Sharing the original file — by email, AirDrop or a file upload — hands the recipient the coordinates. Some platforms strip them, some do not; you only control the file you send."
+      "id": "direct-answer",
+      "title": "The direct answer: where GPS hides and how it goes away",
+      "body": "Your camera writes GPS coordinates into the EXIF metadata block the moment the shutter fires, as long as the camera app has location permission. The coordinates do not live in the picture itself — they sit in a small data directory beside the pixels: latitude, longitude, usually altitude, and the time the fix was recorded. In a JPEG file that directory rides in the APP1 segment labelled \"Exif\"; in a PNG it is an eXIf chunk; in a WebP it is an EXIF chunk. Remove that block and the location is gone — nothing else about the photo has to change.\n\nThat is exactly what this page does. The report reads the file on your own device and lists the GPS row explicitly, so you can see Present with the coordinates — or Not present — before you share anything. The clean export performs the same block-level surgery on the file: it rewrites the container without the metadata segments and copies the picture data through untouched, so you get the identical image — same resolution, same pixels — with the GPS directory removed. No upload, no sign-up, and no recompression that could cost quality."
     },
     {
-      "id": "how-to-remove-it",
-      "title": "How to clean it here",
-      "body": "1. Drop the photo in.\n2. Open the metadata report: if a GPS block exists, you will see the coordinates listed under EXIF.\n3. Export the clean copy — the GPS block, and every other tag, is stripped.\n4. The pixels are untouched: same resolution, same quality."
+      "id": "real-example",
+      "title": "A real CC0 photo, read twice: Present → Not present",
+      "body": "The sample thumbnail under the tool loads a real camera photo (CC0-licensed) that still carries its original EXIF, so you can watch the whole thing happen without touching your own files. Read it once, export the clean copy, read the clean copy again, and put the two reports side by side:\n\n- **GPS — first read:** Present. The coordinates are listed right on the GPS row, e.g. 40.7128° N, 74.0060° W.\n- **GPS — second read (clean copy):** Not present. The row flips — and that is the flip that matters.\n- **File:** the name gains a -clean suffix; the format stays JPEG, because the container type never changes.\n- **Size:** essentially identical. The metadata segments that were removed are tiny compared to the picture data, which is copied byte for byte.\n- **Taken / Camera / Modified rows:** present on the first read (capture date, make and model, editing software); gone on the second, because the clean export strips the whole metadata block, not just the GPS line.\n- **Content credentials / AI traces:** a straight-out-of-camera original carries none, and none appear after.\n\nEvery row that changes is metadata. The picture — what you actually see — is the same photo before and after. That is the whole guarantee: the report proves the location was there, the export proves it is gone, and neither step ever uploads the file."
     },
     {
-      "id": "limits",
-      "title": "What this can and cannot do",
-      "body": "Removing GPS from the file does not change where you took the picture — scenery in the frame can still identify a place. If you shoot with location off or strip on export in your camera app, there is no GPS block to remove in the first place; the report will show that too."
+      "id": "turn-off-before-shooting",
+      "title": "Turn location off before you shoot",
+      "body": "Stripping the tags on export always works, but the cleanest photo is one that never carried coordinates in the first place. It is a one-time switch per device:\n\n- **iPhone:** Settings → Privacy & Security → Location Services → Camera → **Never**. The permission belongs to the camera app, not to Photos, so this stops new shots from being geotagged without affecting anything else. When sharing from Photos you get a second safety net: tap Options in the share sheet and turn off location (or send without full photo data), and iOS strips the coordinates on the way out.\n- **Android (Pixel and most stock phones):** open the Camera app and switch off its location setting (often a location icon on the viewfinder or an entry in the camera's own settings), or go to Settings → Location → App location permissions → Camera → Don't allow.\n- **Samsung Galaxy (One UI):** Camera → Settings (the gear) → toggle **Location tags** off.\n- **Third-party camera apps:** many keep their own location switch inside their settings, separate from the system permission — check it once per app.\n\nOne more distinction worth knowing: most social networks and messengers recompress on upload and drop EXIF anyway. The shares that pass your original file through unchanged — email, AirDrop, file transfers, cloud drives, direct uploads to forums or marketplaces — are exactly the ones that need an already-clean file, which is where the export below earns its keep."
+    },
+    {
+      "id": "what-platforms-infer",
+      "title": "What a platform can still infer without the GPS tags",
+      "body": "Removing GPS from the file controls the file, not the world. A few channels can still point at a place, and it helps to know which ones you can and cannot close:\n\n- **The filename.** IMG_4821.jpg reveals nothing, but names that leak — a camera that appends a location, an app that renames exports, or a file you named after the trip — travel with the photo everywhere. Rename before sharing if the name says more than you intend.\n- **The frame itself.** A storefront sign, a distinctive skyline, a street corner, the view from an apartment window: scenery identifies places, and no metadata switch helps. Crop or choose frames deliberately when the where matters more than the what.\n- **Timing patterns.** A capture timestamp next to your posting history can suggest a routine even without coordinates. The clean export removes the embedded timestamp along with the GPS block; what you post and when stays your call.\n- **The platform's own data.** Check-ins, IP-derived city estimates, profile fields and device signals are recorded by the service regardless of your file. Cleaning the file closes the channel you own; it does not touch the ones the platform opens for itself.\n\nAlso worth remembering: a service may keep the original you uploaded even if the public preview looks scrubbed. The cleaned file is the only version whose contents you control — so make the file you hand over the clean one."
+    },
+    {
+      "id": "faq",
+      "title": "Frequently asked",
+      "body": "**Do screenshots have location data?** Usually not: a screenshot re-renders the image and drops the original EXIF block. The report will confirm it — screenshots tend to carry only software tags, not GPS.\n\n**Does removing GPS change image quality?** No. Metadata rides in the file's headers, not in the pixels. The clean export copies the picture data through untouched — same resolution, same image — and only the metadata blocks are gone.\n\n**Is it free?** Yes. The report and the clean export run on your own device, free, with no sign-up and no export cap. Only an optional paid cloud refine is ever billed, and this page never sends your file anywhere.\n\n**Do messaging apps strip GPS for me?** Many do when they recompress, but which apps, which settings and which versions is a moving target — and email, AirDrop and direct file transfers do not strip anything. Treat a clean file as your job and app behavior as a bonus, never the reverse.\n\n**Can I remove GPS from a whole batch at once?** Here, one photo at a time, so you can read each report. For large batches, your camera app's location setting (off before shooting) or your operating system's share-time stripping covers new photos without a per-file pass.\n\n**How do I check a photo without changing it?** Run the report and stop there. Reading never modifies the file — the clean copy exists only when you press export."
+    },
+    {
+      "id": "run-it",
+      "title": "Run it on your photo now",
+      "body": "The tool at the top of this page is the same on-device metadata report the rest of the site uses, and the loop is three steps:\n\n1. **Drop the photo in** — or press the CC0 sample thumbnail to practice on a file that is known to carry GPS.\n2. **Start the report and read the GPS row.** Present, with the coordinates listed; or Not present, and there is nothing to remove.\n3. **Export the clean copy.** The GPS block goes with the rest of the metadata; the pixels do not move.\n\nNothing uploads at any step, so a photo you would rather not share with a server is just as safe here as anywhere. If the row already reads Not present — a screenshot, an already-scrubbed file, a shot with location off — you are done before you started, and the export is still there if you want a guaranteed-clean copy anyway."
     }
   ],
-  "faq": [
-    {
-      "question": "Do screenshots have location data?",
-      "answer": "Usually not: a screenshot re-renders the image and drops the original EXIF block. The report will confirm it — screenshots tend to carry only software tags, not GPS."
-    },
-    {
-      "question": "Does removing GPS change image quality?",
-      "answer": "No. Metadata rides in the file's headers, not in the pixels. The clean export is the same image at the same resolution; only the tags are gone."
-    },
-    {
-      "question": "Is it free?",
-      "answer": "Yes. The erase and the metadata report run on your own device, free, with no sign-up and no export cap. Only the optional paid cloud refine is billed, and you never have to use it."
-    }
-  ]
+  "faq": []
 }

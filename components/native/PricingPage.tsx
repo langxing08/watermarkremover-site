@@ -1,9 +1,14 @@
+"use client";
+
 // Pricing — the conventional pricing page: plan cards under a billing toggle
 // (monthly opens, per the contract's price_display), the recommended tier
 // marked, one comparison table with its checked date, the billing FAQ. All
-// copy renders from content/pricing.json in its section order. The site
-// launches free-first: paid plans stay on show with a Coming soon note and
-// nothing to buy today.
+// copy renders from content/pricing.json in its section order. Sales are
+// open again (owner's 12-20 Waffo ticket): every paid tier renders its buy
+// button straight to /api/pay/checkout?plan=<tier> — pro, pro-annual,
+// studio, studio-annual, the same four ids site/lib/plans.ts and the
+// /api/pay/status catalog sell — so the page always carries a real buy
+// entry for each paid plan.
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
@@ -13,6 +18,8 @@ import { fmt } from "./fmt";
 import type { NativeRouteProps } from "./registry";
 
 type Cta = { label: string; href: string; primary?: boolean; action?: string; product?: string };
+// The four sellable tier ids, matching site/lib/plans.ts and /api/pay/status.
+type PaidTier = "pro" | "pro-annual" | "studio" | "studio-annual";
 type Sec = {
   id: string;
   title?: string;
@@ -42,6 +49,22 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
   const itemBody = (title: string) =>
     (plans?.items ?? []).find((i) => i.title === title)?.body;
 
+  // Each paid card's checkout CTA: straight to that tier's checkout at
+  // /api/pay/checkout?plan=<tier> — pro, pro-annual, studio, studio-annual,
+  // the ids the plans directory and the /api/pay/status catalog sell.
+  // content/pricing.json may still carry explicit checkout entries
+  // (action: "checkout", product set to the same tier id); they win.
+  const checkoutCta = (tier: PaidTier): Cta => {
+    const explicit = ctas.find(
+      (c) => c.action === "checkout" && c.product === tier
+    );
+    if (explicit) return explicit;
+    return {
+      label: tier === "pro" || tier === "pro-annual" ? "Get Pro" : "Get Studio",
+      href: `/api/pay/checkout?plan=${tier}`,
+    };
+  };
+
   function PlanCard(props: {
     name: string;
     big: string;
@@ -51,7 +74,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
     popular?: boolean;
     cta?: Cta;
     ctaClass?: string;
-    soon?: boolean;
   }) {
     const cta = props.cta;
     return (
@@ -72,8 +94,6 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           <a className={props.ctaClass ?? "btn-primary"} href={cta.href}>
             {cta.label}
           </a>
-        ) : props.soon ? (
-          <span className="plan-soon">{t.comingSoon}</span>
         ) : null}
       </article>
     );
@@ -95,17 +115,19 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
       {freeCard}
       <PlanCard
         name="Pro"
-        big="$6"
+        big="$12"
+        unit={t.perMonth}
         popular
+        sub="$6 first month for new customers"
         body={itemBody("Pro")}
-        soon
+        cta={checkoutCta("pro")}
       />
       <PlanCard
         name="Studio"
         big="$29"
         unit={t.perMonth}
         body={itemBody("Studio")}
-        soon
+        cta={checkoutCta("studio")}
       />
     </div>
   );
@@ -123,11 +145,11 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Pro yearly")}
-        soon
+        cta={checkoutCta("pro-annual")}
       />
       <PlanCard
         name="Studio"
-        big="$29"
+        big="$24"
         unit={t.perMonth}
         sub={
           <>
@@ -135,7 +157,7 @@ export default function PricingPage({ route, content, config }: NativeRouteProps
           </>
         }
         body={itemBody("Studio yearly")}
-        soon
+        cta={checkoutCta("studio-annual")}
       />
     </div>
   );

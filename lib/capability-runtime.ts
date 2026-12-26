@@ -304,3 +304,183 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
+
+// ---------------------------------------------------------------------------
+// Engine prewarm — the idle pre-initialization entry point behind the
+// dead-click fix. At page idle, start the inpaint worker (it fetches/caches
+// the model and creates the onnxruntime-web session off the main thread) and
+// the watchdog worker, so a visitor's first press no longer lands on a cold
+// engine. Deliberately caller-scheduled, never auto-started at import: the
+// caller decides which pages warm up, so pages that cannot run the engine
+// never pull the model.
+//
+// Contract the panels may rely on:
+// - Idempotent: every call after the first is a no-op — one schedule, one
+//   warm attempt plus one silent retry, then the state settles for the
+//   lifetime of the page. A failed prewarm blocks nothing: the existing
+//   on-demand load stays the path a run already takes.
+// - Silent: nothing here throws to the caller and no error reaches the UI;
+//   worker failures and stalled loads (no message for PREWARM_STALL_MS;
+//   progress messages keep pushing the deadline out) take the single retry
+//   and then settle on "failed" quietly.
+// - Off the main thread: this side only creates two workers and posts one
+//   "load" message; the model bytes and the ORT session live in the worker.
+
+export type EnginePrewarmState = "idle" | "scheduled" | "warming" | "ready" | "failed";
+
+const INPAINT_WORKER_URL = "/workers/inpaint.worker.mjs";
+const WATCHDOG_WORKER_URL = "/workers/watchdog.worker.js";
+// A warm-up that goes this long without any worker message counts as
+// stalled and takes the one silent retry. Generous on purpose: on a first
+// visit the model download is the slow part, and every load-progress or
+// load-stage message pushes the deadline back out.
+const PREWARM_STALL_MS = 90000;
+
+let prewarmState: EnginePrewarmState = "idle";
+let prewarmOutcome: Promise<boolean> | null = null;
+let inpaintWorker: Worker | null = null;
+let watchdogWorker: Worker | null = null;
+
+// Where the warm-up stands. "scheduled" and "warming" are the busy states a
+// guard surfaces as a hint — with the press kept enabled, never disabled.
+export function enginePrewarmState(): EnginePrewarmState {
+  return prewarmState;
+}
+
+// The busy feed for accept-side guards: true only while the warm-up is
+// pending or running. "ready" is instant and "failed" hands back to the
+// existing on-demand load, so neither counts as busy.
+export function enginePrewarmBusy(): boolean {
+  return prewarmState === "scheduled" || prewarmState === "warming";
+}
+
+// The warmed workers, when there are any, so the tool flow can adopt these
+// same instances and a first press reuses the warm engine instead of
+// spawning a second cold one. Null means none yet — create your own as
+// today.
+export function engineWorkers(): { inpaint: Worker | null; watchdog: Worker | null } {
+  return { inpaint: inpaintWorker, watchdog: watchdogWorker };
+}
+
+// Resolves true once the prewarmed engine reported ready; false when the
+// warm-up gave up after its one silent retry, or when it was never
+// scheduled. Never rejects: prewarm trouble must not bubble into a run or
+// the UI.
+export function whenEnginePrewarmReady(): Promise<boolean> {
+  return prewarmOutcome ?? Promise.resolve(false);
+}
+
+function deferredReady(): { promise: Promise<boolean>; resolve: (ready: boolean) => void } {
+  let resolve!: (ready: boolean) => void;
+  const promise = new Promise<boolean>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
+// The idle pre-initialization entry point: call it once a tool page has
+// mounted; the warm-up starts when the browser next reports idle
+// (requestIdleCallback with an 8 s timeout cap, or a 2.5 s timer where idle
+// callbacks do not exist). Every later call is a no-op.
+export function prewarmEnginesOnIdle(): void {
+  // SSR and engines without Worker support simply never warm up.
+  if (typeof window === "undefined" || typeof Worker === "undefined") return;
+  if (prewarmState !== "idle" || prewarmOutcome) return;
+  prewarmState = "scheduled";
+  const deferred = deferredReady();
+  prewarmOutcome = deferred.promise;
+  const start = () => {
+    void runPrewarm().then(deferred.resolve, () => deferred.resolve(false));
+  };
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(() => start(), { timeout: 8000 });
+  } else {
+    setTimeout(start, 2500);
+  }
+}
+
+// One warm attempt against a fresh module worker: true on the worker's
+// "ready", false on any error, undecodable message or stalled load. Every
+// handler swallows everything — none of this may reach the UI.
+function attemptWarm(): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    let stalled: ReturnType<typeof setTimeout> | null = null;
+    const settle = (ready: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (stalled !== null) clearTimeout(stalled);
+      resolve(ready);
+    };
+    try {
+      const worker = new Worker(INPAINT_WORKER_URL, { type: "module" });
+      inpaintWorker = worker;
+      worker.onmessage = (event: MessageEvent) => {
+        const type = String((event.data ?? {}).type ?? "");
+        if (type === "ready") settle(true);
+        else if (type === "error") settle(false);
+        else if (stalled !== null) {
+          // load-progress / load-stage: the load is alive; hold the deadline.
+          clearTimeout(stalled);
+          stalled = setTimeout(() => settle(false), PREWARM_STALL_MS);
+        }
+      };
+      worker.onerror = () => settle(false);
+      worker.onmessageerror = () => settle(false);
+      // The same isolation hint the page's own load path sends; the worker
+      // re-checks its own flag, so a wrong hint can never enable threads.
+      const isolated =
+        typeof globalThis !== "undefined" &&
+        (globalThis as unknown as { crossOriginIsolated?: boolean }).crossOriginIsolated === true;
+      worker.postMessage({ type: "load", threads: isolated });
+      stalled = setTimeout(() => settle(false), PREWARM_STALL_MS);
+    } catch {
+      settle(false);
+    }
+  });
+}
+
+function disposeInpaintWorker(): void {
+  const worker = inpaintWorker;
+  inpaintWorker = null;
+  if (!worker) return;
+  try {
+    worker.terminate();
+  } catch {
+    /* already gone */
+  }
+}
+
+function warmWatchdogWorker(): void {
+  if (watchdogWorker) return;
+  try {
+    // The deadline-timer worker is cheap to boot and has nothing to load;
+    // warming it just means the first run meets an already-started worker.
+    // Best-effort: a run creates its own if this one never came up.
+    watchdogWorker = new Worker(WATCHDOG_WORKER_URL);
+  } catch {
+    watchdogWorker = null;
+  }
+}
+
+async function runPrewarm(): Promise<boolean> {
+  prewarmState = "warming";
+  try {
+    warmWatchdogWorker();
+    let ready = await attemptWarm();
+    if (!ready) {
+      // The one silent retry: a fresh worker, the same load. Anything after
+      // that settles quietly on "failed" — the on-demand load, the exact
+      // path runs already take, stays untouched.
+      disposeInpaintWorker();
+      ready = await attemptWarm();
+    }
+    if (!ready) disposeInpaintWorker();
+    prewarmState = ready ? "ready" : "failed";
+    return ready;
+  } catch {
+    disposeInpaintWorker();
+    prewarmState = "failed";
+    return false;
+  }
+}
