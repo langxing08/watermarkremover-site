@@ -32,7 +32,7 @@
         },
         {
           "title": "File metadata",
-          "body": "The tool also reads EXIF, GPS and C2PA metadata in your browser and can export a clean copy with all of it stripped and the pixels untouched. That is the part of an AI trace that lives beside the image, not inside it."
+          "body": "The tool also reads EXIF, GPS and C2PA metadata in your browser and can export a clean copy with all of it stripped and the pixels untouched. That is the part of an AI trace that lives beside the image, not inside it. If the signed provenance manifest is the part you want gone, [remove content credentials from image](/c2pa-remover/) is that strip, step by step."
         }
       ]
     },
