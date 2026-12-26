@@ -5,6 +5,7 @@
 > 冻结令 `orq_m1lqsi` 照旧：本单**不改站内代码、不合并、不上线**，以下全部为平台/后台手工操作。
 > 关联：站长 12-20 Waffo 工单（live 密钥、四商品、webhook、结账实测）；恢复销售单 orq_mwozgh（价格页四档按钮已上线实测可见）。
 > 本单（task_de213fa2b00f48149304）：新增 `scripts/waffo-live-ops.mjs`（live 四商品建/发布 + webhook 注册，幂等、密钥走环境变量、intro 不支持时明确回退）与 §9 执行面/人工清单；站内代码零改动，冻结令 `orq_m1lqsi` 照旧。
+> 本单（task_f3eff642dc974f6f960a · 基准 commit `2e9cb07bc041`）：站长 12-26 通报 Waffo 正式环境收款已开通（KYB 已过审、生产解锁）。新增 §10：环境（preview/production）×商品（四档）×状态（在卖/密钥绑定/webhook）对照表、沙箱测试卡回归的到账核对（**成功页≠到账**）与 prod 实测落点格式；基准处 `site/lib/plans.ts` 四档已逐字在卖（enabled=true，价目=content/pricing.json，核对见 §10.0），本单站内代码零改动。
 
 ## 0. 一页结论（先读这个）
 
@@ -128,7 +129,7 @@ P1.4 期望值（逐字）：
 |---|---|---|---|
 | T4.1 | 预览 pricing 页点四个购买按钮 | 转发页注明「This is a test checkout — no real money moves」，自动进 Waffo test 结账页，商品命中（无 product_not_found） | ⬜ |
 | T4.2 | Waffo 测试卡付款走完 | 无报错、正常返回站点 | ⬜ |
-| T4.3 | §6 预览 D1 查询 | orders 出现 paid 回执行（依赖 T3/平台接收端，与 §3 P3 同一缺口） | ⬜ |
+| T4.3 | §6 预览 D1 查询 + 回站核权益 | orders 出现本笔 paid 回执行（`provider_payment` 有值、meta 带 `"test":true`）且 plans 权益行 tier/billing_period 与所购一致；回站成功页不作到账依据——**成功页≠到账**，逐步核 §10.2 | ⬜ |
 
 ## 5. 代码侧结论（冻结令 orq_m1lqsi 遵守声明）
 1. **本单零代码改动**：keysBound（secret 绑定）、四商品（Waffo 后台）、webhook 注册（平台侧）、结账路由（已在线）都不需要改仓库；审计未发现四商品定义漂移，不存在「必须改代码才能接通」的情形——因此没有做任何补丁，默认分支与线上一致（`7ec56462d25b`）。
@@ -221,3 +222,39 @@ PAYMENT_MERCHANT_ID=… PAYMENT_PRIVATE_KEY=… node scripts/waffo-live-ops.mjs
 | live | webhook 注册 | — | — | — | — | URL = `https://watermarkrm.com/api/pay/webhook`，事件 = 支付成功 + 订阅生效（全集见 §3 P3）；回执贴 §9.1 回执位 | ⬜ |
 
 执行注意（与 §3 一致）：product_id 逐字等于 plan id（含连字符，勿加前后缀）；发布状态必须 publish（草稿不能结账）；读店报 site not found 先做 §3 P0；被 403 Store not approved 挡住属 KYB——其余各项就位后如实标注「只差 KYB 过审」，过审后从 §3 P4.1 重测；改价只改参数、勿改 id（§7）。
+
+## 10. 环境×商品×状态对照表与沙箱回归（task_f3eff642dc974f6f960a · 基准 commit `2e9cb07bc041`）
+
+站长 12-26 通报（经 ZCode 转达）：Waffo 正式环境收款已成功开通（KYB 已过审、生产解锁），此前因 KYB 停在 needs_owner 的生产开通与上架工单继续执行。本节把 §3/§4/§9 的操作面收拢为一张 环境×商品×状态 对照表（含「在卖 / 密钥绑定 / webhook」三个状态字段），并补入沙箱测试卡回归的到账核对步骤——回站成功页不作到账依据（**成功页≠到账**），以 D1 回执与权益行为准。
+
+### 10.0 站内接线与目录核对（本基准 `2e9cb07bc041` 的代码事实，零改动）
+- **目录**：`site/lib/plans.ts` PLANS 的 `pro` / `pro-annual` / `studio` / `studio-annual` 四档全部 `enabled: true`、checkout href 逐字 `/api/pay/checkout?plan=<id>`；价格与 `content/pricing.json` offers 一一对应（pro $12/月＋首月 $6、pro-annual $120/年、studio $29/月、studio-annual $290/年），权益与 `backend/util.mjs` 的 `tierCatalogue()` / `planPeriodMeta()` 一致（300/300/1000/1000 cloud refinings，batch 10/10/50/50）。`sellableProducts()`（backend/api.mjs）即由该 PLANS 过滤 enabled 非 free 得出——正式版价格合约已在卖且仅在卖这四档。**`nothing_for_sale` 指向 Waffo live 店内无在卖商品（§10.1「在卖」列全待核对），不是站内目录缺档**。
+- **接线**：`backend/util.mjs waffoCredentials()` production（非 preview）读 `PAYMENT_MERCHANT_ID` + `PAYMENT_PRIVATE_KEY`；`backend/api.mjs webhookKeys()` production 读 `WAFFO_WEBHOOK_PROD_PUBLIC_KEY`——与 §3 P1 三条命令、`scripts/waffo-live-ops.mjs` 的环境变量名逐字一致；test 键（`PAYMENT_TEST_*` / `WAFFO_WEBHOOK_TEST_PUBLIC_KEY`）只出现在 preview 路径与 §4 T1/T3，未泄漏进生产路径。
+- **访客落点**：未登录访客点任一购买按钮 → `/api/pay/checkout?plan=<id>` 经转发页自动进 Waffo 托管收银台；站点按开放重定向红线从不回计算出的 3xx Location（§1.2；构建检查 verify-served-no-location-writes 强制），通报中的「302/303」以最终落点在 waffo.com 收银台为准。开通前的 503「Checkout isn't open quite yet」（密钥未绑）/ 404 product_not_found（商品缺）都不是内部错误，按 §1.3/§7 回对应步骤。
+
+### 10.1 环境 × 商品 × 状态对照表（核销后照此抄给站长）
+| 环境 | product_id | 商品名 | 价格 / 计费 | 在卖（published） | 密钥绑定 | webhook |
+|---|---|---|---|---|---|---|
+| production | `pro` | Pro | 12 USD/月，首月 6 USD | ⬜ §3 P2.1 / §9 | ⬜ P1.1/P1.2 | ⬜ P1.3 + P3 |
+| production | `pro-annual` | Pro Annual | 120 USD/年 | ⬜ §3 P2.2 / §9 | ⬜ 同上 | ⬜ 同上 |
+| production | `studio` | Studio | 29 USD/月 | ⬜ §3 P2.3 / §9 | ⬜ 同上 | ⬜ 同上 |
+| production | `studio-annual` | Studio Annual | 290 USD/年 | ⬜ §3 P2.4 / §9 | ⬜ 同上 | ⬜ 同上 |
+| preview（test） | `pro` | Pro | 12 USD/月，首月 6 USD | ⬜ §4 T2 | ⬜ T1.1/T1.2（test 对） | ⬜ T1.3 + T3 |
+| preview（test） | `pro-annual` | Pro Annual | 120 USD/年 | ⬜ §4 T2 | ⬜ 同上 | ⬜ 同上 |
+| preview（test） | `studio` | Studio | 29 USD/月 | ⬜ §4 T2 | ⬜ 同上 | ⬜ 同上 |
+| preview（test） | `studio-annual` | Studio Annual | 290 USD/年 | ⬜ §4 T2 | ⬜ 同上 | ⬜ 同上 |
+
+填表口径（逐格打勾的判据，不接受口头「应该好了」）：
+- **在卖** = 该 id 在对应店内存在且 published（production=live 店，preview=test 店）；四档缺一补一，店里多出的其它商品按站长 12-26 指示下架/删除；product_id 逐字等于 plan id（勿加前后缀），改价勿改 id（§7）；价格/计费与 §2.1 逐字一致。
+- **密钥绑定** = 对应环境 `/api/pay/status` 返回 keysBound:true（期望 JSON 见 §3 P1.4 / §4 T1.3；production = `PAYMENT_MERCHANT_ID`/`PAYMENT_PRIVATE_KEY`，preview = `PAYMENT_TEST_*` 对）。
+- **webhook** = 对应环境已注册接收 URL 且 test event 收到 2xx（production `https://watermarkrm.com/api/pay/webhook`，验签键 `WAFFO_WEBHOOK_PROD_PUBLIC_KEY`，§3 P3.2；preview 同形 preview-host URL，验签键 `WAFFO_WEBHOOK_TEST_PUBLIC_KEY`，§4 T3.3）。
+
+### 10.2 沙箱（preview/test）回归：测试卡购买 → 回站 → 到账核对
+1. 按 §4 T1–T3 就绪后，preview 定价页点 `Get Pro — $6 first month`（最便宜一档）用 Waffo 测试卡走完支付（按钮与结账页逐步判定见 §4 T4.1–T4.2）。
+2. 支付完成回站：浏览器落回站点只证明结账链路通；**成功页≠到账**，到此为止什么都不算数，继续第 3、4 步。
+3. `/orders` 回执核验：仓库没有 /orders 页面（§5.3），站点回执以 §6 预览 D1 查询为准——orders 出现本笔 `status='paid'` 行，`provider_payment` 有值、meta 带 `"test":true`。
+4. 权益发放核验：同一查询里 plans 行 tier=`pro`、billing_period=`month`、`renews_at`≈购买日+31 天，且该行 user_id 对应下单邮箱的 users 行（upsertUser）；orders 回执 + plans 权益行两者齐备才算「发放到位」。幂等复验（可选）：同一支付引用重放 webhook，接收端应答 2xx `{"ok":true,"applied":false,"duplicate":true}` 且 orders 仍只有一行 paid（backend/api.mjs 去重护栏）。
+5. 其余三档（pro-annual / studio / studio-annual）各点一次按钮确认结账页商品命中（§4 T4.1），不必逐档实付；production 完成开通后按 §3 P4 再实测一次。
+
+### 10.3 prod 实测落点（完成后报站长）
+报告 = ① §10.1 表核销后的抄送；② 未登录访客实测 `https://watermarkrm.com/api/pay/checkout?plan=pro`（其余三档同法）的落点：期望经转发页自动进 waffo.com 托管收银台，商品名/价/计费与 §10.1 一致；③ §10.2 沙箱回执行（orders id / payment ref / plans renews_at）。任何一格未过：报错 ↔ 根因 ↔ 回哪步见 §1.3 / §7，对应格不得打勾。
