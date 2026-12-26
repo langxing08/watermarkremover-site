@@ -28,6 +28,11 @@ export function PlanCards() {
               ${plan.introPriceFirstMonthUsd} first month for new customers
             </p>
           )}
+          {plan.pricePerYearUsd !== undefined && (
+            <p className="mt-1 text-sm text-neutral-600">
+              ${plan.pricePerYearUsd} billed once a year
+            </p>
+          )}
           <p className="mt-1 text-sm text-neutral-600">
             {plan.cloudRefiningsPerMonth === null
               ? "No cloud jobs — everything runs on your device"

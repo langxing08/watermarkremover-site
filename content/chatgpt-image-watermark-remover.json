@@ -39,7 +39,7 @@
   {
    "id": "related-tools",
    "title": "Related pages on this site",
-   "body": "If your image came from a specific generator, the per-tool pages go deeper: the [DALL·E watermark remover](/dall-e-watermark-remover/) covers DALL·E 3 outputs from the API as well as ChatGPT, and the [GPT image watermark remover](/gpt-image-watermark-remover/) covers GPT Image outputs. If you only want the metadata gone and the pixels untouched, the dedicated [ChatGPT metadata remover](/remove-chatgpt-metadata/) reads every tag first, then exports a clean copy. And if the file came out of Microsoft Copilot rather than ChatGPT itself, the [Copilot watermark remover](/copilot-watermark-remover/) explains what those downloads actually carry — visible badge, metadata, or both."
+   "body": "If your image came from a specific generator, the per-tool pages go deeper: the [DALL·E watermark remover](/dall-e-watermark-remover/) covers DALL·E 3 outputs from the API as well as ChatGPT, and the [GPT image watermark remover](/gpt-image-watermark-remover/) covers GPT Image outputs. If you only want the metadata gone and the pixels untouched, the dedicated [ChatGPT metadata remover](/remove-chatgpt-metadata/) reads every tag first, then exports a clean copy. And if the file came out of Microsoft Copilot rather than ChatGPT itself, the [copilot watermark remover](/copilot-watermark-remover/) explains what those downloads actually carry — visible badge, metadata, or both."
   }
  ],
  "updatedAt": "2026-12-13",
