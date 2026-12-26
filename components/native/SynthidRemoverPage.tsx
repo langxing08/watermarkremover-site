@@ -15,7 +15,7 @@
 
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { Md } from "./md";
-import WatermarkEraser from "./WatermarkEraser";
+import WatermarkEraser, { EnginePrewarm } from "./WatermarkEraser";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { absoluteSiteUrl } from "../../lib/site-config";
 import { eraseExamples } from "../../lib/examples";
@@ -83,6 +83,12 @@ export default function SynthidRemoverPage({ route, content, config }: NativeRou
                 sample with its suggested mask and the visitor repaints
                 freely; the eraser's responsive rules keep the picker
                 visible and tappable from a 320×568 phone to desktop */}
+            {/* Engine pre-init trigger (dead-click change): this page's mount
+                arms the shared idle engine warm-up (lib/capability-runtime) —
+                idempotent with the eraser's own mount call, so the schedules
+                coalesce into one worker and one model download and the first
+                press here meets a warm engine instead of a cold start. */}
+            <EnginePrewarm />
             <WatermarkEraser
               strings={t}
               examples={eraseExamples(t)}
