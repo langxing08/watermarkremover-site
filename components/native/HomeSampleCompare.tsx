@@ -41,7 +41,11 @@ export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   return (
-    <div className="home-compare" data-shipsite-sample-compare="">
+    // translate="no" (2026-12 anti-auto-translate): browser auto-translate
+    // must not rewrite the sample buttons, the note or the licence credit;
+    // the attribute inherits to the whole block and moves no style,
+    // geometry or handler.
+    <div className="home-compare" data-shipsite-sample-compare="" translate="no">
       <div className="home-compare-media">
         <figure className="home-compare-figure">
           <CompareSlider
@@ -64,6 +68,7 @@ export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }
         <div className="home-compare-actions">
           <button
             type="button"
+            translate="no"
             className="btn-primary primary"
             data-shipsite-try-sample
             onClick={() => trySample(SAMPLE_DESK_SRC)}
@@ -72,6 +77,7 @@ export default function HomeSampleCompare({ strings: t }: { strings: UiStrings }
           </button>
           <button
             type="button"
+            translate="no"
             className="btn-outline"
             data-shipsite-try-sample-prints
             onClick={() => trySample(SAMPLE_PRINTS_SRC)}

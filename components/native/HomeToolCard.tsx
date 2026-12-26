@@ -37,8 +37,11 @@ export default function HomeToolCard({
   return (
     // The card carries only the #tool anchor; the eraser surface carries its
     // own data-capability, so the eraser pane is the tool surface QA and
-    // assistive tech reach.
-    <div className="toolcard home-tool" id="tool">
+    // assistive tech reach. translate="no" (2026-12 anti-auto-translate):
+    // browser auto-translate must not rewrite the tool's buttons and copy;
+    // the attribute inherits to every node inside and moves no style,
+    // geometry or handler.
+    <div className="toolcard home-tool" id="tool" translate="no">
       <WatermarkEraser
         strings={t}
         examples={examples}
@@ -53,6 +56,7 @@ export default function HomeToolCard({
       <input
         ref={inputRef}
         id={pickerId}
+        translate="no"
         className="sr-file"
         aria-label={t.choosePhoto}
         type="file"
