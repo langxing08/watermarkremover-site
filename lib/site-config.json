@@ -1241,6 +1241,114 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-11"
+    },
+    {
+      "path": "/remove-watermark-from-video/",
+      "contentKey": "remove-watermark-from-video",
+      "title": "Video Watermark Remover — What Works Today, What Is Honest Range",
+      "description": "An honest guide to removing watermarks from video: static logos and burned-in text on frames you own, and where moving watermarks really stand. No video engine runs here — images are cleaned free in your browser.",
+      "index": true,
+      "canonical": "/remove-watermark-from-video/",
+      "navLabel": "Video watermark",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/remove-sora-veo-watermark/",
+      "contentKey": "remove-sora-veo-watermark",
+      "title": "Sora / Veo Watermark Remover — AI Video Watermarks, Explained Honestly",
+      "description": "Sora and Veo stamp a visible watermark on the AI videos you generate. What can be removed today, what cannot yet, and how to tell us you need video support.",
+      "index": true,
+      "canonical": "/remove-sora-veo-watermark/",
+      "navLabel": "Sora / Veo",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/remove-subtitles-from-video/",
+      "contentKey": "remove-subtitles-from-video",
+      "title": "Remove Subtitles from Video — Text Watermark Guide & Sign-Up",
+      "description": "How to remove subtitles or a text watermark from a video you own: what works today on frames and stills in your browser, what is not supported yet, and how to register interest. Honest scope, free path first.",
+      "index": true,
+      "canonical": "/remove-subtitles-from-video/",
+      "navLabel": "Subtitles",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/remove-moving-watermark-from-video/",
+      "contentKey": "remove-moving-watermark-from-video",
+      "title": "Remove Moving Watermark from Video — What Works Today, Honestly",
+      "description": "Removing a moving watermark from a video is not supported here yet. Today the free browser tool cleans static marks from frames and images you own; moving-watermark removal is under evaluation. Honest scope, no promises.",
+      "index": true,
+      "canonical": "/remove-moving-watermark-from-video/",
+      "navLabel": "Moving watermark",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-27"
     }
   ],
   "nav": [
