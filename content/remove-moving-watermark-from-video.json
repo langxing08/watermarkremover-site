@@ -1,0 +1,154 @@
+{
+  "slug": "/remove-moving-watermark-from-video/",
+  "canonical": "https://watermarkrm.com/remove-moving-watermark-from-video/",
+  "title": "Remove Moving Watermark from Video — What Works Today, Honestly",
+  "description": "Removing a moving watermark from a video is not supported here yet. Today the free browser tool cleans static marks from frames and images you own; moving-watermark removal is under evaluation. Honest scope, no promises.",
+  "h1": "Remove moving watermark from video: what works today",
+  "heroText": "Here is the honest answer up front: this site does not remove a moving watermark from a video today. What the free in-browser eraser does today is clean a static watermark — a fixed logo, badge or text mark — from an image or an exported frame of a video you own. Moving-watermark removal (a logo that drifts, hops corners or follows the frame) is under evaluation: it needs frame-to-frame tracking plus temporal consistency that the current on-device tool does not have, and we will not ship it half-working or pretend a date we cannot keep. This page explains exactly what that boundary is, what you can genuinely do right now with frames of your own video, what a moving-watermark feature would have to do before it earns a place here, and how to tell us your use case so the evaluation is grounded in real needs. Nothing on this page uploads your files anywhere, and nothing here asks you to pay.",
+  "updatedAt": "2026-12-27",
+  "ctas": [
+    {
+      "label": "Try the free image eraser now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Tell us your moving-watermark use case",
+      "href": "/contact/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "quick-answer",
+      "title": "The quick answer: static only, for now",
+      "body": "If your watermark sits still — the same pixels in the same corner for the whole clip — the method on this page works today, on frames: export the affected frames as images, erase the static mark with the [free browser eraser](/), and the repaired frames go back into your own editing workflow. That is the honest scope of \"remove watermark from video\" on this site right now. If your watermark moves — slides across the frame, switches corners, or tracks the subject — no tool on this site removes it, and we will not claim otherwise. Moving-watermark removal is **under evaluation**. There is no waitlist charge, no paid tier that unlocks it, and no promised date, because the honest state is: we are studying whether we can do it well, free, and entirely in your browser, and we will only ship it if the answer to all three is yes.\n\nThis page is one of four in our video-watermark series: the [video watermark remover overview](/remove-watermark-from-video/), marks on [AI-generated video from Sora and Veo](/remove-sora-veo-watermark/), [subtitle and caption removal](/remove-subtitles-from-video/), and this page on moving marks. Every one of them states its real scope on the page itself — that is the deal on this site, for videos just as for photos."
+    },
+    {
+      "id": "what-works-today",
+      "title": "What works today: static watermarks on frames you own",
+      "body": "The working tool on this site is an image eraser, and it is good at exactly one kind of mark: a static one. A channel logo pinned to the bottom-right for the whole clip, a date or handle badge stamped in a corner, a semi-transparent watermark centered on a title card — those are static in the sense that matters here: within any single frame, the mark occupies a fixed region. Export that frame as a PNG, drop it into the [home eraser](/), let auto-detect outline the mark or brush it yourself, and the on-device inpainting model rebuilds the covered pixels from the surrounding image. The frame's resolution is preserved, nothing is uploaded, and the erase is free with no sign-up. The [full photo walkthrough](/how-to-remove-watermark-from-photo/) shows a real sample run end to end, and the [AI watermark removal guide](/ai-watermark-removal/) covers the hidden metadata that rides beside the pixels.\n\nBe honest with yourself about the workflow cost, though: frame-by-frame erasing is manual. A short clip with a static mark in the same spot can be handled by erasing one representative frame and reusing the mask in your own editor; a longer clip is real work, and nothing on this site automates video processing today — no video upload, no server-side rendering, no batch video engine. If you came here expecting a one-click video cleaner, that tool does not exist on this site, and pages that imply otherwise are not telling you the truth about their products. We would rather lose the click than ship the implication."
+    },
+    {
+      "id": "moving-under-evaluation",
+      "title": "Moving watermarks: under evaluation, not available",
+      "body": "A moving watermark is a different problem, and it is fair to say plainly why. Erasing one well requires three things the current tool does not have: **tracking** (following the mark's position frame by frame), **temporal consistency** (the rebuilt region must not flicker or shimmer between adjacent frames, or the repair itself becomes visible), and **efficiency** (doing this on-device, per frame, at video frame rates, inside a browser tab). Each is a real research and engineering question. Solving one without the others produces a result that looks fine on a screenshot and unusable at playback — and a page that sold that result would be lying with extra steps.\n\nSo the status is exactly this: **moving-watermark removal is under evaluation**. Not \"coming soon\", not \"in beta\", not \"available on our Pro plan\". When — and only when — a version exists that is accurate, consistent, free in the browser, and honest about its failure modes, it will get a page here like every other feature, with its real scope stated on the page. If you have a concrete moving-watermark problem (which platform's mark, how it moves, what you own), the [contact form](/contact/) is the fastest way to put a real case in front of the evaluation; messages reach the site owner directly and nothing is published. That is the whole \"sign-up\" this page asks of you: a message, if and only if you want to."
+    },
+    {
+      "id": "scope-and-limits",
+      "title": "What this page does not do — stated plainly",
+      "body": "To leave nothing ambiguous, here is the complete list of things this page and this site do **not** offer for video today: no video file upload or processing of any kind; no server-side video rendering or export; no subscription, credit pack or paid tier that adds video capability — the only paid feature on this site is optional cloud refining for **images**, stated on the [pricing page](/pricing/); no automated moving-watermark tracking or removal; and no tool that processes audio or re-encodes your footage. Nothing here exaggerates what a frame-level repair achieves: inpainting rebuilds masked pixels from their surroundings, and on busy motion-heavy texture the result of any such tool deserves a full-zoom inspection before you trust it.\n\nOne scope note on the wider series: if your target is a **subtitle or caption band** rather than a logo, the [subtitle removal page](/remove-subtitles-from-video/) covers that case with the same frame-level method and the same honesty about its limits; if your footage is AI-generated and carries a provenance mark, the [Sora and Veo page](/remove-sora-veo-watermark/) explains what those marks are before anything is removed. Both, like this page, are introductions with real boundaries — not engines."
+    },
+    {
+      "id": "rights-line",
+      "title": "The rights line: only content you own or may edit",
+      "body": "The technical method does not change the permission question. Removing a watermark from a video is legitimate when you own the footage or hold the right to edit it: your own recordings, clips you licensed with edit rights, CC0 material, or a mark your own tooling stamped onto your own file. It is not legitimate — and no tool on this site is offered for it — when the mark is someone else's rights statement: a stock agency's preview watermark, a creator's credit logo on work you do not own, a platform's provenance stamp. Removing such a mark does not create a license to use the footage; in most jurisdictions it is straightforward infringement. The practical test is the same one the [photo guide](/how-to-remove-watermark-from-photo/) uses: could you show the un-watermarked original, or a license that permits the edit? If yes, proceed. If no, the watermark is not a technical problem, and this page will not help you pretend otherwise."
+    },
+    {
+      "id": "sister-pages",
+      "title": "Related pages: the same method for images and platforms",
+      "body": "The eraser behind this series is the same free in-browser image tool the site has always run, and the platform guides carry it to the places stills actually get used: clearing a mark before posting to [Instagram](/remove-watermark-for-instagram/), before a listing goes live on [Etsy](/remove-watermark-for-etsy/) or [Shopify](/remove-watermark-for-shopify/), and an honest note on what the [TikTok](/remove-watermark-for-tiktok/) badge means for saved images — with TikTok videos themselves explicitly out of scope there, just as moving video marks are out of scope here. If your job is really a photo, not a frame, start at the [home tool](/) — everything runs on your device, free, with no sign-up."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I remove a moving watermark from a video here?",
+      "answer": "No, not today. Moving-watermark removal is under evaluation and nothing on this site processes video files. What works today is erasing a static watermark from a video frame you export as an image, using the free browser tool."
+    },
+    {
+      "question": "What can I do right now about a watermark on my video?",
+      "answer": "If the mark is static, export the affected frames as images and erase the mark in the free browser eraser — the repaired frames return to your own editing workflow. If the mark moves, frame-by-frame erasing by hand is the only honest option, and no tool here automates it."
+    },
+    {
+      "question": "When will moving-watermark removal be available?",
+      "answer": "There is no promised date. It ships only if a version proves accurate, temporally consistent, free, and fully in-browser — and until then this page will keep saying exactly that instead of a date we cannot keep."
+    },
+    {
+      "question": "Is anything on this page paid or behind a sign-up?",
+      "answer": "No. The image eraser this page points to is free, runs on your device, and needs no account. The site's only paid feature is optional cloud refining for images; there is no paid tier that adds any video capability. If you want to inform the moving-watermark evaluation, the contact form is free and optional."
+    },
+    {
+      "question": "Is it legal to remove a watermark from my video?",
+      "answer": "It is legitimate when you own the footage or hold the right to edit it. It is not legitimate when the mark is someone else's rights statement, such as a stock preview or a creator's credit on work you do not own — removing such a mark does not create a license."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove Moving Watermark from Video — What Works Today, Honestly",
+        "description": "The honest scope of moving-watermark removal from video: not supported today, under evaluation; static marks on frames you own can be erased free in the browser.",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I remove a moving watermark from a video here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, not today. Moving-watermark removal is under evaluation and nothing on this site processes video files. Static marks on exported frames you own can be erased free in the browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What can I do right now about a watermark on my video?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If the mark is static, export the affected frames as images and erase the mark in the free browser eraser. If the mark moves, nothing here automates removal today."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When will moving-watermark removal be available?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There is no promised date. It ships only if a version proves accurate, temporally consistent, free, and fully in-browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is anything on this page paid or behind a sign-up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The image eraser is free, on-device and needs no account; the site's only paid feature is optional cloud refining for images, with no video capability in any paid tier."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it legal to remove a watermark from my video?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is legitimate when you own the footage or hold the right to edit it, and not legitimate when the mark is someone else's rights statement — removing such a mark does not create a license."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "provenance": {
+    "recordedAt": "2026-12-27",
+    "newAssets": "none",
+    "note": "This page ships zero new imagery, models, samples or paid dependencies, and no crawler-sourced material. Any asset a rendered page may draw on comes exclusively from the site's existing asset plan in lib/site-config.json — CC0 diagrams, synthesized originals, public-domain/CC sources and own-tool-output already licensed and attributed there. No video processing engine exists behind this page; it is an introduction with an explicit scope statement only.",
+    "pageScope": "intro + explicit scope statement (static-only today, moving watermark under evaluation) + jump/signup CTA; no real video engine",
+    "competitorPolicy": "No competitor is named or linked on this page; any future mention stays plain text with no outbound link to a competitor site."
+  },
+  "closing": {
+    "text": "That is the whole honest picture: static marks on frames you own are erasable today, free and in your browser; moving watermarks are under evaluation with no promised date, and we will say so on this page until that changes.",
+    "cta": {
+      "label": "Try the free image eraser now",
+      "href": "/"
+    }
+  }
+}
