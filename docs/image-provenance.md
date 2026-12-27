@@ -100,3 +100,15 @@ a machine or a human made it. Kept in step with the machine-readable records in
   the migration run, otherwise by glyph-contrast retention — patch sharpness
   consistent with the surrounding photo, no striped/ghosted banding in the
   patch, and the file re-decoded by a second, independent JPEG decoder).
+
+## Video watermark matrix pages (2026-12-27)
+
+The four video funnel pages — `/remove-watermark-from-video/` (hub),
+`/remove-sora-veo-watermark/`, `/remove-subtitles-from-video/` and
+`/remove-moving-watermark-from-video/` — ship **no new image files**. They are
+text-only content pages: no hero photography, no new diagrams, no scraped web
+images, no new model output. If any of these pages needs a visual in future,
+it must come from the existing CC0 / public-domain / site-original pool
+recorded above or from new programmatic synthesis, with its own provenance
+entry added here at that time — the zero-cost red line the owner set for this
+matrix (no paid dependencies, no new models, no net-crawled imagery).
