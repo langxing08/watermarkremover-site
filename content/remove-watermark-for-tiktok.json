@@ -23,7 +23,7 @@
     {
       "id": "images-only",
       "title": "Images only: what this tool removes, and what it does not",
-      "body": "This tool handles one job: the visible marks on a saved TikTok image. When you save or share a TikTok photo, the file usually carries the poster's username badge and sometimes an editing-app stamp on top of the picture — the tool at the top of this page erases those marks on the pixels, in your browser, and exports the clean copy at the photo's full original resolution. Videos are a different medium and a different promise: removing a watermark from a TikTok video is not in scope for this tool, and this page makes no video claim of any kind — for video downloads, TikTok's own save options are the honest path. The tool also strips the EXIF, GPS and provenance records stored beside the pixels in the same run, so the exported image carries the marks' pixels and its hidden metadata gone at once."
+      "body": "This tool handles one job: the visible marks on a saved TikTok image. When you save or share a TikTok photo, the file usually carries the poster's username badge and sometimes an editing-app stamp on top of the picture — the tool at the top of this page erases those marks on the pixels, in your browser, and exports the clean copy at the photo's full original resolution. Videos are a different medium and a different promise: removing a watermark from a TikTok video is not in scope for this tool, and this page makes no video claim of any kind — the [video watermark guide](/remove-watermark-from-video/) covers the whole video topic with the same honesty, and for video downloads, TikTok's own save options are the honest path. The tool also strips the EXIF, GPS and provenance records stored beside the pixels in the same run, so the exported image carries the marks' pixels and its hidden metadata gone at once."
     },
     {
       "id": "how-to",
@@ -153,3 +153,4 @@
       "href": "#tool"
     }
   }
+}

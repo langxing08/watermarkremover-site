@@ -1,4 +1,5 @@
 {
+  "slug": "/remove-sora-veo-watermark/",
   "title": "Sora / Veo Watermark Remover — AI Video Watermarks, Explained Honestly",
   "description": "Sora and Veo stamp a visible watermark on the AI videos you generate. What can be removed today, what cannot yet, and how to tell us you need video support.",
   "canonical": "/remove-sora-veo-watermark/",
@@ -127,4 +128,4 @@
       "label": "Tell us about your video",
       "href": "/contact/"
     }
-  }\}
+  }}
