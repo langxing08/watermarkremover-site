@@ -1,0 +1,151 @@
+{
+  "slug": "/remove-subtitles-from-video/",
+  "canonical": "https://watermarkrm.com/remove-subtitles-from-video/",
+  "title": "Remove Subtitles from Video — Text Watermark Guide & Sign-Up",
+  "description": "How to remove subtitles or a text watermark from a video you own: what works today on frames and stills in your browser, what is not supported yet, and how to register interest. Honest scope, free path first.",
+  "h1": "Remove subtitles from video",
+  "heroText": "Subtitles and burned-in text are the most common watermark a video carries — and the one people most often need gone from footage they shot themselves. This page is an honest scope statement, not a magic button: today we cover static subtitle and text watermarks on video frames and still images you own, cleaned free in your browser with the same mask-and-rebuild eraser the rest of this site runs. Full-video processing is not offered at any price — there is no video engine behind this page — and moving watermarks are under evaluation. Read the scope below, try the free frame cleaner if that covers your case, and use the sign-up form to tell us what you need if it does not; registered interest decides what gets built next.",
+  "updatedAt": "2026-12-27",
+  "ctas": [
+    {
+      "label": "Register interest in video subtitle removal",
+      "href": "/contact/",
+      "primary": true
+    },
+    {
+      "label": "Try the free frame eraser now",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-this-covers",
+      "title": "What this page is about",
+      "body": "Hard-coded subtitles — a caption line, a translated text track baked into the pixels, a channel name or handle stamped over the frame — are not metadata you can toggle off. They live in the picture itself, so removing them means rebuilding the pixels underneath. That is the same problem as removing any visible watermark from a photo, and it is the problem the free browser tool on this site actually solves: mask the text, let an on-device inpainting model rebuild what was behind it, export at original resolution with nothing uploaded.\n\nThis page applies that method to video material you own: a title card, a subtitle line on an exported frame, a text stamp on footage you shot or licensed for editing. It explains what works today, states plainly what does not, and hands you a sign-up path if your case is not covered yet. If your mark is not text but a platform badge, the hub page for [removing watermarks from video](/remove-watermark-from-video/) organizes the whole topic."
+    },
+    {
+      "id": "scope",
+      "title": "Scope: what is supported today, and what is not",
+      "body": "Read this section before you start — it is the honest boundary of this page, and it will not be oversold.\n\n**Supported today:** static subtitle and text watermarks on still images and individual video frames, for content you own or have the right to edit. The workflow is: export the frame you need as a PNG or JPEG, drop it into the free browser eraser, mask the text line, and export the clean frame. That covers thumbnail cleanup, a single still you need for a cover or a post, and frame-by-frame passes over short material where only a few frames carry the text.\n\n**Not supported today:** processing a whole video file. There is no video engine on this site — no upload of video, no automatic per-frame subtitle removal, no export of cleaned footage. Any page or service promising one-click subtitle removal from a full video is describing something this site does not do, and this page will not pretend otherwise.\n\n**Under evaluation:** moving watermarks that drift or animate across frames. A static mask will not follow a moving mark, so this needs its own approach before it can be offered honestly. Progress and status live on the [moving watermark page](/remove-moving-watermark-from-video/); nothing there is available yet either.\n\n**Also out of scope here:** invisible provenance woven into AI-generated video. That topic — including marks on outputs from models like Sora and Veo — has its own page at [Sora and Veo watermark removal](/remove-sora-veo-watermark/), with the same honesty about what a browser tool can and cannot touch."
+    },
+    {
+      "id": "how-it-works-today",
+      "title": "The workflow that works today: frame by frame",
+      "body": "For a frame or still you own, the pass takes about a minute. Export the frame from your editor or player as a PNG — most editors do this with a single still-frame export — then open the free eraser on the home page and drop the image in. Press Auto-detect for stamp-style corner text, or brush the subtitle line yourself with a tight mask: cover the text plus a few pixels, not a generous cloud, because the rebuild borrows texture from around the mask and a tight mask keeps that texture correct. Press erase, check the before/after slider, and download at the frame's original resolution.\n\nWhere this works well: a subtitle line over sky, water, skin, walls or other fairly even texture; a channel name or handle in a corner; a title card on a plain background. Where it stays hard, honestly: dense text over busy detail, or subtitle lines sitting on top of faces and other critical detail — the rebuild has to invent content that matters there, and inspecting the result at full zoom before you rely on it is part of the job.\n\nFor a full video, the practical paths people use today are the ones inside their own editing software — cropping the frame, a blur over the text region, or re-titling over the burned-in line in editors such as CapCut or DaVinci Resolve (named here as plain text only; we have no affiliation with them and link nowhere). Those are your calls to make on footage you own. What this site adds is the pixel-level rebuild for the frames that matter most, free, in your browser, with the file never leaving your device.\n\nWhile you are cleaning frames, remember the file's hidden half: erasing visible text does not touch EXIF, GPS or C2PA tags. Run the cleaned frame through the [metadata remover](/remove-metadata-from-photo/) for a fully clean file."
+    },
+    {
+      "id": "rights",
+      "title": "The rights line: when subtitle removal is legitimate",
+      "body": "The tool is technical; the permission is not. Removing subtitles or a text watermark is legitimate when you own the footage or hold the right to edit it: your own recordings with a burned-in caption, material you licensed for editing, CC0 or public-domain footage, or a client deliverable where the brief changed and the baked-in text has to go. In those cases the text is a leftover on your own picture, and cleaning it is ordinary maintenance.\n\nIt is not legitimate — and no tool on this site is offered for it — when the subtitle or stamp is someone else's rights statement: a stock agency's preview text, another channel's credit or watermark on work you do not own, a platform's provenance mark on footage that is not yours. Those marks protect a license; removing them does not create one, and in most jurisdictions it is straightforward infringement.\n\nThe practical test before any run: could you show the un-marked original, or a license that permits the edit? If yes, proceed. If no, no amount of pixel rebuilding makes the edit yours to make."
+    },
+    {
+      "id": "free-or-paid",
+      "title": "Free and paid, stated plainly",
+      "body": "The frame eraser is free, in your browser, with no sign-up and no export cap. The site's paid plans exist only for higher-resolution cloud refining of still images; there is no paid video processing, and this page does not gate any promised video feature behind a plan. If full-video subtitle removal is ever built, it will be described here with its real limits and its real price — not advertised before it exists."
+    },
+    {
+      "id": "related-pages",
+      "title": "Related pages on this site",
+      "body": "This page is one branch of a small tree, so you land on the right scope quickly:\n\n- [Remove watermark from video](/remove-watermark-from-video/) — the hub: the three watermark families (static logos, text subtitles, moving marks) and where each is honestly handled.\n- [Remove Sora / Veo watermark](/remove-sora-veo-watermark/) — marks on AI-generated video, and what the hidden provenance layers resist.\n- [Remove moving watermark from video](/remove-moving-watermark-from-video/) — the current-support statement for static marks and the evaluation status for moving ones.\n\nIf your material is a still image rather than video, the image sister pages cover the same eraser by platform: [TikTok](/remove-watermark-for-tiktok/) (images only — the honest note there says so), [Instagram](/remove-watermark-for-instagram/), [Etsy](/remove-watermark-for-etsy/), and [Shopify](/remove-watermark-for-shopify/), plus the general [how-to guide](/how-to-remove-watermark-from-photo/) and the [bulk workflow](/remove-watermark-bulk/) for many files at once."
+    },
+    {
+      "id": "register-interest",
+      "title": "Not covered yet? Tell us — that is how this gets built",
+      "body": "This page exists to find out whether full-video subtitle removal is worth building, and the sign-up form is the signal. If frames do not cover your case — a whole short video with one burned-in caption line, a fixed watermark repeated across many clips, a moving mark — write to us through the [contact form](/contact/) with a sentence about your material and your rights to edit it. Requests shape the roadmap, and honest scope statements like the one above will stay on every page that comes out of it.\n\nMeanwhile, the free frame eraser is live now: drop a still or exported frame into the tool on the home page and see the rebuild for yourself before you register interest."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can this site remove subtitles from a whole video file?",
+      "answer": "No. There is no video-processing engine here: the free tool cleans still images and individual exported frames you own. Frame-by-frame passes work for short material; full-video processing is not offered at any price today."
+    },
+    {
+      "question": "Is the frame eraser free?",
+      "answer": "Yes. The erase runs in your browser on your own device — no upload, no sign-up, no export cap. Paid plans cover higher-resolution cloud refining of still images only, not video."
+    },
+    {
+      "question": "What about moving watermarks that drift across the frame?",
+      "answer": "Not yet. A static mask cannot follow a moving mark, so moving watermarks are under evaluation; the moving-watermark page carries the current status and this page will link any change there first."
+    },
+    {
+      "question": "Will removing a subtitle also clean the file's metadata?",
+      "answer": "No. They are separate passes: the eraser rebuilds visible pixels, while the metadata tool strips EXIF, GPS and C2PA tags. Run both for a fully clean frame."
+    },
+    {
+      "question": "Whose videos can I legally clean subtitles from?",
+      "answer": "Only footage you own or have the right to edit — your own recordings, licensed material, CC0 or public-domain sources. Removing another channel's watermark or a stock preview's text from work you do not own is infringement, and no tool on this site is offered for it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove Subtitles from Video — Text Watermark Guide & Sign-Up",
+        "description": "An honest scope statement for removing subtitles and text watermarks from video you own: what works today on frames in the browser, what is not supported, and how to register interest.",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can this site remove subtitles from a whole video file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. There is no video-processing engine here: the free tool cleans still images and individual exported frames you own. Full-video processing is not offered at any price today."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the frame eraser free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The erase runs in your browser on your own device — no upload, no sign-up, no export cap. Paid plans cover higher-resolution cloud refining of still images only, not video."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What about moving watermarks that drift across the frame?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not yet. A static mask cannot follow a moving mark, so moving watermarks are under evaluation; the moving-watermark page carries the current status."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Whose videos can I legally clean subtitles from?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only footage you own or have the right to edit. Removing another channel's watermark or a stock preview's text from work you do not own is infringement, and no tool on this site is offered for it."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Need a subtitle or text stamp off footage you own? Clean the frames that matter free in the browser right now, or register interest in full-video subtitle removal through the contact form — honest scope, no waitlist theater.",
+    "cta": {
+      "label": "Register interest in video subtitle removal",
+      "href": "/contact/"
+    }
+  },
+  "provenance": {
+    "note": "Change task task_12f257abd62e42d793ac (change: video-watermark-matrix). Funnel page only — no real video-processing engine is claimed or implemented; the page routes visitors to the existing free image/frame eraser and the contact form.",
+    "assets": "No new image assets. No network-fetched imagery, no generated media, no new models. Any visual treatment reuses the site's existing CC0/synthesized assets already recorded in lib/site-config.json assetPlan (e.g. /images/ai-label-two-signals-diagram.png and /images/clean-copy-pipeline-diagram.png, license cc0, own original work).",
+    "dependencies": "No paid dependencies introduced. The site's existing paid cloud refine is mentioned only as an honest free/paid boundary for still images; video processing is not offered free or paid.",
+    "compliance": "Site-wide wording preserved: use only on content you own or have the right to edit. Competitors and third-party editors (CapCut, DaVinci Resolve, stock agencies) are named in plain text only, with no outbound links to them.",
+    "seoNote": "SEO title and description are authored in this JSON; the dual write into lib/site-config.json, route registration and sitemap inclusion are handled by the matrix wiring task."
+  }
+}
