@@ -25,13 +25,7 @@
     {
       "id": "three-steps",
       "title": "2. Three steps to remove a visible watermark — on real samples",
-      "body": "A visible watermark is part of the picture, which makes it an ordinary pixel problem: cover it, rebuild what was underneath, export. The [free eraser on the home page](/) runs all three steps on your own device — the file never uploads.
-
-1. Open the [eraser on the home page](/) and drop your image in — PNG, JPEG, WebP, BMP or HEIC — or press one of the built-in samples. Let auto-detect outline the mark, or brush over it yourself if the mark sits on detailed texture.
-2. Erase. A model running in your browser rebuilds the masked area from the surrounding pixels, and the result view shows the original and the clean copy in one draggable before/after slider so you can check the seam up close.
-3. Export the clean copy and tick the option to strip metadata, so the exported file carries no EXIF, GPS or C2PA tags. The picture keeps its original resolution; only the masked pixels changed.
-
-**The real before-and-after:** the eraser ships two CC0 sample photos so you can watch the pass work before touching your own files. The first, [desk-stamped.png](/samples/desk-stamped.png), is a real desk photo with a date stamp sitting dead centre; pressing its chip loads the photo with the suggested mask already painted over the stamp, and one run delivers the clean desk scene as the after image beside it. The second, [prints-stamped.png](/samples/prints-stamped.png), carries a small mark in the bottom-left corner — the same three steps take it off. Drag the divider in the result's compare slider: on one side the stamped original, on the other the rebuilt pixels. That is exactly what the cleanup will do to your own picture."
+      "body": "A visible watermark is part of the picture, which makes it an ordinary pixel problem: cover it, rebuild what was underneath, export. The [free eraser on the home page](/) runs all three steps on your own device — the file never uploads.\n\n1. Open the [eraser on the home page](/) and drop your image in — PNG, JPEG, WebP, BMP or HEIC — or press one of the built-in samples. Let auto-detect outline the mark, or brush over it yourself if the mark sits on detailed texture.\n2. Erase. A model running in your browser rebuilds the masked area from the surrounding pixels, and the result view shows the original and the clean copy in one draggable before/after slider so you can check the seam up close.\n3. Export the clean copy and tick the option to strip metadata, so the exported file carries no EXIF, GPS or C2PA tags. The picture keeps its original resolution; only the masked pixels changed.\n\n**The real before-and-after:** the eraser ships two CC0 sample photos so you can watch the pass work before touching your own files. The first, [desk-stamped.png](/samples/desk-stamped.png), is a real desk photo with a date stamp sitting dead centre; pressing its chip loads the photo with the suggested mask already painted over the stamp, and one run delivers the clean desk scene as the after image beside it. The second, [prints-stamped.png](/samples/prints-stamped.png), carries a small mark in the bottom-left corner — the same three steps take it off. Drag the divider in the result's compare slider: on one side the stamped original, on the other the rebuilt pixels. That is exactly what the cleanup will do to your own picture."
     },
     {
       "id": "what-is-synthid",
@@ -46,11 +40,7 @@
     {
       "id": "checklist",
       "title": "5. The can and cannot checklist",
-      "body": "**Comes off here, free, in your browser:** visible watermarks of every common shape — corner emblems, logos, date stamps, banners; the eraser detects, masks and rebuilds them at full original resolution.
-
-**Comes off with the clean export:** file metadata — EXIF fields, GPS coordinates, XMP blocks, and signed C2PA content credentials; [how to remove metadata from a photo](/remove-metadata-from-photo/) is that pass step by step, and if the signed provenance manifest is specifically the part you want gone, [remove content credentials from image](/c2pa-remover/) covers it.
-
-**Does not come off:** SynthID itself, and invisible watermarks like it. They are woven into pixel values across the whole image and designed to survive exactly the kind of edit a remover performs, so no dependable removal exists while keeping the picture intact. If a file must not read as AI-generated, the only honest path is to check it with Google's own readers and decide with the answer in hand — [the synthid remover page](/synthid-remover/) summarises the boundary, and [how to remove SynthID from a photo](/remove-synthid-watermark/) shows the version of the job that actually works: the visible marks and the metadata, clean and in your browser."
+      "body": "**Comes off here, free, in your browser:** visible watermarks of every common shape — corner emblems, logos, date stamps, banners; the eraser detects, masks and rebuilds them at full original resolution.\n\n**Comes off with the clean export:** file metadata — EXIF fields, GPS coordinates, XMP blocks, and signed C2PA content credentials; [how to remove metadata from a photo](/remove-metadata-from-photo/) is that pass step by step, and if the signed provenance manifest is specifically the part you want gone, [remove content credentials from image](/c2pa-remover/) covers it.\n\n**Does not come off:** SynthID itself, and invisible watermarks like it. They are woven into pixel values across the whole image and designed to survive exactly the kind of edit a remover performs, so no dependable removal exists while keeping the picture intact. If a file must not read as AI-generated, the only honest path is to check it with Google's own readers and decide with the answer in hand — [the synthid remover page](/synthid-remover/) summarises the boundary, and [how to remove SynthID from a photo](/remove-synthid-watermark/) shows the version of the job that actually works: the visible marks and the metadata, clean and in your browser."
     },
     {
       "id": "verify-samples",
@@ -199,4 +189,5 @@
       "label": "Remove a watermark now",
       "href": "/"
     }
-  }\}
+  }
+}
