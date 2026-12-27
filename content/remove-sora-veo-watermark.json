@@ -1,0 +1,130 @@
+{
+  "title": "Sora / Veo Watermark Remover — AI Video Watermarks, Explained Honestly",
+  "description": "Sora and Veo stamp a visible watermark on the AI videos you generate. What can be removed today, what cannot yet, and how to tell us you need video support.",
+  "canonical": "/remove-sora-veo-watermark/",
+  "h1": "Remove the Sora or Veo Watermark from an AI Video You Generated",
+  "heroText": "Videos you generate with OpenAI's Sora or Google's Veo arrive with a visible watermark. This page explains what can be removed today and what cannot yet — this site's free browser tool handles still images, not video, and we say so plainly. If video support would help you, tell us: the requests decide whether we build it.",
+  "ctas": [
+    {
+      "label": "Tell us about your video",
+      "href": "/contact/",
+      "primary": true
+    },
+    {
+      "label": "Read the video watermark guide",
+      "href": "/remove-watermark-from-video/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Why AI videos carry a watermark",
+      "body": "When you generate a video with Sora or Veo, the provider stamps a visible watermark onto the frames — usually a moving badge or a text mark naming the tool. It is there for the same reason image marks like SynthID exist: transparency duties such as the EU AI Act's Article 50 ask providers to label AI-generated content, and a visible stamp is the simplest way to do it. If the video is yours — you generated it with your own account — you have a legitimate interest in a clean copy for your own editing. The catch is what any tool can honestly do about it today, which is what the rest of this page is for."
+    },
+    {
+      "id": "scope",
+      "title": "What this page covers — and what it does not, yet",
+      "body": "Clear scope first, because most video watermark pages promise more than they deliver. This page covers: AI-generated video watermarks (the Sora and Veo kind), what they are, and what you can do about them today. It does not cover: uploading or processing video files — this site ships no video engine, free or paid. Our free browser tool erases visible marks from still images and strips image metadata, on your own device. Whether a video version is worth building is exactly what we are trying to find out with pages like this one. If you want video support, the signup CTA above is a real signal, not a mailing list trap. For the full picture across watermark types, the [video watermark remover guide](/remove-watermark-from-video/) is the hub; static subtitle marks have their own [subtitle removal page](/remove-subtitles-from-video/), and watermarks that drift across the frame are on the [moving watermark page](/remove-moving-watermark-from-video/) — where we say plainly that only static marks are supported today and moving ones are still under evaluation."
+    },
+    {
+      "id": "what-today",
+      "title": "What you can honestly do today",
+      "body": "No video engine, but two real paths exist right now, both free.",
+      "steps": [
+        {
+          "title": "Clean a still frame",
+          "body": "If you need one clean frame — a thumbnail, a cover image, a still for an article — export that frame as a PNG or JPEG and drop it into the free browser eraser on the home page. A static watermark baked into a single frame is a pixel problem, and masking plus on-device inpainting handles it at the frame's full resolution. Nothing uploads. That is the same job the [TikTok image page](/remove-watermark-for-tiktok/), the [Instagram page](/remove-watermark-for-instagram/), the [Etsy listing page](/remove-watermark-for-etsy/) and the [Shopify product page](/remove-watermark-for-shopify/) describe for saved photos — a frame is just another photo."
+        },
+        {
+          "title": "Ask the provider what exports exist",
+          "body": "Providers sometimes offer downloads with lighter or no marking on certain plans or surfaces. Before reaching for any third-party tool, check whether your own Sora or Veo account already exports a cleaner copy for the videos you generated — that is the cleanest source there is, and it costs nothing."
+        },
+        {
+          "title": "Tell us video matters to you",
+          "body": "We will not ship a video tool on a hunch, and we will not pretend this page is one. If removing the Sora or Veo watermark from a full video you generated is a job you actually have, say so through the contact form — a real count of real requests is how this gets prioritized or honestly dropped."
+        }
+      ]
+    },
+    {
+      "id": "legal",
+      "title": "Remove only what you have the right to change",
+      "body": "The same rule as everywhere on this site, applied to video: work only on videos you generated or otherwise have the right to modify. Visible watermarks fall under copyright law — removing copyright management information without the owner's authority is unlawful in the US (17 U.S.C. § 1202), and provider marks on AI video exist to meet transparency duties such as the EU AI Act's Article 50. A watermark on someone else's video is not yours to remove, no matter which tool does it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this site remove the Sora watermark from a video file?",
+      "answer": "No — not today, and we will not pretend otherwise. The free browser tool on this site erases visible marks from still images and strips image metadata, entirely on your own device. There is no video processing engine behind this page. You can clean an individual exported frame as a still image, and if video support is built, it will start from the request count this page collects."
+    },
+    {
+      "question": "Is the Veo watermark different from the Sora watermark?",
+      "answer": "In what matters here, no. Both are visible marks the provider stamps onto generated video to satisfy AI transparency duties. The details — where the badge sits, whether it drifts — differ, but the honest answer is the same for both: the frame-by-frame still-image path works for individual frames today, and full-video removal is not something this site currently does."
+    },
+    {
+      "question": "Can I remove the watermark frame by frame with the free tool?",
+      "answer": "Technically you can export each frame and clean it like any photo, but for anything longer than a few seconds that is not a practical workflow — a one-minute clip at 24 frames per second is 1,440 separate erases. For a single still frame it is exactly the right tool. A real video workflow needs temporal consistency across frames, which is precisely the engineering work that does not exist here yet."
+    },
+    {
+      "question": "Is removing an AI video watermark legal?",
+      "answer": "It depends on your right to the video. Removing copyright management information without the owner's authority is illegal in the US (17 U.S.C. § 1202), and Sora and Veo marks support transparency duties like the EU AI Act's Article 50. Videos you generated with your own account are the clear case; someone else's video is not yours to clean."
+    },
+    {
+      "question": "Will video support be free like the image tool?",
+      "answer": "Honestly: undecided. The image eraser and metadata report are free in your browser and stay that way. Whether a video tool is ever built, and how it would be delivered — video processing at useful quality does not fit a no-upload browser model — has not been decided. Signing up through the contact form costs nothing and commits you to nothing."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Remove the Sora or Veo Watermark from an AI Video You Generated",
+        "description": "Sora and Veo stamp a visible watermark on the AI videos you generate. What can be removed today, what cannot yet, and how to tell us you need video support.",
+        "author": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "WatermarkRemover"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this site remove the Sora watermark from a video file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No — not today. The free browser tool erases visible marks from still images on your own device; there is no video processing engine behind this page. Individual exported frames can be cleaned as still images."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I remove the watermark frame by frame with the free tool?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For a single still frame, yes — export it as a PNG or JPEG and use the browser eraser. For a whole clip it is not practical: one minute at 24 fps is 1,440 separate erases, and temporal consistency across frames is the engineering that does not exist here yet."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is removing an AI video watermark legal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It depends on your right to the video. Removing copyright management information without the owner's authority is illegal in the US (17 U.S.C. § 1202). Work only on videos you generated or otherwise have the right to modify."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "closing": {
+    "text": "Need a clean frame today? Drop the exported still into the free eraser on the home page. Need the whole video clean? Tell us — that count decides whether this gets built.",
+    "cta": {
+      "label": "Tell us about your video",
+      "href": "/contact/"
+    }
+  }\}
