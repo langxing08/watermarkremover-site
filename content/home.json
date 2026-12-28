@@ -18,6 +18,45 @@
  ],
  "sections": [
   {
+   "id": "what-is-ai-watermark",
+   "title": "What is an AI watermark?",
+   "body": "An AI watermark is a mark an AI tool adds to the picture it makes: a visible badge or date stamp in a corner, an invisible pixel pattern woven through the image, or metadata tags saved beside the pixels. To remove ai watermark from photo files you own, each layer needs a different answer — the visible mark is pixels and can be rebuilt, the saved tags can be stripped on export, and the invisible pattern (Google's SynthID is the best known) is built to survive exactly this kind of edit, which the [synthid remover](/synthid-remover/) page explains layer by layer. The eraser on this page clears what can verifiably be cleared: upload your own photo, let auto-detect or your brush mark the watermark, and export the clean copy at original resolution — all inside your browser."
+  },
+  {
+   "id": "remove-on-your-own-device",
+   "title": "How to remove one on your own device",
+   "body": "Three steps, every one of them checkable as it happens, because nothing ever leaves your browser tab.",
+   "steps": [
+    {
+     "title": "Upload a photo you own",
+     "body": "Drag your picture onto the eraser at the top of this page. It opens inside your browser and is never uploaded to a server — open your browser's network panel while it runs if you want to verify that yourself."
+    },
+    {
+     "title": "Auto-detect the mark, or brush over it",
+     "body": "The AI scans for small, sharp, low-colour marks — corner badges, date stamps, AI tags — and paints a suggested mask in one pass; brush over anything it misses. The highlighted pixels show exactly what will change before anything runs."
+    },
+    {
+     "title": "Export at original resolution",
+     "body": "The on-device inpainting model rebuilds only the masked pixels, and the clean copy downloads at the input's original resolution, metadata stripped, with the before/after report right there to compare."
+    }
+   ]
+  },
+  {
+   "id": "worked-example-cc0-sample",
+   "title": "Worked example: the CC0 sample, before and after",
+   "body": "This one is a real run, not a mock-up: the before/after comparison directly under the upload box shows, on the left, the CC0 desk photograph with a camera date stamp printed in its centre, and, on the right, the clean copy this site's own on-device model produced for that exact file. Press \"Try this sample\" and the same removal runs again on your own device, so you can check the result before trusting the tool with your own picture. That is the whole job — ai watermark removal online free, on your own device, verifiable end to end. [Load this sample in the eraser](#tool) and watch the three steps run on it."
+  },
+  {
+   "id": "what-cannot-be-removed",
+   "title": "What verifiably cannot be removed",
+   "body": "Honest boundary, stated plainly: an invisible pattern like SynthID is woven into pixel values across the whole image and built to survive edits, and no browser tool removes it while keeping the picture intact — we say so rather than pretend, and the [synthid remover](/synthid-remover/) guide lists what independent detection would have to show before any such claim is believable. A mark across a face, fine text or intricate texture also leaves traces the model cannot invent back; brush it, zoom in, and judge the preview before you download. And this cleans your file only: copies already re-shared elsewhere keep their marks. [Try it on your image and judge the result yourself](#tool)."
+  },
+  {
+   "id": "free-path-cloud-refine",
+   "title": "Where the free path ends and the optional cloud refine starts",
+   "body": "Everything above — upload, auto-detect, brush masking, the on-device repair and the metadata report — is free, runs on your own device, and needs no sign-up and no daily count. The free path ends where a mark sits across a face, fine texture or a large detailed area: the browser model rebuilds what it can, and a full-size cloud refine goes further for those hard marks. That refine is the only step that is ever billed, and it is optional — a first result never needs it. Prices are never written into this page; the live tiers and their numbers render from the payment catalog's plan contract, so [the current cloud refining plans](/pricing/) are always the source of truth. [Start free in the eraser](#tool)."
+  },
+  {
    "id": "how-it-works",
    "title": "How it works",
    "body": "Four steps, all of them on your device.",
@@ -164,7 +203,7 @@
    "priceCurrency": "USD"
   }
  },
- "updatedAt": "2026-12-18",
+ "updatedAt": "2026-12-28",
  "closing": {
   "text": "Ready when your photo is: drop it in and the eraser does its work on your own device.",
   "cta": {
