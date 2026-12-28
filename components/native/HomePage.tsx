@@ -112,7 +112,23 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
             >
               {content.h1}
             </h1>
+            {/* One-sentence short hint directly after the H1 (the lede's
+                first sentence); the rest of the approved lede renders under
+                the toolcard so the first screen stays one path. */}
             {heroLead && <Md text={heroLead} className="lede" />}
+            {/* 320×568 contract: on the smallest QA viewport (and any short
+                window) the hero compacts — title scale, tighter rhythm — so
+                the upload box inside the #tool card below stays on the first
+                screen; desktop keeps the full hero untouched. Scoped to the
+                home stage's own classes so no other page is affected. */}
+            <style>{`
+@media (max-width: 360px), (max-height: 600px) {
+  .stage .hero-title-action { font-size: 1.75rem; line-height: 1.15; }
+  .stage .hero .lede { margin: 10px 0; }
+  .stage .hero .free-line { margin: 6px 0; }
+  .stage .cta-row { gap: 8px; flex-wrap: wrap; }
+}
+`}</style>
             {freeLine && (
               <p className="free-line">
                 <span className="stroke" aria-hidden="true" />
@@ -141,6 +157,9 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           {heroRest && <Md text={heroRest} className="hero-rest" />}
         </section>
 
+        {/* Every content section — including the FAQ answers — renders
+            BELOW the #tool card above, per the home visibility contract:
+            the tool is the first screen, the answers come after it. */}
         {content.sections?.map((s) => {
           if (s.id === "how-it-works") {
             return (
