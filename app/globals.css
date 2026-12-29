@@ -285,6 +285,10 @@ input[type="range"] { accent-color: var(--accent); width: 120px; }
    compare toggle): hover never fires on a touch tap, so :active carries the
    same answer (2026-12-24 patrol) */
 .linklike:active { color: var(--accent); }
+/* the one busy-disabled quiet control (Auto-detect while a detection runs)
+   gets the same honest disabled look as the other controls, so an ignored
+   press never sits under a full click affordance (2026-12-28 patrol) */
+.linklike:disabled { opacity: 0.55; cursor: not-allowed; }
 .seg {
   background: transparent; border: 1.5px solid var(--line); border-radius: var(--radius);
   color: var(--text); min-height: 40px; padding: 8px 14px; font-size: 14px; cursor: pointer;
@@ -795,3 +799,11 @@ a, button, summary, label[for], input, select, textarea, .seg, .thumb,
      picker — the main CTA answers before hydration too, on any readable
      input, and nothing here ever disables it. */
 html.pre-hydration button { pointer-events: none; }
+/* The home use-case cards' scroll handler also only exists after hydration
+   and they have no native fallback to defer a click to (their photo credits
+   are real links, so the card cannot be wrapped in one), so inside the same
+   window they drop the pointer affordance instead of advertising a click
+   that cannot answer yet. The upload primary is untouched — it sits inside
+   the <label for> dropzone and answers through it before hydration too —
+   and the hero title now carries a native anchor fallback to #tool. */
+html.pre-hydration .case-action { cursor: auto; }
