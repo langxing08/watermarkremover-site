@@ -103,14 +103,21 @@ export default function HomePage({ route, content, config }: NativeRouteProps) {
           <div className="hero">
             {/* The title reads as clickable (Clarity dead-click, 2026-12):
                 it now really acts — click, Enter or Space smooth-scroll to
-                the tool card below (#tool). */}
+                the tool card below (#tool). The text is wrapped in a native
+                anchor to the same #tool target, so the click also answers
+                inside the pre-hydration window, where only native elements
+                respond (the same deference the click guard gives buttons):
+                before hydration the browser jumps to #tool; after hydration
+                the anchor defers to the smooth scroll. The anchor is the
+                title's single keyboard stop, so tabIndex comes off the h1. */}
             <h1
               className="hero-title-action"
-              tabIndex={0}
               onClick={scrollToTool}
               onKeyDown={onTitleKeyDown}
             >
-              {content.h1}
+              <a className="hero-title-link" href="#tool" onClick={(e) => e.preventDefault()}>
+                {content.h1}
+              </a>
             </h1>
             {/* One-sentence short hint directly after the H1 (the lede's
                 first sentence); the rest of the approved lede renders under

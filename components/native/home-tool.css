@@ -78,3 +78,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+/* the native fallback link inside the hero title (HomePage.tsx): it exists
+   so the title's click answers before React hydrates too (native jump to
+   #tool); it inherits the approved title's color and drops the link
+   underline, so the hero renders exactly as before */
+.hero-title-link {
+  color: inherit;
+  text-decoration: none;
+}
