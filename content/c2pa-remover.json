@@ -29,7 +29,7 @@
     {
       "id": "limits",
       "title": "What this can and cannot do",
-      "body": "Stripping credentials is a per-file operation with per-file effect: screenshots, re-encodes and platform copies already lack the original manifest, and re-uploading a cleaned file does not retroactively change copies already circulating. Verification services that keep a registry can still note that a credential was issued even if your copy no longer carries it."
+      "body": "Stripping credentials is a per-file operation with per-file effect: screenshots, re-encodes and platform copies already lack the original manifest, and re-uploading a cleaned file does not retroactively change copies already circulating. Verification services that keep a registry can still note that a credential was issued even if your copy no longer carries it. And if the photo itself came from an AI generator, whether Google's invisible SynthID mark is still detectable is a question for a [SynthID detector](/synthid-detection-checker/) run by Google."
     }
   ],
   "faq": [
