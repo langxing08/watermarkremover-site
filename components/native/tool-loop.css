@@ -505,3 +505,17 @@
     animation: none;
   }
 }
+
+/* ---- honest disabled affordance (2026-12-30 patrol) -----------------------
+   The tool's controls answer every press; the only disabled controls left
+   are brief busy states (Auto-detect's "Looking…", the metadata export's
+   "Exporting…"). A disabled button kept its enabled look — full-strength
+   text under the pointer cursor — so its silent press read as a dead click.
+   A disabled control now visibly reads disabled wherever the pointer rests
+   on it, while the busy label still says what it is doing. Scoped to the
+   tool surfaces so no other page's buttons change. */
+.toolcard button:disabled,
+.tool-surface button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
