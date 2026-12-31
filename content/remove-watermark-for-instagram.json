@@ -22,7 +22,7 @@
     {
       "id": "three-kinds",
       "title": "Three things people call an Instagram watermark",
-      "body": "Before you remove anything, know which trace you are dealing with. First, a visible mark on the pixels: a photographer's or stock site's stamp, a date badge, an editing app's corner emblem. Second, hidden file metadata: EXIF and XMP records beside the pixels — camera details, GPS coordinates, provenance tags an AI editing step wrote. Third, a platform label: the \"AI info\" tag Instagram applies after upload. Only the first two live in your file, so only those two can the tool on this page remove — [how the made-with-AI label works](/made-with-ai-label/) explains what triggers the third and what a cleaned upload can and cannot change."
+      "body": "Before you remove anything, know which trace you are dealing with. First, a visible mark on the pixels: a photographer's or stock site's stamp, a date badge, an editing app's corner emblem. Second, hidden file metadata: EXIF and XMP records beside the pixels — camera details, GPS coordinates, provenance tags an AI editing step wrote. Third, a platform label: the \"AI info\" tag Instagram applies after upload. Only the first two live in your file, so only those two can the tool on this page remove — [how the made-with-AI label works](/made-with-ai-label/) explains what triggers the third and what a cleaned upload can and cannot change. If the visible mark is the \u201cImagined with AI\u201d stamp Meta AI bakes into its own generated images, our [meta ai watermark remover](/meta-ai-watermark-remover/) page covers that one."
     },
     {
       "id": "how-to",
