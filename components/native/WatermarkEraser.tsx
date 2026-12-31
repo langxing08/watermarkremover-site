@@ -1110,6 +1110,13 @@ export default function WatermarkEraser({
           image.close();
           image = smaller;
         }
+        // superseded mid-shrink (a sample or a newer pick landed while the
+        // oversized photo was resizing): abandon quietly, never overwrite
+        // the newer flow's photo
+        if (pendingFileRef.current !== file) {
+          image.close();
+          return false;
+        }
         console.info(
           `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
         );
@@ -1121,6 +1128,9 @@ export default function WatermarkEraser({
         pendingFileRef.current = null;
         return true;
       } catch {
+        // superseded mid-decode (a sample or a newer pick landed): the newer
+        // flow owns the surface — a stale corrupt-file card must not stomp it
+        if (pendingFileRef.current !== file) return false;
         endRunFailure("unsupported-format", { canRetry: false });
         setReading(false);
         setPhase("empty");
@@ -1161,6 +1171,11 @@ export default function WatermarkEraser({
   }, []);
 
   const loadExample = useCallback((example: ToolExample) => {
+    // A sample press supersedes any in-flight read (Start over does the
+    // same): without this, a decode still running for the visitor's own
+    // photo landed after the sample and silently replaced it — the press
+    // answered, then its result vanished (2026-12-30 patrol).
+    pendingFileRef.current = null;
     setStatus(null);
     setStatusBad(false);
     setResult(null);
@@ -1231,7 +1246,13 @@ export default function WatermarkEraser({
   // sample chips use, so the sample loads identically from either entry.
   useEffect(() => {
     const onExternalSample = (event: Event) => {
-      if (phase === "working") return;
+      // One run at a time — but the press is never silent (2026-12-30
+      // patrol): the status line answers and the live run continues.
+      if (phase === "working") {
+        setStatus(WORKING_PRESS_NOTE);
+        setStatusBad(false);
+        return;
+      }
       const src = (event as CustomEvent<{ src?: string }>).detail?.src;
       if (typeof src !== "string") return;
       const found = examples.find((example) => example.src === src) ?? examples[0];
@@ -1448,7 +1469,15 @@ export default function WatermarkEraser({
       // click. The chosen photo's read is still in flight: answer the press,
       // wait that same read out, and finish the job the press asked for.
       const read = pendingFileRef.current ? readInFlightRef.current : null;
-      if (!read) return;
+      if (!read) {
+        // The last silent guard (2026-12-30 patrol): the editing surface is
+        // up with no photo on it and no read in flight — the press names what
+        // it needs (the site's own "Choose a photo first" line) instead of
+        // dying silently. Every other press keeps finishing its job.
+        setStatus(t.choosePhotoFirst);
+        setStatusBad(false);
+        return;
+      }
       setStatus(READING_NOTE);
       setStatusBad(false);
       const loaded = await read;
