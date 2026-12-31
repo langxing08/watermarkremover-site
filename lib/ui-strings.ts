@@ -41,6 +41,10 @@ export type UiStrings = {
 
   // -- erase tool: mask ---------------------------------------------------
   maskHint: string;
+  // the mask step's completion hint (2026-12-30 patrol): shown once a real
+  // brush or eraser stroke is on the mask and the run has not started;
+  // {0} is the primary button's own label
+  maskStrokeHint: string;
   autoDetect: string;
   autoDetectWorking: string;
   brush: string;
@@ -263,6 +267,7 @@ export const enUS: UiStrings = {
     "First run loads the repair model once (103 MB, from this site) and keeps it on your device. After that it works offline.",
 
   maskHint: "Paint over the watermark to erase",
+  maskStrokeHint: "Area painted — press {0} to continue.",
   autoDetect: "Auto-detect",
   autoDetectWorking: "Looking…",
   brush: "Brush",
