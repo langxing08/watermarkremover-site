@@ -318,6 +318,11 @@ export default function WatermarkEraser({
   // produced the delivered pixels. Success captions never paper over it.
   const [engineNote, setEngineNote] = useState(false);
   const [hasMask, setHasMask] = useState(false);
+  // Completion-hint state (2026-12-30 patrol): true while at least one real
+  // brush/eraser stroke sits on the op list. Rects and Auto-detect never set
+  // it — the hint guides the strokes' author to press the primary — and it
+  // clears wherever the strokes go (undo, clear, a new photo, the run).
+  const [hasStrokes, setHasStrokes] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   // Start over's two-press confirm: armed relabels the done-phase primary;
   // a lapse or leaving the done phase disarms it (see the arm effect below).
@@ -792,6 +797,9 @@ export default function WatermarkEraser({
     opsRef.current.push(op);
     drawOpToMask(op);
     scanHasMask();
+    // a committed brush/eraser stroke is the mask step's real progress: it
+    // arms the completion hint until the run starts or the strokes go away
+    if (op.kind === "stroke") setHasStrokes(true);
     setUndoCount(opsRef.current.length);
     drawView();
   }, [drawOpToMask, scanHasMask, drawView]);
@@ -811,6 +819,7 @@ export default function WatermarkEraser({
     opsRef.current = [];
     replayMask();
     scanHasMask();
+    setHasStrokes(false);
     setUndoCount(0);
     drawView();
     setStatus(CLEAR_DONE_NOTE);
@@ -829,6 +838,8 @@ export default function WatermarkEraser({
     opsRef.current.pop();
     replayMask();
     scanHasMask();
+    // the hint follows the strokes: undoing the last one disarms it
+    setHasStrokes(opsRef.current.some((op) => op.kind === "stroke"));
     setUndoCount(opsRef.current.length);
     drawView();
   }, [phase, replayMask, scanHasMask, drawView]);
@@ -1017,6 +1028,7 @@ export default function WatermarkEraser({
     mask.getContext("2d", { willReadFrequently: true })!.clearRect(0, 0, w, h);
     opsRef.current = [];
     setHasMask(false);
+    setHasStrokes(false);
     setUndoCount(0);
     setFileInfo({ name, bytes });
     setPhase("editing");
@@ -1110,6 +1122,13 @@ export default function WatermarkEraser({
           image.close();
           image = smaller;
         }
+        // superseded mid-shrink (a sample or a newer pick landed while the
+        // oversized photo was resizing): abandon quietly, never overwrite
+        // the newer flow's photo
+        if (pendingFileRef.current !== file) {
+          image.close();
+          return false;
+        }
         console.info(
           `[erase][timing] decode ${Math.round(performance.now() - decodeStart)}ms in=${image.width}x${image.height} ${file.size}B`,
         );
@@ -1121,6 +1140,9 @@ export default function WatermarkEraser({
         pendingFileRef.current = null;
         return true;
       } catch {
+        // superseded mid-decode (a sample or a newer pick landed): the newer
+        // flow owns the surface — a stale corrupt-file card must not stomp it
+        if (pendingFileRef.current !== file) return false;
         endRunFailure("unsupported-format", { canRetry: false });
         setReading(false);
         setPhase("empty");
@@ -1161,6 +1183,11 @@ export default function WatermarkEraser({
   }, []);
 
   const loadExample = useCallback((example: ToolExample) => {
+    // A sample press supersedes any in-flight read (Start over does the
+    // same): without this, a decode still running for the visitor's own
+    // photo landed after the sample and silently replaced it — the press
+    // answered, then its result vanished (2026-12-30 patrol).
+    pendingFileRef.current = null;
     setStatus(null);
     setStatusBad(false);
     setResult(null);
@@ -1231,7 +1258,13 @@ export default function WatermarkEraser({
   // sample chips use, so the sample loads identically from either entry.
   useEffect(() => {
     const onExternalSample = (event: Event) => {
-      if (phase === "working") return;
+      // One run at a time — but the press is never silent (2026-12-30
+      // patrol): the status line answers and the live run continues.
+      if (phase === "working") {
+        setStatus(WORKING_PRESS_NOTE);
+        setStatusBad(false);
+        return;
+      }
       const src = (event as CustomEvent<{ src?: string }>).detail?.src;
       if (typeof src !== "string") return;
       const found = examples.find((example) => example.src === src) ?? examples[0];
@@ -1448,7 +1481,15 @@ export default function WatermarkEraser({
       // click. The chosen photo's read is still in flight: answer the press,
       // wait that same read out, and finish the job the press asked for.
       const read = pendingFileRef.current ? readInFlightRef.current : null;
-      if (!read) return;
+      if (!read) {
+        // The last silent guard (2026-12-30 patrol): the editing surface is
+        // up with no photo on it and no read in flight — the press names what
+        // it needs (the site's own "Choose a photo first" line) instead of
+        // dying silently. Every other press keeps finishing its job.
+        setStatus(t.choosePhotoFirst);
+        setStatusBad(false);
+        return;
+      }
       setStatus(READING_NOTE);
       setStatusBad(false);
       const loaded = await read;
@@ -1604,6 +1645,7 @@ export default function WatermarkEraser({
       const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
       maskCtx.clearRect(0, 0, w, h);
       setHasMask(false);
+      setHasStrokes(false);
       setUndoCount(0);
       // the done phase's own status (or the quiet provider line) takes over
       // here, so a working-phase press acknowledgement never leaks onto the
@@ -2194,6 +2236,7 @@ export default function WatermarkEraser({
     mask.getContext("2d", { willReadFrequently: true })!.clearRect(0, 0, mask.width, mask.height);
     opsRef.current = [];
     setHasMask(false);
+    setHasStrokes(false);
     setUndoCount(0);
     setResult(null);
     cleanFileRef.current = null;
@@ -2433,6 +2476,18 @@ export default function WatermarkEraser({
             <p className="busy-note" role="status" aria-live="polite" translate="no">
               <span className="busy-dot" aria-hidden="true" />
               {READING_NOTE}
+            </p>
+          )}
+          {/* mask-step completion hint (2026-12-30 patrol): after a real
+              brush/eraser stroke the next step — the primary press — is named
+              right under the button itself, so the mask step no longer ends
+              in a mid-flow leave. It disappears the moment the run starts
+              (the phase leaves editing) or the strokes go away; a live
+              failure card keeps the guidance instead. */}
+          {phase === "editing" && hasStrokes && !failure && (
+            <p className="mask-progress-note" role="status" aria-live="polite" translate="no">
+              <span className="hint-dot" aria-hidden="true" />
+              {fmt(t.maskStrokeHint, t.startReady)}
             </p>
           )}
           {failureCard}
