@@ -318,6 +318,11 @@ export default function WatermarkEraser({
   // produced the delivered pixels. Success captions never paper over it.
   const [engineNote, setEngineNote] = useState(false);
   const [hasMask, setHasMask] = useState(false);
+  // Completion-hint state (2026-12-30 patrol): true while at least one real
+  // brush/eraser stroke sits on the op list. Rects and Auto-detect never set
+  // it — the hint guides the strokes' author to press the primary — and it
+  // clears wherever the strokes go (undo, clear, a new photo, the run).
+  const [hasStrokes, setHasStrokes] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   // Start over's two-press confirm: armed relabels the done-phase primary;
   // a lapse or leaving the done phase disarms it (see the arm effect below).
@@ -792,6 +797,9 @@ export default function WatermarkEraser({
     opsRef.current.push(op);
     drawOpToMask(op);
     scanHasMask();
+    // a committed brush/eraser stroke is the mask step's real progress: it
+    // arms the completion hint until the run starts or the strokes go away
+    if (op.kind === "stroke") setHasStrokes(true);
     setUndoCount(opsRef.current.length);
     drawView();
   }, [drawOpToMask, scanHasMask, drawView]);
@@ -811,6 +819,7 @@ export default function WatermarkEraser({
     opsRef.current = [];
     replayMask();
     scanHasMask();
+    setHasStrokes(false);
     setUndoCount(0);
     drawView();
     setStatus(CLEAR_DONE_NOTE);
@@ -829,6 +838,8 @@ export default function WatermarkEraser({
     opsRef.current.pop();
     replayMask();
     scanHasMask();
+    // the hint follows the strokes: undoing the last one disarms it
+    setHasStrokes(opsRef.current.some((op) => op.kind === "stroke"));
     setUndoCount(opsRef.current.length);
     drawView();
   }, [phase, replayMask, scanHasMask, drawView]);
@@ -1017,6 +1028,7 @@ export default function WatermarkEraser({
     mask.getContext("2d", { willReadFrequently: true })!.clearRect(0, 0, w, h);
     opsRef.current = [];
     setHasMask(false);
+    setHasStrokes(false);
     setUndoCount(0);
     setFileInfo({ name, bytes });
     setPhase("editing");
@@ -1633,6 +1645,7 @@ export default function WatermarkEraser({
       const maskCtx = maskRef.current!.getContext("2d", { willReadFrequently: true })!;
       maskCtx.clearRect(0, 0, w, h);
       setHasMask(false);
+      setHasStrokes(false);
       setUndoCount(0);
       // the done phase's own status (or the quiet provider line) takes over
       // here, so a working-phase press acknowledgement never leaks onto the
@@ -2223,6 +2236,7 @@ export default function WatermarkEraser({
     mask.getContext("2d", { willReadFrequently: true })!.clearRect(0, 0, mask.width, mask.height);
     opsRef.current = [];
     setHasMask(false);
+    setHasStrokes(false);
     setUndoCount(0);
     setResult(null);
     cleanFileRef.current = null;
@@ -2462,6 +2476,18 @@ export default function WatermarkEraser({
             <p className="busy-note" role="status" aria-live="polite" translate="no">
               <span className="busy-dot" aria-hidden="true" />
               {READING_NOTE}
+            </p>
+          )}
+          {/* mask-step completion hint (2026-12-30 patrol): after a real
+              brush/eraser stroke the next step — the primary press — is named
+              right under the button itself, so the mask step no longer ends
+              in a mid-flow leave. It disappears the moment the run starts
+              (the phase leaves editing) or the strokes go away; a live
+              failure card keeps the guidance instead. */}
+          {phase === "editing" && hasStrokes && !failure && (
+            <p className="mask-progress-note" role="status" aria-live="polite" translate="no">
+              <span className="hint-dot" aria-hidden="true" />
+              {fmt(t.maskStrokeHint, t.startReady)}
             </p>
           )}
           {failureCard}

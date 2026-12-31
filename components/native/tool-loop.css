@@ -519,3 +519,37 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ---- mask-step completion hint (2026-12-30 patrol) ------------------------
+   The patrol recorded visitors leaving mid-mask-step: after a real brush or
+   eraser stroke nothing named the next step, and the flow died before the
+   run. While a stroke exists and the run has not started, one quiet line
+   sits directly under the primary — the button it names by its own label —
+   and disappears the moment the run starts or the strokes go away. Same
+   bounded chip shape as the busy note above; the dot is static accent, not
+   a spinner: nothing is running here, the visitor is. */
+
+.toolcard .mask-progress-note,
+.tool-surface .mask-progress-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line, #3a4150);
+  border-radius: var(--radius, 10px);
+  background: var(--surface, #1e222a);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-quiet, #9aa6b2);
+  overflow-wrap: break-word;
+}
+
+.toolcard .mask-progress-note .hint-dot,
+.tool-surface .mask-progress-note .hint-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent, #f0b429);
+}
