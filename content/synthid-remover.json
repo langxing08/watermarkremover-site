@@ -22,6 +22,33 @@
       "body": "Google describes SynthID as a watermarking tool for AI-generated images, audio, text and video. On images it is applied the moment content is generated, it does not change the picture's quality, and it is designed to stand up to edits like cropping, adding filters, or lossy compression. Detection is separate: Gemini, Search and Chrome can check an upload for a SynthID mark, and Google runs a SynthID Detector portal for verification. ([Google DeepMind, SynthID](https://deepmind.google/technologies/synthid/)) For the fuller background — how the mark is applied and why it survives edits — see [what is SynthID](/what-is-synthid/)."
     },
     {
+      "id": "how-to-use",
+      "title": "How to use this SynthID remover, step by step",
+      "body": "The remover sits at the top of this page, so the whole job runs where you are reading: choose a photo, clean it, export it — nothing uploads and no account is needed. Here is the sequence, end to end.",
+      "steps": [
+        {
+          "title": "Drop in the photo",
+          "body": "Choose a file from your device, or load the built-in sample — a CC0 desk photo with a date stamp — to see the erase work before touching your own picture. The photo stays on your machine the whole time."
+        },
+        {
+          "title": "Mask the visible mark",
+          "body": "Auto-detect finds the emblem, badge or stamp for you, or you can brush over exactly the area you want gone."
+        },
+        {
+          "title": "Erase it",
+          "body": "An on-device inpainting model rebuilds the masked area from the surrounding image, at the photo's full original resolution."
+        },
+        {
+          "title": "Strip the metadata",
+          "body": "Switch the tool to metadata mode to read the EXIF, GPS and C2PA tags travelling beside the pixels, then export a clean copy with all of it stripped and every pixel untouched."
+        },
+        {
+          "title": "Check the hidden layer if you need to",
+          "body": "The hidden SynthID pixel pattern is a separate question — if you need to know whether it still reads as present, run the exported file through Google's own readers, as [how SynthID detection works](/synthid-detection-checker/) walks through."
+        }
+      ]
+    },
+    {
       "id": "what-works",
       "title": "What this SynthID remover can remove",
       "body": "Not every trace an AI tool leaves is SynthID. Most of what people want gone is visible and shallow: a corner emblem, a small model badge, metadata written into the file. The step-by-step version of that job lives in [how to remove SynthID from a photo](/remove-synthid-watermark/).",
@@ -69,6 +96,10 @@
   ],
   "faq": [
     {
+      "question": "How do I use this SynthID remover?",
+      "answer": "Drop the photo into the remover at the top of this page, mask the visible mark — auto-detect or brush — and erase it: an on-device model rebuilds the area at full resolution. Then export the metadata-stripped copy so the EXIF, GPS and C2PA tags go too. Nothing uploads and no account is needed; [how to use this SynthID remover](#how-to-use) walks through every step."
+    },
+    {
       "question": "Does removing a visible watermark also remove SynthID?",
       "answer": "No. SynthID is spread through pixel values across the whole image, not painted in one spot, and Google designed it to survive crops, filters and compression. A SynthID remover that repaints a masked area rebuilds that one area only. Treat any tool that claims otherwise with skepticism until it shows independent detection results."
     },
@@ -108,6 +139,14 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I use this SynthID remover?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drop the photo into the remover, mask the visible mark with auto-detect or the brush, erase it, then export the metadata-stripped copy. Nothing uploads and no account is needed."
+            }
+          },
           {
             "@type": "Question",
             "name": "Does removing a visible watermark also remove SynthID?",
